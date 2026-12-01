@@ -10,10 +10,8 @@ import 'package:compass/features/domains/infrastructure/domain_pack_seeder.dart'
 import 'package:compass/features/export/application/export_service.dart';
 import 'package:compass/features/locations/application/location_service.dart';
 import 'package:compass/features/locations/infrastructure/drift_location_repository.dart';
-import 'package:compass/features/search/application/search_service.dart';
 import 'package:compass/features/sync/infrastructure/sync_local_store.dart';
 import 'package:drift/native.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -45,7 +43,7 @@ void main() {
 
     final bolt = await assetService.createAsset(
       name: 'Lightning Bolt',
-      containerId: box!.id,
+      containerId: box.id,
       locationId: office.id,
       assetTypeId: 'mtg_card',
     );

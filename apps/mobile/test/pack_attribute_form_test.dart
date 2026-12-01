@@ -1,5 +1,3 @@
-import 'package:compass/core/domain/entities/asset.dart';
-import 'package:compass/core/domain/entities/metadata.dart';
 import 'package:compass/features/domains/application/module_scope.dart';
 import 'package:compass/features/domains/application/pack_csv_adapter.dart';
 import 'package:compass/features/domains/infrastructure/domain_pack_loader.dart';

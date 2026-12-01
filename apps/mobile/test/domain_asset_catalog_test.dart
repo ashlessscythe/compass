@@ -2,6 +2,7 @@ import 'package:compass/core/domain/entities/asset.dart';
 import 'package:compass/core/domain/entities/metadata.dart';
 import 'package:compass/features/catalog/domain/mtg_metadata_keys.dart';
 import 'package:compass/features/domains/application/domain_asset_catalog.dart';
+import 'package:compass/features/domains/domain/domain_pack.dart';
 import 'package:compass/features/domains/infrastructure/domain_pack_loader.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,8 +11,8 @@ void main() {
 
   late Asset jewelryAsset;
   late Asset mtgAsset;
-  late dynamic mtgPack;
-  late dynamic jewelryPack;
+  late DomainPack mtgPack;
+  late DomainPack jewelryPack;
 
   setUp(() async {
     mtgPack = await DomainPackLoader().loadBundled('mtg');
