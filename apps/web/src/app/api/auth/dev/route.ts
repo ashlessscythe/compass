@@ -5,6 +5,7 @@ import type { AuthResponse } from "@compass/api";
 
 import { getPrisma } from "@/lib/db";
 import { env, hasDatabase } from "@/lib/env";
+import { authLimiter, clientIp, retryAfterHeaders } from "@/lib/rate-limit";
 import { asIso, createSessionForUser } from "@/lib/sync-auth";
 
 /** Constant-time compare so the secret can't be recovered via response timing. */
@@ -14,12 +15,30 @@ function secretMatches(provided: string, expected: string): boolean {
   return timingSafeEqual(a, b);
 }
 
-function json(body: AuthResponse, status = 200) {
-  return NextResponse.json(body, { status });
+function json(body: AuthResponse, status = 200, headers?: HeadersInit) {
+  return NextResponse.json(body, { status, headers });
 }
 
-/** Dev/simulator auth when COMPASS_SYNC_DEV_SECRET is set. */
+/**
+ * Dev/simulator auth when COMPASS_SYNC_DEV_SECRET is set. Disabled in
+ * production unless COMPASS_SYNC_DEV_AUTH_IN_PRODUCTION=true (see lib/env).
+ */
 export async function POST(request: Request) {
+  const limited = authLimiter.check(clientIp(request.headers));
+  if (!limited.ok) {
+    return json(
+      {
+        ok: false,
+        sessionToken: "",
+        userId: "",
+        expiresAt: "",
+        message: "Too many sign-in attempts. Please try again later.",
+      },
+      429,
+      retryAfterHeaders(limited.retryAfterSeconds),
+    );
+  }
+
   if (!hasDatabase) {
     return json(
       {
