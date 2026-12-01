@@ -66,6 +66,37 @@ def asc_key_pem(value)
                  "Re-create it with: base64 -i AuthKey_XXXX.p8 | pbcopy")
 end
 
+# Fail early with a readable reason when the imported .p12 did not yield a
+# usable Apple Distribution signing identity (prints counts only, no names).
+def verify_distribution_identity!
+  return unless FastlaneCore::Helper.ci? # setup_ci only creates the temp keychain on CI
+
+  keychain = FastlaneCore::Helper.keychain_path("fastlane_tmp_keychain")
+  FastlaneCore::CertChecker.install_missing_wwdr_certificates(in_keychain: keychain)
+  all = `security find-identity -p codesigning #{keychain.shellescape}`
+  valid = `security find-identity -v -p codesigning #{keychain.shellescape}`
+  dist = /(Apple|iPhone) Distribution/
+  certs = `security find-certificate -a -c "Distribution" #{keychain.shellescape}`.scan("keychain:").size
+  UI.message("Keychain: #{certs} distribution certificate(s), " \
+             "#{all.lines.grep(dist).size} distribution identit(ies), " \
+             "#{valid.lines.grep(dist).size} valid")
+  return if valid.lines.grep(dist).any?
+
+  if all.lines.grep(dist).any?
+    UI.user_error!("The Apple Distribution identity was imported but is not valid " \
+                   "(expired, revoked, or its Apple WWDR chain is missing). " \
+                   "Check the certificate in developer.apple.com → Certificates.")
+  elsif certs.positive?
+    UI.user_error!("IOS_DIST_CERT_P12_BASE64 contains the Apple Distribution certificate " \
+                   "but not its private key. In Keychain Access → My Certificates, " \
+                   "expand the certificate, select it together with its private key, " \
+                   "export as .p12, and re-save the secret.")
+  else
+    UI.user_error!("IOS_DIST_CERT_P12_BASE64 has no Apple Distribution certificate " \
+                   "(a Development certificate will not work for TestFlight).")
+  end
+end
+
 def require_env(*names)
   missing = names.select { |n| ENV[n].to_s.strip.empty? }
   UI.user_error!("Missing required env: #{missing.join(', ')}") unless missing.empty?
@@ -94,6 +125,8 @@ platform :ios do
       keychain_name: "fastlane_tmp_keychain",
       keychain_password: "",
     )
+
+    verify_distribution_identity!
 
     # Fetch (or create) the App Store profile for the imported certificate.
     get_provisioning_profile(
