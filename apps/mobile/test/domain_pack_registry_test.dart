@@ -27,7 +27,7 @@ void main() {
     final loader = DomainPackLoader();
     final repo = DomainPackManifestRepository(db);
     final raw = await loader.loadBundledRaw('jewelry');
-    final bumped = raw.replaceFirst('"version": "1.0.0"', '"version": "9.9.9"');
+    final bumped = raw.replaceFirst(RegExp(r'"version": "[^"]+"'), '"version": "9.9.9"');
     final pack = DomainPack.fromJson(
       jsonDecode(bumped) as Map<String, dynamic>,
     );

@@ -1,9 +1,9 @@
 {
   "id": "jewelry",
   "moduleId": "jewelry",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "displayName": "Jewelry",
-  "description": "Track rings, necklaces, and watches with spreadsheet import and location mapping.",
+  "description": "Track rings, necklaces, watches, and every other piece: metal, stones, appraisals, and exactly where each one is kept.",
   "tagline": "Know where every piece is.",
   "defaultAssetTypeId": "jewelry",
   "assetTypes": [
@@ -11,49 +11,77 @@
       "id": "jewelry",
       "name": "Jewelry",
       "moduleId": "jewelry",
-      "description": "A jewelry piece"
+      "description": "Any piece of jewelry or watch"
     },
     {
       "id": "ring",
       "name": "Ring",
       "moduleId": "jewelry",
       "parentId": "jewelry",
-      "description": "A ring"
+      "description": "A ring of any style"
     },
     {
       "id": "engagement_ring",
       "name": "Engagement Ring",
       "moduleId": "jewelry",
       "parentId": "ring",
-      "description": "An engagement ring"
+      "description": "An engagement or bridal ring"
     },
     {
       "id": "necklace",
       "name": "Necklace",
       "moduleId": "jewelry",
       "parentId": "jewelry",
-      "description": "A necklace"
+      "description": "A necklace or chain"
     },
     {
       "id": "bracelet",
       "name": "Bracelet",
       "moduleId": "jewelry",
       "parentId": "jewelry",
-      "description": "A bracelet"
+      "description": "A bracelet or bangle"
     },
     {
       "id": "earring",
       "name": "Earring",
       "moduleId": "jewelry",
       "parentId": "jewelry",
-      "description": "An earring"
+      "description": "An earring or pair of earrings"
     },
     {
       "id": "watch",
       "name": "Watch",
       "moduleId": "jewelry",
       "parentId": "jewelry",
-      "description": "A watch"
+      "description": "A wristwatch or pocket watch"
+    },
+    {
+      "id": "pendant",
+      "name": "Pendant",
+      "moduleId": "jewelry",
+      "parentId": "jewelry",
+      "description": "A pendant or charm worn on a chain"
+    },
+    {
+      "id": "brooch",
+      "name": "Brooch",
+      "moduleId": "jewelry",
+      "parentId": "jewelry",
+      "description": "A brooch or pin"
+    },
+    {
+      "id": "anklet",
+      "name": "Anklet",
+      "moduleId": "jewelry",
+      "parentId": "jewelry",
+      "description": "An anklet"
+    },
+    {
+      "id": "cufflinks",
+      "name": "Cufflinks",
+      "moduleId": "jewelry",
+      "parentId": "jewelry",
+      "description": "Cufflinks or tie accessories"
     }
   ],
   "attributeDefinitions": [
@@ -157,6 +185,22 @@
       "displayName": "Hallmark"
     },
     {
+      "id": "jewelry-attr-serial-number",
+      "key": "serialNumber",
+      "valueType": "string",
+      "assetTypeId": "jewelry",
+      "moduleId": "jewelry",
+      "displayName": "Serial number"
+    },
+    {
+      "id": "jewelry-attr-certificate-number",
+      "key": "certificateNumber",
+      "valueType": "string",
+      "assetTypeId": "jewelry",
+      "moduleId": "jewelry",
+      "displayName": "Certificate / report no."
+    },
+    {
       "id": "jewelry-attr-purchase-value",
       "key": "purchaseValue",
       "valueType": "currency",
@@ -173,6 +217,22 @@
       "displayName": "Appraised value"
     },
     {
+      "id": "jewelry-attr-appraisal-date",
+      "key": "appraisalDate",
+      "valueType": "date",
+      "assetTypeId": "jewelry",
+      "moduleId": "jewelry",
+      "displayName": "Appraisal date"
+    },
+    {
+      "id": "jewelry-attr-acquired-date",
+      "key": "acquiredDate",
+      "valueType": "date",
+      "assetTypeId": "jewelry",
+      "moduleId": "jewelry",
+      "displayName": "Date acquired"
+    },
+    {
       "id": "jewelry-attr-condition",
       "key": "condition",
       "valueType": "enum",
@@ -187,7 +247,7 @@
       "valueType": "string",
       "assetTypeId": "jewelry",
       "moduleId": "jewelry",
-      "displayName": "Size"
+      "displayName": "Size / length"
     }
   ],
   "controlledValues": [
@@ -228,6 +288,36 @@
       "label": "Watch"
     },
     {
+      "id": "jewelry-cat-pendant",
+      "vocabularyKey": "jewelry.category",
+      "canonicalKey": "jewelry.category.pendant",
+      "label": "Pendant"
+    },
+    {
+      "id": "jewelry-cat-brooch",
+      "vocabularyKey": "jewelry.category",
+      "canonicalKey": "jewelry.category.brooch",
+      "label": "Brooch"
+    },
+    {
+      "id": "jewelry-cat-anklet",
+      "vocabularyKey": "jewelry.category",
+      "canonicalKey": "jewelry.category.anklet",
+      "label": "Anklet"
+    },
+    {
+      "id": "jewelry-cat-cufflinks",
+      "vocabularyKey": "jewelry.category",
+      "canonicalKey": "jewelry.category.cufflinks",
+      "label": "Cufflinks"
+    },
+    {
+      "id": "jewelry-mat-gold-10k",
+      "vocabularyKey": "jewelry.material",
+      "canonicalKey": "jewelry.material.gold.10k",
+      "label": "10K Gold"
+    },
+    {
       "id": "jewelry-mat-gold-14k",
       "vocabularyKey": "jewelry.material",
       "canonicalKey": "jewelry.material.gold.14k",
@@ -240,10 +330,34 @@
       "label": "18K Gold"
     },
     {
+      "id": "jewelry-mat-gold-22k",
+      "vocabularyKey": "jewelry.material",
+      "canonicalKey": "jewelry.material.gold.22k",
+      "label": "22K Gold"
+    },
+    {
       "id": "jewelry-mat-gold-24k",
       "vocabularyKey": "jewelry.material",
       "canonicalKey": "jewelry.material.gold.24k",
       "label": "24K Gold"
+    },
+    {
+      "id": "jewelry-mat-gold-white",
+      "vocabularyKey": "jewelry.material",
+      "canonicalKey": "jewelry.material.gold.white",
+      "label": "White Gold"
+    },
+    {
+      "id": "jewelry-mat-gold-rose",
+      "vocabularyKey": "jewelry.material",
+      "canonicalKey": "jewelry.material.gold.rose",
+      "label": "Rose Gold"
+    },
+    {
+      "id": "jewelry-mat-silver-sterling",
+      "vocabularyKey": "jewelry.material",
+      "canonicalKey": "jewelry.material.silver.sterling",
+      "label": "Sterling Silver"
     },
     {
       "id": "jewelry-mat-silver",
@@ -256,6 +370,48 @@
       "vocabularyKey": "jewelry.material",
       "canonicalKey": "jewelry.material.platinum",
       "label": "Platinum"
+    },
+    {
+      "id": "jewelry-mat-palladium",
+      "vocabularyKey": "jewelry.material",
+      "canonicalKey": "jewelry.material.palladium",
+      "label": "Palladium"
+    },
+    {
+      "id": "jewelry-mat-titanium",
+      "vocabularyKey": "jewelry.material",
+      "canonicalKey": "jewelry.material.titanium",
+      "label": "Titanium"
+    },
+    {
+      "id": "jewelry-mat-stainless-steel",
+      "vocabularyKey": "jewelry.material",
+      "canonicalKey": "jewelry.material.stainless_steel",
+      "label": "Stainless Steel"
+    },
+    {
+      "id": "jewelry-mat-vermeil",
+      "vocabularyKey": "jewelry.material",
+      "canonicalKey": "jewelry.material.vermeil",
+      "label": "Vermeil"
+    },
+    {
+      "id": "jewelry-mat-gold-plated",
+      "vocabularyKey": "jewelry.material",
+      "canonicalKey": "jewelry.material.gold_plated",
+      "label": "Gold-Plated"
+    },
+    {
+      "id": "jewelry-mat-other",
+      "vocabularyKey": "jewelry.material",
+      "canonicalKey": "jewelry.material.other",
+      "label": "Other"
+    },
+    {
+      "id": "jewelry-cond-new",
+      "vocabularyKey": "jewelry.condition",
+      "canonicalKey": "jewelry.condition.new",
+      "label": "New"
     },
     {
       "id": "jewelry-cond-excellent",
@@ -280,6 +436,12 @@
       "vocabularyKey": "jewelry.condition",
       "canonicalKey": "jewelry.condition.poor",
       "label": "Poor"
+    },
+    {
+      "id": "jewelry-cond-needs-repair",
+      "vocabularyKey": "jewelry.condition",
+      "canonicalKey": "jewelry.condition.needs_repair",
+      "label": "Needs Repair"
     }
   ],
   "csvImport": {
@@ -297,7 +459,7 @@
       },
       {
         "key": "quantity",
-        "headerAliases": ["count", "quantity", "qty", "amount"]
+        "headerAliases": ["count", "quantity", "qty", "pieces"]
       },
       {
         "key": "category",
@@ -307,7 +469,8 @@
           "jewelry type",
           "item type",
           "type",
-          "jewelry category"
+          "jewelry category",
+          "piece type"
         ]
       },
       {
@@ -317,18 +480,33 @@
           "material",
           "metal type",
           "metal",
-          "precious metal"
+          "precious metal",
+          "metal color"
         ]
       },
       {
         "key": "purity",
         "attributeKey": "purity",
-        "headerAliases": ["purity", "metal purity", "karat", "k"]
+        "headerAliases": [
+          "purity",
+          "metal purity",
+          "karat",
+          "karats",
+          "fineness"
+        ]
       },
       {
         "key": "gemstone",
         "attributeKey": "gemstone",
-        "headerAliases": ["gemstone", "gemstones", "stone", "gem"]
+        "headerAliases": [
+          "gemstone",
+          "gemstones",
+          "stone",
+          "stones",
+          "gem",
+          "main stone",
+          "center stone"
+        ]
       },
       {
         "key": "carat",
@@ -338,17 +516,17 @@
       {
         "key": "cut",
         "attributeKey": "cut",
-        "headerAliases": ["cut"]
+        "headerAliases": ["cut", "shape", "stone cut", "stone shape"]
       },
       {
         "key": "color",
         "attributeKey": "color",
-        "headerAliases": ["color", "colour"]
+        "headerAliases": ["color", "colour", "stone color", "diamond color"]
       },
       {
         "key": "clarity",
         "attributeKey": "clarity",
-        "headerAliases": ["clarity"]
+        "headerAliases": ["clarity", "diamond clarity"]
       },
       {
         "key": "style",
@@ -358,7 +536,7 @@
       {
         "key": "era",
         "attributeKey": "era",
-        "headerAliases": ["era", "period", "vintage era"]
+        "headerAliases": ["era", "period", "vintage era", "circa"]
       },
       {
         "key": "maker",
@@ -368,12 +546,49 @@
       {
         "key": "hallmark",
         "attributeKey": "hallmark",
-        "headerAliases": ["hallmark", "stamp", "identification number"]
+        "headerAliases": [
+          "hallmark",
+          "hallmarks",
+          "stamp",
+          "maker's mark",
+          "makers mark"
+        ]
+      },
+      {
+        "key": "serialNumber",
+        "attributeKey": "serialNumber",
+        "headerAliases": [
+          "serial number",
+          "serial",
+          "serial no",
+          "serial #",
+          "identification number"
+        ]
+      },
+      {
+        "key": "certificateNumber",
+        "attributeKey": "certificateNumber",
+        "headerAliases": [
+          "certificate",
+          "certificate number",
+          "certificate #",
+          "cert",
+          "cert number",
+          "report number",
+          "gia number",
+          "gia report"
+        ]
       },
       {
         "key": "size",
         "attributeKey": "size",
-        "headerAliases": ["size", "ring size", "dimensions"]
+        "headerAliases": [
+          "size",
+          "ring size",
+          "length",
+          "chain length",
+          "dimensions"
+        ]
       },
       {
         "key": "purchaseValue",
@@ -381,6 +596,7 @@
         "headerAliases": [
           "purchase price",
           "purchase value",
+          "price paid",
           "cost",
           "paid"
         ]
@@ -392,8 +608,32 @@
           "appraised value",
           "appraisal value",
           "latest appraised value",
+          "appraisal",
           "estimated value",
+          "insured value",
+          "replacement value",
           "value"
+        ]
+      },
+      {
+        "key": "appraisalDate",
+        "attributeKey": "appraisalDate",
+        "headerAliases": [
+          "appraisal date",
+          "appraised date",
+          "date appraised",
+          "appraised on"
+        ]
+      },
+      {
+        "key": "acquiredDate",
+        "attributeKey": "acquiredDate",
+        "headerAliases": [
+          "date acquired",
+          "acquired",
+          "acquired date",
+          "purchase date",
+          "date purchased"
         ]
       },
       {
@@ -437,9 +677,13 @@
       { "header": "Era", "attributeKey": "era" },
       { "header": "Maker", "attributeKey": "maker" },
       { "header": "Hallmark", "attributeKey": "hallmark" },
+      { "header": "Serial Number", "attributeKey": "serialNumber" },
+      { "header": "Certificate Number", "attributeKey": "certificateNumber" },
       { "header": "Size", "attributeKey": "size" },
       { "header": "Purchase Value", "attributeKey": "purchaseValue" },
       { "header": "Appraised Value", "attributeKey": "appraisalValue" },
+      { "header": "Appraisal Date", "attributeKey": "appraisalDate" },
+      { "header": "Date Acquired", "attributeKey": "acquiredDate" },
       { "header": "Condition", "attributeKey": "condition" },
       { "header": "Notes", "source": "asset.notes" },
       { "header": "Path", "source": "asset.path" }
