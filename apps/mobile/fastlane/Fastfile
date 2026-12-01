@@ -174,10 +174,14 @@ platform :ios do
     )
     build_number = resolve_build_number(store_latest)
 
-    sh("cd #{MOBILE_ROOT.shellescape} && flutter build ipa --release " \
-       "--build-number=#{build_number} " \
-       "--export-options-plist=#{export_options.shellescape} " \
-       "#{dart_defines('REVENUECAT_APPLE_API_KEY')}")
+    # Run outside fastlane's bundler env: the system CocoaPods gem isn't in our
+    # Gemfile, so under `bundle exec` flutter sees "CocoaPods installed but broken".
+    Bundler.with_unbundled_env do
+      sh("cd #{MOBILE_ROOT.shellescape} && flutter build ipa --release " \
+         "--build-number=#{build_number} " \
+         "--export-options-plist=#{export_options.shellescape} " \
+         "#{dart_defines('REVENUECAT_APPLE_API_KEY')}")
+    end
 
     ipa = Dir[File.join(MOBILE_ROOT, "build/ios/ipa/*.ipa")].first
     UI.user_error!("No IPA produced") unless ipa
