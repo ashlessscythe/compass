@@ -154,7 +154,7 @@ Add these under **Settings → Secrets and variables → Actions** (repository s
 |------|------|------------|---------------|
 | `ASC_KEY_ID` | secret | iOS | App Store Connect → Users and Access → Integrations → App Store Connect API → new key (role **App Manager** or **Admin**). The Key ID. |
 | `ASC_ISSUER_ID` | secret | iOS | Issuer ID shown on the same page. |
-| `ASC_KEY_P8_BASE64` | secret | iOS | `base64 -i AuthKey_XXXX.p8 \| pbcopy` (the .p8 downloads once only). |
+| `ASC_KEY_P8_BASE64` | secret | iOS | `base64 -i AuthKey_XXXX.p8 \| pbcopy`, or paste the .p8 text itself; both work (the .p8 downloads once only). |
 | `IOS_DIST_CERT_P12_BASE64` | secret | iOS | Keychain Access → export your **Apple Distribution** certificate + private key as .p12, then `base64 -i dist.p12 \| pbcopy`. |
 | `IOS_DIST_CERT_PASSWORD` | secret | iOS | Password you set when exporting the .p12. |
 | `ANDROID_KEYSTORE_BASE64` | secret | Android | `base64 -i upload-keystore.jks \| pbcopy` (create it below). |
