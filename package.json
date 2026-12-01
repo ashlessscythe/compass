@@ -2,7 +2,7 @@
   "name": "compass",
   "version": "0.1.0",
   "private": true,
-  "description": "Compass — offline-first asset management. Know where everything is.",
+  "description": "Compass \u2014 offline-first asset management. Know where everything is.",
   "packageManager": "pnpm@10.33.3",
   "engines": {
     "node": ">=20"
@@ -37,7 +37,9 @@
       "brace-expansion@>=4": "5.0.12",
       "source-map-js": "^1.2.2",
       "postcss-selector-parser": "^6.1.5",
-      "cross-spawn@7": "^7.1.2"
+      "cross-spawn@7": "^7.1.2",
+      "minimatch@>=7 <11.0.8": "^11.0.10",
+      "effect": "^3.22.1"
     },
     "onlyBuiltDependencies": [
       "sharp",
