@@ -1,0 +1,49 @@
+name: Mobile checks
+
+# Analyze and test apps/mobile on pull requests, so broken app code is caught
+# before it lands on dev (where mobile-release.yml builds and ships it).
+
+on:
+  pull_request:
+    branches: [dev, public]
+    paths:
+      - apps/mobile/**
+      - "!apps/mobile/**/*.md"
+      - "!apps/mobile/docs/**"
+      - .github/workflows/mobile-checks.yml
+
+concurrency:
+  group: mobile-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Flutter analyze and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          # Same channel as mobile-release.yml, so PRs are checked against what ships.
+          channel: stable
+          cache: true
+
+      - name: Pub get
+        run: flutter pub get
+
+      - name: Analyze
+        # Same bar as the release workflow: warnings and errors fail, style infos don't.
+        run: flutter analyze --no-fatal-infos
+
+      - name: Test
+        run: flutter test
