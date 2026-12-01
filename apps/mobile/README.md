@@ -138,7 +138,7 @@ hardware still needs a physical iPhone; pairing/UID unit tests run on any host.
 
 ## Release automation
 
-Releases run from GitHub Actions: **Actions → Mobile release → Run workflow** (`.github/workflows/mobile-release.yml`). It analyzes and tests the app, then uses [fastlane](fastlane/Fastfile) to:
+Releases run from GitHub Actions (`.github/workflows/mobile-release.yml`). Every push to `dev` that changes app code (anything under `apps/mobile/` except Markdown and `docs/`) starts an **iOS → TestFlight** release automatically. For Android or other options use **Actions → Mobile release → Run workflow**; GitHub only shows that button for workflows on the repository's default branch. It analyzes and tests the app, then uses [fastlane](fastlane/Fastfile) to:
 
 - **iOS:** sign with the Apple Distribution certificate, fetch the App Store profile through the App Store Connect API, build the IPA on a macOS runner and upload it to **TestFlight**.
 - **Android:** release-sign an AAB with the upload keystore, attach it to the run as an artifact, and (when `play_upload` is ticked) upload it to the Play **internal** track.
