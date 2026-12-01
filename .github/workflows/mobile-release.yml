@@ -9,8 +9,9 @@ on:
       platforms:
         description: Platforms to build
         type: choice
-        options: [both, ios, android]
-        default: both
+        options: [ios, android, both]
+        # iOS only until the Android upload keystore / Play secrets are added.
+        default: ios
       play_upload:
         description: Upload the Android bundle to the Play internal track
         type: boolean
