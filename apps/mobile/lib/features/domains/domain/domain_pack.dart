@@ -95,6 +95,49 @@ class DomainPack {
     }
     return null;
   }
+
+  /// Resolves a stored enum value to an option in [vocabularyKey].
+  ///
+  /// Values picked in the app are canonical keys (`mtg.finish.foil`), while
+  /// CSV imports keep the spreadsheet text (`Foil`, `foil`, `NM`, `14K Gold`).
+  /// Matches the canonical key, then the label (case-insensitive), then the
+  /// canonical key suffix (`foil` → `mtg.finish.foil`, `Needs repair` →
+  /// `jewelry.condition.needs_repair`). Returns null when nothing matches.
+  DomainPackControlledValue? controlledValueFor(
+    String? vocabularyKey,
+    String? raw,
+  ) {
+    if (vocabularyKey == null || raw == null) {
+      return null;
+    }
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) {
+      return null;
+    }
+    final options = controlledValues
+        .where((v) => v.vocabularyKey == vocabularyKey)
+        .toList(growable: false);
+    for (final option in options) {
+      if (option.canonicalKey == trimmed) {
+        return option;
+      }
+    }
+    final lower = trimmed.toLowerCase();
+    for (final option in options) {
+      if (option.label.toLowerCase() == lower) {
+        return option;
+      }
+    }
+    final slug = lower.replaceAll(RegExp(r'[\s\-]+'), '_');
+    final prefix = '$vocabularyKey.';
+    for (final option in options) {
+      if (option.canonicalKey.startsWith(prefix) &&
+          option.canonicalKey.substring(prefix.length) == slug) {
+        return option;
+      }
+    }
+    return null;
+  }
 }
 
 class DomainPackAssetType {

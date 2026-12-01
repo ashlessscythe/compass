@@ -46,11 +46,7 @@ class PackCsvAdapter {
     if (def?.vocabularyKey == null) {
       return raw;
     }
-    final canonical = raw.contains('.') ? raw : null;
-    if (canonical != null) {
-      return pack.labelForCanonicalKey(canonical) ?? raw;
-    }
-    return raw;
+    return pack.controlledValueFor(def!.vocabularyKey, raw)?.label ?? raw;
   }
 
   /// Resolve asset type id from a category CSV value, or null for default.
