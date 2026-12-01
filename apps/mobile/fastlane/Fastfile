@@ -1,0 +1,199 @@
+# Release lanes for the Compass Flutter app.
+#
+# Run from apps/mobile:  bundle exec fastlane ios beta   |   bundle exec fastlane android internal
+#
+# Every credential is read from an environment variable (GitHub Actions secrets in CI).
+# See apps/mobile/README.md → "Release automation" for the full list.
+
+require "base64"
+require "json"
+require "shellwords"
+require "tmpdir"
+
+opt_out_usage
+
+MOBILE_ROOT = File.expand_path("..", __dir__)
+BUNDLE_ID = "app.compass.mobile"
+TEAM_ID = "LJU4593RX3"
+
+# --dart-define flags shared by both platforms; REVENUECAT_API_KEY is platform-specific.
+def dart_defines(revenuecat_key_env)
+  defines = {
+    "COMPASS_API_BASE_URL" => ENV["COMPASS_API_BASE_URL"],
+    "REVENUECAT_API_KEY" => ENV[revenuecat_key_env],
+    "COMPASS_SYNC_DEV_SECRET" => ENV["COMPASS_SYNC_DEV_SECRET"],
+    "COMPASS_SYNC_DEV_DEVICE_ID" => ENV["COMPASS_SYNC_DEV_DEVICE_ID"],
+  }
+  defines
+    .reject { |_, v| v.nil? || v.strip.empty? }
+    .map { |k, v| "--dart-define=#{k}=#{v}" }
+    .join(" ")
+end
+
+def pubspec_version
+  line = File.read(File.join(MOBILE_ROOT, "pubspec.yaml"))[/^version:\s*(\S+)/, 1]
+  UI.user_error!("No version: line in pubspec.yaml") unless line
+  name, build = line.split("+")
+  [name, build.to_i]
+end
+
+# Build number = max(requested, pubspec build, latest store build + 1).
+# `requested` comes from CI (pubspec build + run number) so it only ever grows.
+def resolve_build_number(store_latest)
+  _, pubspec_build = pubspec_version
+  requested = ENV["BUILD_NUMBER"].to_s.strip.empty? ? 0 : ENV["BUILD_NUMBER"].to_i
+  number = [requested, pubspec_build, store_latest.to_i + 1].max
+  UI.important("Build number #{number} (requested #{requested}, pubspec #{pubspec_build}, store latest #{store_latest})")
+  write_output("build_number", number)
+  number
+end
+
+def write_output(key, value)
+  return unless ENV["GITHUB_OUTPUT"]
+  File.open(ENV["GITHUB_OUTPUT"], "a") { |f| f.puts("#{key}=#{value}") }
+end
+
+def require_env(*names)
+  missing = names.select { |n| ENV[n].to_s.strip.empty? }
+  UI.user_error!("Missing required env: #{missing.join(', ')}") unless missing.empty?
+end
+
+platform :ios do
+  desc "Build a signed IPA and upload it to TestFlight"
+  lane :beta do
+    require_env("ASC_KEY_ID", "ASC_ISSUER_ID", "ASC_KEY_P8_BASE64",
+                "IOS_DIST_CERT_P12_BASE64", "IOS_DIST_CERT_PASSWORD")
+
+    setup_ci # temporary keychain on CI; no-op locally
+
+    api_key = app_store_connect_api_key(
+      key_id: ENV["ASC_KEY_ID"],
+      issuer_id: ENV["ASC_ISSUER_ID"],
+      key_content: ENV["ASC_KEY_P8_BASE64"],
+      is_key_content_base64: true,
+      in_house: false,
+    )
+
+    cert_path = File.join(Dir.tmpdir, "dist_cert.p12")
+    File.binwrite(cert_path, Base64.decode64(ENV["IOS_DIST_CERT_P12_BASE64"]))
+    import_certificate(
+      certificate_path: cert_path,
+      certificate_password: ENV["IOS_DIST_CERT_PASSWORD"],
+      keychain_name: "fastlane_tmp_keychain",
+      keychain_password: "",
+    )
+
+    # Fetch (or create) the App Store profile for the imported certificate.
+    get_provisioning_profile(
+      api_key: api_key,
+      app_identifier: BUNDLE_ID,
+      team_id: TEAM_ID,
+      filename: "compass_appstore.mobileprovision",
+      output_path: Dir.tmpdir,
+    )
+    profile_name = lane_context[SharedValues::SIGH_NAME]
+
+    # The checked-in project uses automatic signing for local dev; switch Runner
+    # Release to manual signing for this CI build only (not committed).
+    update_code_signing_settings(
+      path: File.join(MOBILE_ROOT, "ios/Runner.xcodeproj"),
+      use_automatic_signing: false,
+      targets: ["Runner"],
+      build_configurations: ["Release"],
+      team_id: TEAM_ID,
+      code_sign_identity: "Apple Distribution",
+      profile_name: profile_name,
+    )
+
+    export_options = File.join(Dir.tmpdir, "ExportOptions.ci.plist")
+    File.write(export_options, <<~PLIST)
+      <?xml version="1.0" encoding="UTF-8"?>
+      <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+      <plist version="1.0">
+      <dict>
+        <key>method</key><string>app-store-connect</string>
+        <key>teamID</key><string>#{TEAM_ID}</string>
+        <key>signingStyle</key><string>manual</string>
+        <key>signingCertificate</key><string>Apple Distribution</string>
+        <key>provisioningProfiles</key>
+        <dict><key>#{BUNDLE_ID}</key><string>#{profile_name}</string></dict>
+        <key>uploadSymbols</key><true/>
+      </dict>
+      </plist>
+    PLIST
+
+    store_latest = latest_testflight_build_number(
+      api_key: api_key,
+      app_identifier: BUNDLE_ID,
+      initial_build_number: 0,
+    )
+    build_number = resolve_build_number(store_latest)
+
+    sh("cd #{MOBILE_ROOT.shellescape} && flutter build ipa --release " \
+       "--build-number=#{build_number} " \
+       "--export-options-plist=#{export_options.shellescape} " \
+       "#{dart_defines('REVENUECAT_APPLE_API_KEY')}")
+
+    ipa = Dir[File.join(MOBILE_ROOT, "build/ios/ipa/*.ipa")].first
+    UI.user_error!("No IPA produced") unless ipa
+    write_output("ipa_path", ipa)
+
+    upload_to_testflight(
+      api_key: api_key,
+      ipa: ipa,
+      skip_waiting_for_build_processing: true,
+    )
+  end
+end
+
+platform :android do
+  desc "Build a release-signed AAB; upload to the Play internal track when PLAY_UPLOAD=true"
+  lane :internal do
+    key_props = File.join(MOBILE_ROOT, "android/key.properties")
+    UI.user_error!("android/key.properties missing: release signing is not configured") unless File.exist?(key_props)
+
+    upload = ENV["PLAY_UPLOAD"] == "true"
+    json_key = ENV["PLAY_SERVICE_ACCOUNT_JSON"].to_s
+    UI.user_error!("PLAY_UPLOAD=true but PLAY_SERVICE_ACCOUNT_JSON is empty") if upload && json_key.strip.empty?
+
+    store_latest = 0
+    unless json_key.strip.empty?
+      store_latest = %w[internal alpha beta production].map do |track|
+        google_play_track_version_codes(
+          package_name: BUNDLE_ID,
+          track: track,
+          json_key_data: json_key,
+        ).max.to_i
+      rescue StandardError => e
+        UI.message("No version codes on #{track}: #{e.message}")
+        0
+      end.max
+    end
+    build_number = resolve_build_number(store_latest)
+
+    sh("cd #{MOBILE_ROOT.shellescape} && flutter build appbundle --release " \
+       "--build-number=#{build_number} " \
+       "#{dart_defines('REVENUECAT_GOOGLE_API_KEY')}")
+
+    aab = File.join(MOBILE_ROOT, "build/app/outputs/bundle/release/app-release.aab")
+    UI.user_error!("No AAB produced") unless File.exist?(aab)
+    write_output("aab_path", aab)
+
+    if upload
+      upload_to_play_store(
+        package_name: BUNDLE_ID,
+        track: "internal",
+        aab: aab,
+        json_key_data: json_key,
+        # "draft" is required until the app has been reviewed once on Play.
+        release_status: ENV.fetch("PLAY_RELEASE_STATUS", "draft"),
+        skip_upload_metadata: true,
+        skip_upload_changelogs: true,
+        skip_upload_images: true,
+        skip_upload_screenshots: true,
+      )
+    else
+      UI.important("PLAY_UPLOAD is not true: built #{aab} without uploading")
+    end
+  end
+end

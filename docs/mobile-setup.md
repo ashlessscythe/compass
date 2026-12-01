@@ -137,7 +137,9 @@ iOS/macOS App Store icons must be opaque RGB (no alpha). Do not hand-edit PNGs i
 
 ## TestFlight (manual)
 
-Bundle id: `app.compass.mobile`. Bump `version:` in `apps/mobile/pubspec.yaml` (`name+build`) before each upload. Home-screen label is `Compass Inventory` in `ios/Runner/Info.plist` (see [branding.md](./branding.md)). Automating Transporter is a Later roadmap item.
+Prefer the **Mobile release** GitHub Actions workflow, which builds, signs, bumps the build number and uploads to TestFlight and Play for you. Secrets and setup: [apps/mobile/README.md → Release automation](../apps/mobile/README.md#release-automation). The steps below are the manual fallback.
+
+Bundle id: `app.compass.mobile`. Bump `version:` in `apps/mobile/pubspec.yaml` (`name+build`) before each upload. Home-screen label is `Compass Inventory` in `ios/Runner/Info.plist` (see [branding.md](./branding.md)).
 
 ```bash
 cd apps/mobile
