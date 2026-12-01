@@ -61,8 +61,12 @@ class _PackAttributeFormState extends ConsumerState<PackAttributeForm> {
     )) {
       final raw = asset.metadata.values[def.key]?.toString();
       if (def.valueType == 'enum') {
-        _enumValues[def.key] =
-            raw != null && raw.isNotEmpty ? raw : null;
+        // CSV imports store spreadsheet text ("Excellent", "foil"); map it to
+        // the dropdown's canonical key so the field opens on the right option.
+        final matched =
+            widget.pack.controlledValueFor(def.vocabularyKey, raw);
+        _enumValues[def.key] = matched?.canonicalKey ??
+            (raw != null && raw.isNotEmpty ? raw : null);
       } else {
         final display = def.valueType == 'enum'
             ? adapter.labelForAttributeValue(def.key, raw) ?? raw
@@ -262,6 +266,13 @@ class _PackAttributeFormState extends ConsumerState<PackAttributeForm> {
         final options = widget.pack.controlledValues
             .where((v) => v.vocabularyKey == def.vocabularyKey)
             .toList(growable: false);
+        // A stored value outside the vocabulary (e.g. an imported "Gold")
+        // stays selectable instead of failing the dropdown's value assertion.
+        final current = _enumValues[def.key];
+        final unmatched = current != null &&
+                !options.any((option) => option.canonicalKey == current)
+            ? current
+            : null;
         return DropdownButtonFormField<String?>(
           value: _enumValues[def.key],
           decoration: InputDecoration(
@@ -273,6 +284,11 @@ class _PackAttributeFormState extends ConsumerState<PackAttributeForm> {
               value: null,
               child: Text('Not set'),
             ),
+            if (unmatched != null)
+              DropdownMenuItem<String?>(
+                value: unmatched,
+                child: Text(unmatched),
+              ),
             for (final option in options)
               DropdownMenuItem<String?>(
                 value: option.canonicalKey,

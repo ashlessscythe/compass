@@ -118,7 +118,16 @@ class CsvCollectionExporter {
       if (key == null) {
         continue;
       }
-      attributes[key] = _readAttribute(values, key) ?? '';
+      final value = _readAttribute(values, key);
+      // Enum values picked in the app are canonical keys; export the label
+      // ("Near Mint", not "mtg.condition.nm") so the CSV stays readable and
+      // re-imports to the same option.
+      final definition = pack.definitionForKey(key);
+      attributes[key] = definition?.valueType == 'enum'
+          ? pack.controlledValueFor(definition!.vocabularyKey, value)?.label ??
+              value ??
+              ''
+          : value ?? '';
     }
 
     return CsvExportRow(
