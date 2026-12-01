@@ -5,7 +5,6 @@ import 'package:compass/features/domains/presentation/domain_home_page.dart';
 import 'package:compass/features/domains/presentation/domain_picker_page.dart';
 import 'package:compass/features/domains/presentation/domain_settings_page.dart';
 import 'package:compass/features/export/presentation/export_page.dart';
-import 'package:compass/features/home/presentation/home_page.dart';
 import 'package:compass/features/import/presentation/import_page.dart';
 import 'package:compass/features/locations/presentation/location_detail_page.dart';
 import 'package:compass/features/settings/presentation/domain_packs_settings_page.dart';

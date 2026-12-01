@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:compass/features/catalog/application/catalog_prefs.dart';
 import 'package:compass/features/catalog/application/catalog_providers.dart';
 import 'package:compass/features/catalog/domain/card_printing.dart';
-import 'package:compass/features/catalog/infrastructure/card_image_cache.dart';
 import 'package:compass/features/domains/application/domain_pack_registry.dart';
 import 'package:compass/routing/routes.dart';
 import 'package:compass/theme/app_spacing.dart';
