@@ -261,7 +261,7 @@ class CsvCollectionParser {
     final set = normalizedHeaders.toSet();
 
     if (_packImport != null) {
-      for (final dialect in _packImport!.dialects) {
+      for (final dialect in _packImport.dialects) {
         if (dialect.detectHeaders.isEmpty) {
           continue;
         }
