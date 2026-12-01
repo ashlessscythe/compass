@@ -45,7 +45,7 @@ Without this define, the app uses Fake entitlements (Debug tier). Details: [apps
 
 To test Sync on release builds without a store purchase, bake the same dev secret the server expects. This unlocks Sync entitlements and **Dev sign-in** in IPA/APK (no Debug tier needed). Purchasable Sync (`compass_sync_monthly` / yearly) is the real path; keep the secret only until a public release.
 
-**Server:** set `COMPASS_SYNC_DEV_SECRET` on the deploy env (must match the build). Remove when testing ends.
+**Server:** set `COMPASS_SYNC_DEV_SECRET` on the deploy env (must match the build) **and** `COMPASS_SYNC_DEV_AUTH_IN_PRODUCTION=true`, since dev sign-in is off in production otherwise. Remove both when testing ends.
 
 **iOS:**
 ```bash
@@ -77,7 +77,8 @@ Set these in the Vercel project → **Settings → Environment Variables** for P
 | `DIRECT_URL` | Yes | Neon **unpooled** URL (no `-pooler`). Used by Prisma migrate. |
 | `NEXT_PUBLIC_SITE_URL` | Yes | Canonical site URL, e.g. `https://getcompass.space`. |
 | `APPLE_CLIENT_ID` | Yes for Sync | JWT `aud` for Sign in with Apple — iOS bundle id `app.compass.mobile` or your Services ID. |
-| `COMPASS_SYNC_DEV_SECRET` | **No** | Temporary only: enables `/api/auth/dev` for TestFlight sync testing. Remove before public release. |
+| `COMPASS_SYNC_DEV_SECRET` | **No** | Temporary only: enables `/api/auth/dev` for TestFlight sync testing. Ignored when `NODE_ENV=production` unless the next variable is also set. Remove before public release. |
+| `COMPASS_SYNC_DEV_AUTH_IN_PRODUCTION` | **No** | Set to `true` to deliberately allow dev sign-in on a production server (TestFlight testing). The server logs a warning on start while it is on. |
 | `COMPASS_API_SECRET` | No | Reserved; unused in v0. |
 | `RESEND_API_KEY` / `WAITLIST_NOTIFY_TO` | No | Waitlist email (not wired yet). |
 
@@ -99,5 +100,5 @@ Safe to commit: `.env.example` with placeholders only (`user:password@localhost`
 
 ## Cleanup after dev sync testing
 
-1. Remove `COMPASS_SYNC_DEV_SECRET` from Vercel / production env.
+1. Remove `COMPASS_SYNC_DEV_SECRET` and `COMPASS_SYNC_DEV_AUTH_IN_PRODUCTION` from the production env.
 2. Ship IPA/APK **without** `--dart-define=COMPASS_SYNC_DEV_SECRET`.
