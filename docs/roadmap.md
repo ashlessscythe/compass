@@ -27,6 +27,7 @@ iOS UI craft for the location graph is through UX-6 (stills). Store products are
 - [x] Scryfall catalog for MTG images/stats (CardMetadataProvider; local SQLite + bulk; thumbs / full art)
 - [x] Themes + transitional subscription (Dark/Light/Gray free; ambience + accent + bulk refetch via RevenueCat `compass` → Pro features)
 - [x] Offline catalog art (match prefetches small+normal; soft-fail + small fallback when airplane)
+- [x] Other printings: tap a printing to preview art, set, number, rarity, finishes, frame and prices; apply only from the preview (back/dismiss changes nothing)
 - [x] Monetization architecture + feature entitlements (Free / Pro / Sync; mock tier provider; see [monetization.md](./monetization.md))
 - [x] Remap Themes / bulk refetch gates from binary `compass` monthly checks → Pro `canUse(Feature)`
 - [x] Offline-first sync protocol (v0) — local graph remains source of truth; Postgres replica + push/pull; Sync-gated (see [sync-protocol.md](./sync-protocol.md))
