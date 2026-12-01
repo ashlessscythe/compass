@@ -1,9 +1,18 @@
+import { createHash, timingSafeEqual } from "node:crypto";
+
 import { NextResponse } from "next/server";
 import type { AuthResponse } from "@compass/api";
 
 import { getPrisma } from "@/lib/db";
 import { env, hasDatabase } from "@/lib/env";
 import { asIso, createSessionForUser } from "@/lib/sync-auth";
+
+/** Constant-time compare so the secret can't be recovered via response timing. */
+function secretMatches(provided: string, expected: string): boolean {
+  const a = createHash("sha256").update(provided).digest();
+  const b = createHash("sha256").update(expected).digest();
+  return timingSafeEqual(a, b);
+}
 
 function json(body: AuthResponse, status = 200) {
   return NextResponse.json(body, { status });
@@ -68,7 +77,7 @@ export async function POST(request: Request) {
       ? (payload as { deviceId: string }).deviceId.trim().slice(0, 128)
       : "";
 
-  if (secret !== env.syncDevSecret || !deviceId) {
+  if (!secretMatches(secret, env.syncDevSecret) || !deviceId) {
     return json(
       {
         ok: false,
