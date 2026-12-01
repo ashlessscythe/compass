@@ -4,13 +4,29 @@ import type { AuthResponse } from "@compass/api";
 import { verifyAppleIdentityToken } from "@/lib/apple-auth";
 import { getPrisma } from "@/lib/db";
 import { env, hasDatabase } from "@/lib/env";
+import { authLimiter, clientIp, retryAfterHeaders } from "@/lib/rate-limit";
 import { asIso, createSessionForUser } from "@/lib/sync-auth";
 
-function json(body: AuthResponse, status = 200) {
-  return NextResponse.json(body, { status });
+function json(body: AuthResponse, status = 200, headers?: HeadersInit) {
+  return NextResponse.json(body, { status, headers });
 }
 
 export async function POST(request: Request) {
+  const limited = authLimiter.check(clientIp(request.headers));
+  if (!limited.ok) {
+    return json(
+      {
+        ok: false,
+        sessionToken: "",
+        userId: "",
+        expiresAt: "",
+        message: "Too many sign-in attempts. Please try again later.",
+      },
+      429,
+      retryAfterHeaders(limited.retryAfterSeconds),
+    );
+  }
+
   if (!hasDatabase) {
     return json(
       {

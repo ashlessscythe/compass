@@ -49,7 +49,9 @@ For each change, scoped to the authenticated user:
 - **upsert:** if no row, or incoming `updatedAt` >= stored `updatedAt`, write row and clear any tombstone for that entity.
 - **delete:** remove entity row (if present) and upsert a tombstone with `deletedAt = updatedAt` when incoming time wins.
 
-Unauthenticated requests return 401. Entitlement is enforced on the client (`canUse(cloudSync)`); server trusts a valid session in v0 (RevenueCat server check is Later).
+Unauthenticated requests return 401. A push may carry at most 5,000 changes and a 10 MB body; larger requests get 413 and nothing is applied.
+
+`/api/waitlist` (5 per IP per 10 minutes) and `/api/auth/*` (20 per IP per 15 minutes) return 429 with `Retry-After` when rate limited. Entitlement is enforced on the client (`canUse(cloudSync)`); server trusts a valid session in v0 (RevenueCat server check is Later).
 
 ## Pull
 

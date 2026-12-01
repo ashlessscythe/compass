@@ -3,14 +3,24 @@ import type { WaitlistResponse } from "@compass/api";
 
 import { getPrisma } from "@/lib/db";
 import { hasDatabase } from "@/lib/env";
+import { clientIp, retryAfterHeaders, waitlistLimiter } from "@/lib/rate-limit";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function json(body: WaitlistResponse, status = 200) {
-  return NextResponse.json(body, { status });
+function json(body: WaitlistResponse, status = 200, headers?: HeadersInit) {
+  return NextResponse.json(body, { status, headers });
 }
 
 export async function POST(request: Request) {
+  const limited = waitlistLimiter.check(clientIp(request.headers));
+  if (!limited.ok) {
+    return json(
+      { ok: false, message: "Too many requests. Please try again later." },
+      429,
+      retryAfterHeaders(limited.retryAfterSeconds),
+    );
+  }
+
   let payload: unknown;
 
   try {
@@ -40,10 +50,7 @@ export async function POST(request: Request) {
   }
 
   if (!hasDatabase) {
-    return json(
-      { ok: false, message: "Waitlist storage is not configured." },
-      503,
-    );
+    return json({ ok: false, message: "Waitlist storage is not configured." }, 503);
   }
 
   try {
@@ -54,10 +61,7 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("[waitlist] persist failed", error);
-    return json(
-      { ok: false, message: "Unable to join the waitlist right now." },
-      500,
-    );
+    return json({ ok: false, message: "Unable to join the waitlist right now." }, 500);
   }
 
   return json({
