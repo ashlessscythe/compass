@@ -55,7 +55,7 @@ Remaining work is sequenced in phases. Finish a phase's exit criteria before sta
 
 Unblocks everything else; mostly no product risk.
 
-- [ ] Flutter CI job — `flutter analyze` + `flutter test` on PRs into `dev` (CI currently covers web only)
+- [x] Flutter CI job — `flutter analyze` + `flutter test` on mobile PRs into `dev` and `public` (#22)
 - [ ] Automate release builds for tester distribution
   - [x] Versioning and tagging: build number from the CI run (floored at the latest store build + 1, never committed); `mobile-v<version>+<build>` tag and GitHub pre-release per build (#8–#13)
   - [x] iOS → TestFlight: `mobile-release.yml` on `macos-26` / Xcode 26 + fastlane `ios beta` with an App Store Connect API key; runs on every `dev` push touching `apps/mobile/**` (#8–#13, #18; first build 0.5.3+27)
@@ -64,6 +64,20 @@ Unblocks everything else; mostly no product risk.
   - [ ] Replace the force-push in `sync_public.sh`
 - [ ] Replace the placeholder About page
 - [ ] Store-review readiness — IAP metadata and screenshot, privacy policy URL, Paid Apps agreement (see [entitlements.md](../apps/mobile/docs/entitlements.md))
+
+In progress:
+
+- [ ] Domain packs 1.1.0 — flesh out and tighten the existing bundled packs
+- [ ] Fix the CSV import dropdown bug
+
+### Monetization channels
+
+Pro and Sync stay sold through the App Store by default; web checkout is an additional channel, not a replacement. All channels resolve to the same Free / Pro / Sync entitlements (see [monetization.md](./monetization.md)).
+
+- [x] Apple in-app purchase via RevenueCat (default for Pro lifetime and Sync monthly/yearly)
+- [ ] Polar web checkout on getcompass.space (same setup as the language apps) — a purchase grants Pro or Sync to the signed-in account; the app unlocks it through sync/entitlements on next sign-in or pull
+- [ ] US storefront external purchase link — in-app link to the web checkout, allowed for US App Store users since the 2025 ruling; IAP stays the default elsewhere
+- [ ] Entitlement reconciliation — one account can hold IAP and Polar purchases; restore and support flows cover both
 
 ### Phase 2 — Make Pro worth the price
 
