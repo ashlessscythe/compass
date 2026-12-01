@@ -1,0 +1,4 @@
+source "https://rubygems.org"
+
+# Release automation (TestFlight + Google Play). See README → "Release automation".
+gem "fastlane", "~> 2.228"

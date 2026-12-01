@@ -1,0 +1,272 @@
+name: Mobile release
+
+# Manual release of apps/mobile: TestFlight (iOS) and Google Play internal track (Android).
+# Secrets and one-time setup: apps/mobile/README.md → "Release automation".
+
+on:
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: Platforms to build
+        type: choice
+        options: [both, ios, android]
+        default: both
+      play_upload:
+        description: Upload the Android bundle to the Play internal track
+        type: boolean
+        default: false
+      play_release_status:
+        description: Play release status (keep "draft" until the app has passed Play review once)
+        type: choice
+        options: [draft, completed]
+        default: draft
+      build_number:
+        description: Override build number (blank = pubspec build + run number)
+        type: string
+        required: false
+
+concurrency:
+  group: mobile-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_CHANNEL: stable
+  MOBILE_DIR: apps/mobile
+
+jobs:
+  prepare:
+    name: Version, analyze, test
+    runs-on: ubuntu-latest
+    outputs:
+      version_name: ${{ steps.version.outputs.version_name }}
+      build_number: ${{ steps.version.outputs.build_number }}
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Compute build number
+        id: version
+        env:
+          OVERRIDE: ${{ inputs.build_number }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          version="$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml | head -n1)"
+          name="${version%%+*}"
+          base="${version##*+}"
+          if [[ -n "${OVERRIDE}" ]]; then
+            if ! [[ "${OVERRIDE}" =~ ^[0-9]+$ ]]; then
+              echo "::error::build_number must be a positive integer"; exit 1
+            fi
+            build="${OVERRIDE}"
+          else
+            build=$((base + RUN_NUMBER))
+          fi
+          echo "version_name=${name}" >> "$GITHUB_OUTPUT"
+          echo "build_number=${build}" >> "$GITHUB_OUTPUT"
+          echo "### Compass ${name} (${build})" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ env.FLUTTER_CHANNEL }}
+          cache: true
+
+      - name: Pub get
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+  ios:
+    name: iOS → TestFlight
+    needs: prepare
+    if: inputs.platforms == 'both' || inputs.platforms == 'ios'
+    runs-on: macos-15
+    environment: mobile-release
+    timeout-minutes: 60
+    outputs:
+      build_number: ${{ steps.fastlane.outputs.build_number }}
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ env.FLUTTER_CHANNEL }}
+          cache: true
+
+      - name: Setup Ruby + fastlane
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          working-directory: apps/mobile
+
+      - name: Pub get
+        run: flutter pub get
+
+      - name: Pod install
+        working-directory: apps/mobile/ios
+        run: pod install --repo-update
+
+      - name: Build and upload to TestFlight
+        id: fastlane
+        env:
+          BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          IOS_DIST_CERT_P12_BASE64: ${{ secrets.IOS_DIST_CERT_P12_BASE64 }}
+          IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+          COMPASS_API_BASE_URL: ${{ vars.COMPASS_API_BASE_URL }}
+          REVENUECAT_APPLE_API_KEY: ${{ secrets.REVENUECAT_APPLE_API_KEY }}
+          COMPASS_SYNC_DEV_SECRET: ${{ secrets.COMPASS_SYNC_DEV_SECRET }}
+          COMPASS_SYNC_DEV_DEVICE_ID: ${{ vars.COMPASS_SYNC_DEV_DEVICE_ID }}
+          FASTLANE_SKIP_UPDATE_CHECK: "1"
+          FASTLANE_HIDE_CHANGELOG: "1"
+          LC_ALL: en_US.UTF-8
+          LANG: en_US.UTF-8
+        run: bundle exec fastlane ios beta
+
+      - name: Summary
+        env:
+          BUILD: ${{ steps.fastlane.outputs.build_number }}
+        run: echo "- iOS build ${BUILD} uploaded to TestFlight" >> "$GITHUB_STEP_SUMMARY"
+
+  android:
+    name: Android → Play internal
+    needs: prepare
+    if: inputs.platforms == 'both' || inputs.platforms == 'android'
+    runs-on: ubuntu-latest
+    environment: mobile-release
+    timeout-minutes: 45
+    outputs:
+      build_number: ${{ steps.fastlane.outputs.build_number }}
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ env.FLUTTER_CHANNEL }}
+          cache: true
+
+      - name: Setup Ruby + fastlane
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          working-directory: apps/mobile
+
+      - name: Pub get
+        run: flutter pub get
+
+      - name: Configure release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for v in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [[ -z "${!v}" ]]; then echo "::error::Missing secret ${v}"; exit 1; fi
+          done
+          echo "${ANDROID_KEYSTORE_BASE64}" | base64 --decode > android/app/upload-keystore.jks
+          {
+            echo "storeFile=upload-keystore.jks"
+            echo "storePassword=${ANDROID_KEYSTORE_PASSWORD}"
+            echo "keyAlias=${ANDROID_KEY_ALIAS}"
+            echo "keyPassword=${ANDROID_KEY_PASSWORD}"
+          } > android/key.properties
+
+      - name: Build (and optionally upload) bundle
+        id: fastlane
+        env:
+          BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
+          PLAY_UPLOAD: ${{ inputs.play_upload }}
+          PLAY_RELEASE_STATUS: ${{ inputs.play_release_status }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          COMPASS_API_BASE_URL: ${{ vars.COMPASS_API_BASE_URL }}
+          REVENUECAT_GOOGLE_API_KEY: ${{ secrets.REVENUECAT_GOOGLE_API_KEY }}
+          COMPASS_SYNC_DEV_SECRET: ${{ secrets.COMPASS_SYNC_DEV_SECRET }}
+          COMPASS_SYNC_DEV_DEVICE_ID: ${{ vars.COMPASS_SYNC_DEV_DEVICE_ID }}
+          FASTLANE_SKIP_UPDATE_CHECK: "1"
+          FASTLANE_HIDE_CHANGELOG: "1"
+          LC_ALL: C.UTF-8
+          LANG: C.UTF-8
+        run: bundle exec fastlane android internal
+
+      - name: Remove signing material
+        if: always()
+        run: rm -f android/app/upload-keystore.jks android/key.properties
+
+      - name: Upload AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: compass-${{ needs.prepare.outputs.version_name }}-${{ steps.fastlane.outputs.build_number }}-aab
+          path: apps/mobile/build/app/outputs/bundle/release/app-release.aab
+          retention-days: 14
+
+      - name: Summary
+        env:
+          BUILD: ${{ steps.fastlane.outputs.build_number }}
+          UPLOADED: ${{ inputs.play_upload }}
+        run: |
+          if [[ "${UPLOADED}" == "true" ]]; then where="uploaded to Play internal"; else where="built (artifact only)"; fi
+          echo "- Android build ${BUILD} ${where}" >> "$GITHUB_STEP_SUMMARY"
+
+  tag:
+    name: Tag release
+    needs: [prepare, ios, android]
+    # Tag when every requested platform succeeded (skipped = not requested).
+    if: >-
+      !cancelled() &&
+      needs.prepare.result == 'success' &&
+      (needs.ios.result == 'success' || needs.ios.result == 'skipped') &&
+      (needs.android.result == 'success' || needs.android.result == 'skipped')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create tag and GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          NAME: ${{ needs.prepare.outputs.version_name }}
+          BUILD: ${{ needs.prepare.outputs.build_number }}
+          IOS_BUILD: ${{ needs.ios.outputs.build_number }}
+          ANDROID_BUILD: ${{ needs.android.outputs.build_number }}
+          PLATFORMS: ${{ inputs.platforms }}
+        run: |
+          tag="mobile-v${NAME}+${BUILD}"
+          notes="Platforms: ${PLATFORMS}. iOS build: ${IOS_BUILD:-n/a}. Android build: ${ANDROID_BUILD:-n/a}."
+          gh api "repos/${REPO}/releases" \
+            -f tag_name="${tag}" \
+            -f target_commitish="${SHA}" \
+            -f name="Compass mobile ${NAME} (${BUILD})" \
+            -f body="${notes}" \
+            -F prerelease=true

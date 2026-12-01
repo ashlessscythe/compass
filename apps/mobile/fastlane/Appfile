@@ -1,0 +1,4 @@
+# Shared identifiers for both platforms. Credentials come from env vars only.
+app_identifier("app.compass.mobile")
+team_id("LJU4593RX3")
+package_name("app.compass.mobile")
