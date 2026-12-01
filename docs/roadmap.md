@@ -33,7 +33,7 @@ iOS UI craft for the location graph is through UX-6 (stills). Store products are
 
 Pricing model: **Free** = complete local app; **Pro** = lifetime advanced software; **Sync** = cloud subscription. See [monetization.md](./monetization.md) and [apps/mobile/docs/entitlements.md](../apps/mobile/docs/entitlements.md). Legacy `compass_monthly` remains mapped to Pro for existing TestFlight subscribers; it is not in the current offering.
 
-Manual TestFlight uploads are in progress (bundle id `app.compass.mobile`). Home-screen label is **Compass Inventory** (ASC rejects bare `Compass`); in-app title stays Compass. Automating store uploads for iOS and Android testing is Phase 1 under Later.
+TestFlight builds now upload automatically on every mobile merge to `dev` (bundle id `app.compass.mobile`; first automated build 0.5.3+27). Home-screen label is **Compass Inventory** (ASC rejects bare `Compass`); in-app title stays Compass. Android release signing and Play upload are built but switched off until the keystore and Play secrets are added (Phase 1 under Later).
 
 ## Later — Platform
 
@@ -47,6 +47,7 @@ Shipped:
 - [x] **Domain packs — jewelry (DP-5)** — second bundled pack, taxonomy-aligned types, spreadsheet CSV
 - [x] **Domain packs — pack attribute editing (DP-5.1)** — jewelry Edit/Save; catalog UI scoped to owning pack
 - [x] **Domain packs — remote install (DP-5.2)** — Compass URL install from Settings; offline cache
+- [x] Security hardening — Dependabot alerts fixed and web security headers (#16, #17); rate limits on waitlist and sign-in, sync push cap, dev sign-in kept off in production (#19, #20)
 
 Remaining work is sequenced in phases. Finish a phase's exit criteria before starting the next, except where noted.
 
@@ -56,10 +57,11 @@ Unblocks everything else; mostly no product risk.
 
 - [ ] Flutter CI job — `flutter analyze` + `flutter test` on PRs into `dev` (CI currently covers web only)
 - [ ] Automate release builds for tester distribution
-  - Versioning and tagging: release workflow that bumps `pubspec.yaml` (build number from the CI run), tags, and creates a GitHub Release; replaces the force-push in `sync_public.sh`; one tag scheme
-  - iOS → TestFlight: GitHub Actions `macos` runner (or fastlane) + App Store Connect API key; replaces manual Transporter upload
-  - Android: real release keystore and `signingConfigs.release` (release is currently debug-signed), then Play internal testing / closed track (or Firebase App Distribution) via the Play Developer API
-  - Gate release jobs on the quality + Flutter jobs and a protected GitHub environment
+  - [x] Versioning and tagging: build number from the CI run (floored at the latest store build + 1, never committed); `mobile-v<version>+<build>` tag and GitHub pre-release per build (#8–#13)
+  - [x] iOS → TestFlight: `mobile-release.yml` on `macos-26` / Xcode 26 + fastlane `ios beta` with an App Store Connect API key; runs on every `dev` push touching `apps/mobile/**` (#8–#13, #18; first build 0.5.3+27)
+  - [x] Gate release jobs on `flutter analyze` + `flutter test` and the protected `mobile-release` environment
+  - [ ] Android: release signing (`signingConfigs.release`) and fastlane `android internal` Play upload are built but off. To turn on: add the release keystore and Play service-account secrets, upload the first AAB to Play by hand, then enable the Android job
+  - [ ] Replace the force-push in `sync_public.sh`
 - [ ] Replace the placeholder About page
 - [ ] Store-review readiness — IAP metadata and screenshot, privacy policy URL, Paid Apps agreement (see [entitlements.md](../apps/mobile/docs/entitlements.md))
 
