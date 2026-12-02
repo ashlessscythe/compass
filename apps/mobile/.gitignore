@@ -51,5 +51,6 @@ app.*.map.json
 /fastlane/README.md
 /fastlane/Preview.html
 /fastlane/test_output/
+/fastlane/screenshots/
 *.mobileprovision
 *.p12

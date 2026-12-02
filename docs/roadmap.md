@@ -65,6 +65,12 @@ Unblocks everything else; mostly no product risk.
   - [ ] Replace the force-push in `sync_public.sh`
 - [ ] Replace the placeholder About page
 - [ ] Store-review readiness — IAP metadata and screenshot, privacy policy URL, Paid Apps agreement (see [entitlements.md](../apps/mobile/docs/entitlements.md))
+  - [x] Listing text in `apps/mobile/fastlane/metadata`, screenshots from the simulator (`app-store-listing.yml`), upload with `fastlane ios listing` (never submits)
+  - [x] App privacy policy (`/privacy`) and support page (`/support`) on getcompass.space
+  - [ ] In-app account deletion for Sync (App Review guideline 5.1.1(v))
+  - [ ] Keep dev sign-in out of App Store builds (TestFlight builds get `COMPASS_SYNC_DEV_SECRET`)
+  - [ ] Terms of use and privacy links in the purchase sheet (guideline 3.1.2)
+  - [ ] Manual in App Store Connect: Paid Apps agreement, tax and banking, App Privacy answers, age rating, review contact, Submit for Review
 
 In progress:
 

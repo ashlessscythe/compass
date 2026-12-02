@@ -11,6 +11,10 @@ on:
       - apps/mobile/**
       - "!apps/mobile/**/*.md"
       - "!apps/mobile/docs/**"
+      # Listing text and the screenshot flow ship via app-store-listing.yml.
+      - "!apps/mobile/fastlane/metadata/**"
+      - "!apps/mobile/integration_test/store_screenshots_test.dart"
+      - "!apps/mobile/tool/capture_store_screenshots.sh"
       - .github/workflows/mobile-release.yml
   workflow_dispatch:
     inputs:
