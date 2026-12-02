@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -15,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -45,6 +47,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('store screenshots', (tester) async {
+    await _loadFonts();
     final container = await bootstrap();
     addTearDown(container.dispose);
     final database = container.read(appDatabaseProvider);
@@ -118,6 +121,44 @@ void main() {
     await tester.pumpAndSettle();
     await _still(tester, '06-domains');
   });
+}
+
+/// Fetches the app's Google Fonts before the first frame, retrying network
+/// errors, so a dropped download can't fail the run or leave a still in the
+/// fallback font. Once loaded, the app's own theme reuses them.
+Future<void> _loadFonts() async {
+  for (var attempt = 1; ; attempt++) {
+    // A guarded zone also catches the loads that google_fonts leaves unawaited.
+    final done = Completer<Object?>();
+    // The outcome arrives through `done`, not the zone's return value.
+    // ignore: unawaited_futures
+    runZonedGuarded(
+      () async {
+        GoogleFonts.interTextTheme();
+        GoogleFonts.spaceGroteskTextTheme();
+        await GoogleFonts.pendingFonts();
+        if (!done.isCompleted) {
+          done.complete(null);
+        }
+      },
+      (error, _) {
+        if (!done.isCompleted) {
+          done.complete(error);
+        }
+      },
+    );
+    final failure = await done.future;
+    if (failure == null) {
+      return;
+    }
+    if (attempt == 5) {
+      throw StateError('Could not load fonts: $failure');
+    }
+    // Shows in the capture log.
+    // ignore: avoid_print
+    print('Font download failed (attempt $attempt), retrying: $failure');
+    await Future<void>.delayed(Duration(seconds: 2 * attempt));
+  }
 }
 
 typedef _Ids = ({String ring, String jewelryBox});
