@@ -203,6 +203,21 @@ Future<void> runClearCardMatch(
   );
 }
 
+/// Download URL for [size] of [printing]'s face [faceIndex].
+String? cardImageUrl(
+  CardPrinting printing,
+  int faceIndex,
+  CardImageSize size,
+) {
+  return switch (size) {
+    CardImageSize.small => printing.imageUrlForFace(faceIndex, normal: false),
+    CardImageSize.normal => printing.imageUrlForFace(faceIndex, normal: true),
+    CardImageSize.large => scryfallLargeImageUrl(
+        printing.imageUrlForFace(faceIndex, normal: true),
+      ),
+  };
+}
+
 Future<File?> loadCardImage(
   WidgetRef ref, {
   required String scryfallId,
@@ -212,10 +227,17 @@ Future<File?> loadCardImage(
 }) async {
   final printing = await ref.read(mtgCardCatalogProvider).getById(scryfallId);
   final url = urlOverride ??
-      printing?.imageUrlForFace(
-        faceIndex,
-        normal: size == CardImageSize.normal,
-      );
+      (printing == null ? null : cardImageUrl(printing, faceIndex, size));
+  final cache = ref.read(cardImageCacheProvider);
+  if (size == CardImageSize.large) {
+    // No small fallback: the zoom viewer keeps showing normal art instead.
+    return cache.ensureImage(
+      scryfallId: scryfallId,
+      size: size,
+      url: url,
+      faceIndex: faceIndex,
+    );
+  }
   final smallUrl = printing?.imageUrlForFace(faceIndex, normal: false);
   return ref.read(cardImageCacheProvider).ensureImageOrFallback(
         scryfallId: scryfallId,

@@ -176,10 +176,7 @@ class _CardPrintingsSheetState extends ConsumerState<CardPrintingsSheet> {
       scryfallId: printing.id,
       size: size,
       faceIndex: faceIndex,
-      urlOverride: printing.imageUrlForFace(
-        faceIndex,
-        normal: size == CardImageSize.normal,
-      ),
+      urlOverride: cardImageUrl(printing, faceIndex, size),
     );
   }
 
@@ -419,8 +416,13 @@ class _PrintingPreviewState extends State<_PrintingPreview> {
       initialFace: _face,
       faces: [
         for (var i = 0; i < count; i++)
-          cardZoomFaceFromFile(
-            widget.loadImage(printing, CardImageSize.normal, i),
+          CardZoomFace(
+            preview: cardZoomImageFromFile(
+              widget.loadImage(printing, CardImageSize.normal, i),
+            ),
+            hd: cardZoomImageFromFile(
+              widget.loadImage(printing, CardImageSize.large, i),
+            ),
           ),
       ],
     );

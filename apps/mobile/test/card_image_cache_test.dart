@@ -104,4 +104,37 @@ void main() {
     expect(await file!.readAsBytes(), smallBytes);
     expect(p.basename(file.path), contains('small'));
   });
+
+  test('large images cache under their own filename', () async {
+    final cache = cacheWith(
+      MockClient((_) async => http.Response.bytes([1, 2, 3], 200)),
+    );
+    final file = await cache.ensureImage(
+      scryfallId: 'card-1',
+      size: CardImageSize.large,
+      url: 'https://example.test/large.jpg',
+      faceIndex: 1,
+    );
+    expect(p.basename(file!.path), 'card-1_f1_large.jpg');
+    expect(
+      await cache.cachedFile('card-1', CardImageSize.normal, faceIndex: 1),
+      isNull,
+    );
+  });
+
+  group('scryfallLargeImageUrl', () {
+    test('swaps the size segment of a Scryfall URL', () {
+      expect(
+        scryfallLargeImageUrl(
+          'https://cards.scryfall.io/normal/front/a/b/ab12.jpg?1562',
+        ),
+        'https://cards.scryfall.io/large/front/a/b/ab12.jpg?1562',
+      );
+    });
+
+    test('returns null when there is no normal URL', () {
+      expect(scryfallLargeImageUrl(null), isNull);
+      expect(scryfallLargeImageUrl('https://example.test/card.png'), isNull);
+    });
+  });
 }

@@ -4,7 +4,20 @@ import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-enum CardImageSize { small, normal }
+/// Scryfall image sizes we cache. `large` (672x936) is only fetched for the
+/// full-screen zoom viewer.
+enum CardImageSize { small, normal, large }
+
+/// Scryfall's large image URL for a card, derived from its normal URL.
+///
+/// Scryfall serves every size from the same path with only the size segment
+/// changed (`cards.scryfall.io/normal/...` becomes `/large/...`).
+String? scryfallLargeImageUrl(String? normalUrl) {
+  if (normalUrl == null || !normalUrl.contains('/normal/')) {
+    return null;
+  }
+  return normalUrl.replaceFirst('/normal/', '/large/');
+}
 
 /// On-disk image cache keyed by Scryfall card id (+ optional face index).
 ///
@@ -36,7 +49,7 @@ class CardImageCache {
     int faceIndex = 0,
   }) async {
     final dir = await _dir();
-    final suffix = size == CardImageSize.small ? 'small' : 'normal';
+    final suffix = size.name;
     final face = faceIndex == 0 ? '' : '_f$faceIndex';
     return File(p.join(dir.path, '$scryfallId${face}_$suffix.jpg'));
   }
@@ -53,7 +66,7 @@ class CardImageCache {
     // Legacy face-0 filenames without _f0.
     if (faceIndex == 0) {
       final dir = await _dir();
-      final suffix = size == CardImageSize.small ? 'small' : 'normal';
+      final suffix = size.name;
       final legacy = File(p.join(dir.path, '${scryfallId}_$suffix.jpg'));
       if (await legacy.exists()) {
         return legacy;
