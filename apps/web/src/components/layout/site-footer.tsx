@@ -25,6 +25,9 @@ export function SiteFooter() {
           <Link href="/privacy" className="transition-colors hover:text-foreground">
             Privacy
           </Link>
+          <Link href="/terms" className="transition-colors hover:text-foreground">
+            Terms
+          </Link>
           <a
             href={siteConfig.github}
             target="_blank"

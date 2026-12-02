@@ -141,6 +141,40 @@ class SyncAuthController {
     _ref.invalidate(syncSessionProvider);
   }
 
+  /// Permanently deletes the Sync account and every row synced to the server,
+  /// then forgets the session locally. Returns an error message, or null.
+  ///
+  /// Inventory on this device is kept. An App Store subscription is not
+  /// cancelled by this; the user manages that in their App Store account.
+  Future<String?> deleteAccount() async {
+    final store = _ref.read(syncLocalStoreProvider);
+    final state = await store.readState();
+    final token = state.sessionToken;
+    if (token == null || token.isEmpty) {
+      return 'Sign in to Sync first.';
+    }
+    final api = _ref.read(syncApiClientProvider)..sessionToken = token;
+    try {
+      final body = await api.deleteAccount();
+      if (body['ok'] != true) {
+        return body['message'] as String? ??
+            'Could not delete the Sync account.';
+      }
+    } on SyncSessionExpiredException {
+      await store.clearSession();
+      api.sessionToken = null;
+      _ref.invalidate(syncSessionProvider);
+      return 'Your Sync session expired. '
+          'Sign in again, then delete the account.';
+    } on Object catch (e) {
+      return 'Could not delete the Sync account: $e';
+    }
+    await store.resetAfterAccountDeletion();
+    api.sessionToken = null;
+    _ref.invalidate(syncSessionProvider);
+    return null;
+  }
+
   Future<SyncResult> syncNow() async {
     final result = await _ref.read(syncEngineProvider).syncNow();
     _ref.invalidate(syncSessionProvider);

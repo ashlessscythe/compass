@@ -67,9 +67,12 @@ export default function SupportPage() {
         </Question>
 
         <Question q="How do I delete my Sync account?">
-          Sign out of Sync in Settings, then open a GitHub issue asking for deletion (no need
-          to share any inventory details). We delete the account and its data within 30 days.
-          See the{" "}
+          In the app, open Settings → Sync → Delete Sync account. This permanently deletes
+          the account and the inventory stored with it on our servers; the inventory on your
+          device stays. It does not cancel an App Store subscription, so cancel that too if
+          you subscribed. If you no longer have the app, open a GitHub issue asking for
+          deletion (no need to share any inventory details) and we will delete it within 30
+          days. See the{" "}
           <Link href="/privacy" className={linkClass}>
             privacy policy
           </Link>

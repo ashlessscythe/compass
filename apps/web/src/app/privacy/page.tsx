@@ -53,9 +53,11 @@ export default function PrivacyPage() {
             servers so it can be backed up and synced. We use it only to provide Sync.
           </p>
           <p>
-            You can sign out of Sync at any time in Settings. To have your Sync account and
-            its data deleted, contact us using the support page and we will delete it within
-            30 days.
+            You can sign out of Sync at any time in Settings. To delete your Sync account and
+            all inventory stored with it, open Settings → Sync → Delete Sync account in the
+            app. Deletion is immediate and permanent and does not touch the inventory on your
+            device. If you no longer have the app, contact us using the support page and we
+            will delete the account within 30 days.
           </p>
         </Section>
 
