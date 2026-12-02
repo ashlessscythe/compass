@@ -193,6 +193,44 @@ platform :ios do
       skip_waiting_for_build_processing: true,
     )
   end
+
+  desc "Upload App Store listing text and screenshots (never submits for review)"
+  lane :listing do
+    require_env("ASC_KEY_ID", "ASC_ISSUER_ID", "ASC_KEY_P8_BASE64")
+
+    api_key = app_store_connect_api_key(
+      key_id: ENV["ASC_KEY_ID"].strip,
+      issuer_id: ENV["ASC_ISSUER_ID"].strip,
+      key_content: asc_key_pem(ENV["ASC_KEY_P8_BASE64"]),
+      in_house: false,
+    )
+
+    # The App Store version must match the build you will submit, so default to
+    # the pubspec version name (creates the version in App Store Connect if needed).
+    version = ENV["LISTING_APP_VERSION"].to_s.strip
+    version = pubspec_version.first if version.empty?
+    screenshots = File.join(__dir__, "screenshots")
+    skip_screenshots = ENV["LISTING_SKIP_SCREENSHOTS"] == "true" ||
+                       Dir[File.join(screenshots, "*", "*.png")].empty?
+    UI.important("No screenshots found: uploading text only") if skip_screenshots
+
+    deliver(
+      api_key: api_key,
+      app_identifier: BUNDLE_ID,
+      app_version: version,
+      platform: "ios",
+      metadata_path: File.join(__dir__, "metadata"),
+      screenshots_path: screenshots,
+      skip_binary_upload: true,
+      skip_metadata: ENV["LISTING_SKIP_METADATA"] == "true",
+      skip_screenshots: skip_screenshots,
+      overwrite_screenshots: !skip_screenshots,
+      submit_for_review: false,
+      automatic_release: false,
+      run_precheck_before_submit: false,
+      force: true, # no interactive HTML preview on CI
+    )
+  end
 end
 
 platform :android do

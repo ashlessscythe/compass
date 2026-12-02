@@ -1,0 +1,148 @@
+name: App Store listing
+
+# App Store screenshots and listing text for apps/mobile.
+#  - Pull requests that touch the screenshot flow or listing text: capture
+#    screenshots on the simulator and attach them to the run for review.
+#  - Run by hand (Actions → App Store listing → Run workflow) to capture and
+#    then upload the text and screenshots to App Store Connect.
+# Never submits for review: pressing "Submit for Review" stays a manual step.
+# Listing text lives in apps/mobile/fastlane/metadata (see the README there).
+
+on:
+  pull_request:
+    branches: [dev]
+    paths:
+      - apps/mobile/integration_test/store_screenshots_test.dart
+      - apps/mobile/tool/capture_store_screenshots.sh
+      - apps/mobile/fastlane/metadata/**
+      - .github/workflows/app-store-listing.yml
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload to App Store Connect after capturing
+        type: boolean
+        default: true
+      what:
+        description: What to upload
+        type: choice
+        options: [text and screenshots, text only, screenshots only]
+        default: text and screenshots
+      app_version:
+        description: App Store version to edit (blank = pubspec version)
+        type: string
+        required: false
+      ipad:
+        description: Also capture 13-inch iPad screenshots (needed only while the app supports iPad)
+        type: boolean
+        default: false
+
+concurrency:
+  group: app-store-listing-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    name: Capture screenshots
+    if: github.event_name == 'pull_request' || inputs.what != 'text only'
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select latest stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Pub get
+        run: flutter pub get
+
+      - name: Pod install
+        working-directory: apps/mobile/ios
+        run: pod install --repo-update
+
+      - name: iPhone 6.9-inch
+        run: tool/capture_store_screenshots.sh "iPhone 17 Pro Max" iphone69
+
+      - name: iPad 13-inch
+        if: inputs.ipad
+        run: tool/capture_store_screenshots.sh "iPad Pro 13-inch (M5)" ipad13
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-store-screenshots
+          path: apps/mobile/fastlane/screenshots
+          retention-days: 30
+
+      - name: Summary
+        run: |
+          {
+            echo "### App Store screenshots"
+            ls fastlane/screenshots/en-US | sed 's/^/- /'
+            echo
+            echo "Download the **app-store-screenshots** artifact above to review them."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  upload:
+    name: Upload to App Store Connect
+    needs: screenshots
+    if: >-
+      !cancelled() && github.event_name == 'workflow_dispatch' && inputs.upload &&
+      (needs.screenshots.result == 'success' || needs.screenshots.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment: mobile-release
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download screenshots
+        if: needs.screenshots.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: app-store-screenshots
+          path: apps/mobile/fastlane/screenshots
+
+      - name: Setup Ruby + fastlane
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          working-directory: apps/mobile
+
+      - name: Upload listing
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          LISTING_APP_VERSION: ${{ inputs.app_version }}
+          LISTING_SKIP_METADATA: ${{ inputs.what == 'screenshots only' }}
+          LISTING_SKIP_SCREENSHOTS: ${{ inputs.what == 'text only' }}
+          FASTLANE_SKIP_UPDATE_CHECK: "1"
+          FASTLANE_HIDE_CHANGELOG: "1"
+          LC_ALL: C.UTF-8
+          LANG: C.UTF-8
+        run: bundle exec fastlane ios listing
+
+      - name: Summary
+        env:
+          WHAT: ${{ inputs.what }}
+        run: |
+          echo "- Uploaded ${WHAT} to App Store Connect (not submitted for review)" >> "$GITHUB_STEP_SUMMARY"

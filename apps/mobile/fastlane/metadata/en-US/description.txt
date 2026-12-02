@@ -1,0 +1,36 @@
+Compass tells you where your things are.
+
+Map your home the way it really is: places, the boxes and binders inside them, and the items inside those. Search for anything and Compass shows the full path, like Home / Bedroom / Dresser / Jewelry box. No more opening every bin in the garage.
+
+FIND ANYTHING
+• Search by name and see the exact path to every match
+• Nest containers as deep as you need: a box on a shelf in a closet
+• Move items and whole containers when things change
+
+TAP A BOX
+• Pair an NFC sticker with a box, bin or binder
+• Tap it with your iPhone to open that container and see what's inside
+
+BUILT FOR COLLECTIONS
+Domains add the right fields and tools for what you collect.
+• Magic: The Gathering: track cards by printing, look up card details from Scryfall, compare other printings, and import from Deckbox or Moxfield CSV
+• Jewelry: record metal, stones, carat, appraisals and condition for every piece
+• Install more domains from Settings
+
+YOUR DATA, OFFLINE
+• Everything is stored on your device and works without a connection
+• Import and export CSV at any time, free
+• No account needed
+
+FREE, WITH OPTIONAL UPGRADES
+The free app is the complete inventory: unlimited places, containers and items, NFC, search, and CSV import and export. There are no item limits.
+
+• Compass Pro is a one-time purchase that unlocks advanced features, starting with extra themes, a custom accent color and bulk catalog refresh.
+• Compass Sync is an optional monthly or yearly subscription that signs you in with Apple and copies your inventory to your Compass account.
+
+Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel them in your App Store account settings.
+
+Privacy policy: https://getcompass.space/privacy
+Terms of use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
+Compass is not affiliated with or endorsed by Wizards of the Coast or Scryfall.

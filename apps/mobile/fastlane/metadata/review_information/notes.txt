@@ -1,0 +1,5 @@
+Compass works fully offline and needs no account. To try it: open Jewelry or Magic: The Gathering, tap Add place, then add a container and an item inside it. Search on the home screen shows the full path to each item.
+
+NFC: open a container and tap the NFC button to pair a sticker. A physical NFC tag is needed to test this; everything else works without one.
+
+Compass Pro (one-time) and Compass Sync (subscription) are offered from Settings > Themes and Settings > Compass Sync. Sync uses Sign in with Apple.
