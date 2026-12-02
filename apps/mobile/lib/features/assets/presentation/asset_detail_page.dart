@@ -21,6 +21,7 @@ import 'package:compass/features/containers/application/container_service.dart';
 import 'package:compass/features/locations/application/location_service.dart';
 import 'package:compass/features/search/application/search_service.dart';
 import 'package:compass/theme/app_spacing.dart';
+import 'package:compass/widgets/card_zoom_viewer.dart';
 import 'package:compass/widgets/compass_scaffold.dart';
 import 'package:compass/widgets/confirm_delete.dart';
 import 'package:compass/widgets/flipping_card_art.dart';
@@ -539,10 +540,35 @@ class _MatchedCardPanelState extends ConsumerState<_MatchedCardPanel> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _StickyCardArt(
-              child: FlippingCardArt(
-                faceIndex: safeIndex,
-                faces: artFaces,
-                onTap: multi ? () => _flip(faces.length) : null,
+              child: Semantics(
+                button: true,
+                label: 'Zoom card art',
+                child: GestureDetector(
+                  key: const ValueKey('card-art-zoom'),
+                  onTap: () => showCardZoomViewer(
+                    context,
+                    title: printing.name,
+                    initialFace: safeIndex,
+                    faces: [
+                      for (final file in files)
+                        Future.value(file == null ? null : FileImage(file)),
+                    ],
+                  ),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      FlippingCardArt(
+                        faceIndex: safeIndex,
+                        faces: artFaces,
+                      ),
+                      const Positioned(
+                        right: 10,
+                        bottom: 10,
+                        child: CardZoomHint(),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
             if (multi) ...[

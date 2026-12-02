@@ -28,6 +28,7 @@ iOS UI craft for the location graph is through UX-6 (stills). Store products are
 - [x] Themes + transitional subscription (Dark/Light/Gray free; ambience + accent + bulk refetch via RevenueCat `compass` → Pro features)
 - [x] Offline catalog art (match prefetches small+normal; soft-fail + small fallback when airplane)
 - [x] Other printings: tap a printing to preview art, set, number, rarity, finishes, frame and prices; apply only from the preview (back/dismiss changes nothing)
+- [x] Zoom on card art: tap the art on the item page or a printing preview to open a full-screen viewer with pinch, pan and double-tap zoom (flip for multi-face cards)
 - [x] Monetization architecture + feature entitlements (Free / Pro / Sync; mock tier provider; see [monetization.md](./monetization.md))
 - [x] Remap Themes / bulk refetch gates from binary `compass` monthly checks → Pro `canUse(Feature)`
 - [x] Offline-first sync protocol (v0) — local graph remains source of truth; Postgres replica + push/pull; Sync-gated (see [sync-protocol.md](./sync-protocol.md))

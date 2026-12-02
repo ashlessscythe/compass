@@ -2,6 +2,7 @@ import 'package:compass/features/catalog/application/catalog_providers.dart';
 import 'package:compass/features/catalog/domain/card_metadata_provider.dart';
 import 'package:compass/features/catalog/domain/card_printing.dart';
 import 'package:compass/features/catalog/presentation/card_printings_sheet.dart';
+import 'package:compass/widgets/card_zoom_viewer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -164,6 +165,24 @@ void main() {
       expect(find.text('#129'), findsOneWidget);
       expect(find.text('Nonfoil, Foil'), findsOneWidget);
       expect(find.text('Use this printing'), findsOneWidget);
+    });
+
+    testWidgets('tapping the preview art opens the zoom viewer', (
+      tester,
+    ) async {
+      await openSheet(tester);
+      await tester.tap(find.text('Double Masters'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('printing-preview-art')));
+      await tester.pumpAndSettle();
+      expect(find.byType(CardZoomViewer), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CardZoomViewer), findsNothing);
+      expect(find.text('Use this printing'), findsOneWidget);
+      expect(applied, isEmpty);
     });
 
     testWidgets('back returns to the list and applies nothing', (
