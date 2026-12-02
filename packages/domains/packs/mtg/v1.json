@@ -1,16 +1,17 @@
 {
   "id": "mtg",
   "moduleId": "mtg",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "displayName": "Magic: The Gathering",
-  "description": "Track MTG cards with Scryfall enrichment, Deckbox/Moxfield import, and location mapping.",
+  "description": "Track Magic cards by printing, with Scryfall lookups, Deckbox and Moxfield import, and the exact box or binder each copy lives in.",
+  "tagline": "Know where every card is.",
   "defaultAssetTypeId": "mtg_card",
   "assetTypes": [
     {
       "id": "mtg_card",
       "name": "MTG Card",
       "moduleId": "mtg",
-      "description": "A Magic: The Gathering card printing"
+      "description": "One printing of a Magic: The Gathering card (set, collector number, and finish)"
     }
   ],
   "attributeDefinitions": [
@@ -49,6 +50,46 @@
       "vocabularyKey": "mtg.condition"
     },
     {
+      "id": "mtg-attr-language",
+      "key": "language",
+      "valueType": "string",
+      "assetTypeId": "mtg_card",
+      "moduleId": "mtg",
+      "displayName": "Language"
+    },
+    {
+      "id": "mtg-attr-purchase-price",
+      "key": "purchasePrice",
+      "valueType": "currency",
+      "assetTypeId": "mtg_card",
+      "moduleId": "mtg",
+      "displayName": "Purchase price"
+    },
+    {
+      "id": "mtg-attr-signed",
+      "key": "signed",
+      "valueType": "boolean",
+      "assetTypeId": "mtg_card",
+      "moduleId": "mtg",
+      "displayName": "Signed"
+    },
+    {
+      "id": "mtg-attr-altered",
+      "key": "altered",
+      "valueType": "boolean",
+      "assetTypeId": "mtg_card",
+      "moduleId": "mtg",
+      "displayName": "Altered"
+    },
+    {
+      "id": "mtg-attr-proxy",
+      "key": "proxy",
+      "valueType": "boolean",
+      "assetTypeId": "mtg_card",
+      "moduleId": "mtg",
+      "displayName": "Proxy"
+    },
+    {
       "id": "mtg-attr-layout",
       "key": "layout",
       "valueType": "string",
@@ -77,6 +118,12 @@
       "vocabularyKey": "mtg.finish",
       "canonicalKey": "mtg.finish.nonfoil",
       "label": "Nonfoil"
+    },
+    {
+      "id": "mtg-finish-etched",
+      "vocabularyKey": "mtg.finish",
+      "canonicalKey": "mtg.finish.etched",
+      "label": "Etched"
     },
     {
       "id": "mtg-condition-nm",
@@ -160,6 +207,36 @@
         "headerAliases": ["condition", "cond"]
       },
       {
+        "key": "language",
+        "attributeKey": "language",
+        "headerAliases": ["language", "lang"]
+      },
+      {
+        "key": "purchasePrice",
+        "attributeKey": "purchasePrice",
+        "headerAliases": [
+          "purchase price",
+          "my price",
+          "price paid",
+          "acquired price"
+        ]
+      },
+      {
+        "key": "signed",
+        "attributeKey": "signed",
+        "headerAliases": ["signed"]
+      },
+      {
+        "key": "altered",
+        "attributeKey": "altered",
+        "headerAliases": ["altered", "alter", "altered art"]
+      },
+      {
+        "key": "proxy",
+        "attributeKey": "proxy",
+        "headerAliases": ["proxy"]
+      },
+      {
         "key": "path",
         "headerAliases": ["path"]
       }
@@ -191,6 +268,11 @@
       { "header": "Collector Number", "attributeKey": "collectorNumber" },
       { "header": "Finish", "attributeKey": "finish" },
       { "header": "Condition", "attributeKey": "condition" },
+      { "header": "Language", "attributeKey": "language" },
+      { "header": "Purchase Price", "attributeKey": "purchasePrice" },
+      { "header": "Signed", "attributeKey": "signed" },
+      { "header": "Altered", "attributeKey": "altered" },
+      { "header": "Proxy", "attributeKey": "proxy" },
       { "header": "Scryfall ID", "attributeKey": "scryfall.card_id" },
       { "header": "Layout", "attributeKey": "layout" },
       { "header": "Notes", "source": "asset.notes" },

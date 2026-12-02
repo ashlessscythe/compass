@@ -19,8 +19,14 @@ export function SiteFooter() {
           <Link href="/docs/domains" className="transition-colors hover:text-foreground">
             Domains
           </Link>
+          <Link href="/support" className="transition-colors hover:text-foreground">
+            Support
+          </Link>
           <Link href="/privacy" className="transition-colors hover:text-foreground">
             Privacy
+          </Link>
+          <Link href="/terms" className="transition-colors hover:text-foreground">
+            Terms
           </Link>
           <a
             href={siteConfig.github}

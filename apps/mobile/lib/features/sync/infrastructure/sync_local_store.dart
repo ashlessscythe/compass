@@ -63,6 +63,27 @@ class SyncLocalStore {
     );
   }
 
+  /// Forget the deleted server account: session, cursor and pending outbox.
+  ///
+  /// Local inventory is untouched. A later sign-in starts a fresh initial
+  /// sync (full snapshot) against the new account.
+  Future<void> resetAfterAccountDeletion() async {
+    await ensureStateRow();
+    await _db.transaction(() async {
+      await _db.delete(_db.syncOutbox).go();
+      await (_db.update(_db.syncState)..where((t) => t.id.equals(stateRowId)))
+          .write(
+        const SyncStateCompanion(
+          sessionToken: Value(null),
+          userId: Value(null),
+          cursor: Value('1970-01-01T00:00:00.000Z'),
+          lastSuccessAt: Value(null),
+          hasCompletedInitialSync: Value(false),
+        ),
+      );
+    });
+  }
+
   Future<void> advanceCursor({
     required String cursor,
     required bool markInitialComplete,

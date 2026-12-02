@@ -8,6 +8,7 @@ import 'package:compass/features/sync/application/sync_providers.dart';
 import 'package:compass/routing/routes.dart';
 import 'package:compass/theme/app_spacing.dart';
 import 'package:compass/widgets/compass_scaffold.dart';
+import 'package:compass/widgets/confirm_delete.dart';
 import 'package:compass/widgets/name_prompt.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -65,8 +66,8 @@ class SettingsPage extends ConsumerWidget {
           const SizedBox(height: AppSpacing.sm),
           if (isDevSyncBuild) ...[
             Text(
-              'Test build: Sync unlocked via dev secret. '
-              'Remove before App Store release.',
+              'Dev-sync test build: Sync unlocked via dev secret. '
+              'Do not submit this build for App Review.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -91,6 +92,9 @@ class SettingsPage extends ConsumerWidget {
     required AsyncValue<SyncSessionSnapshot> syncSession,
   }) {
     if (!canSync) {
+      // An account made while subscribed must stay deletable after the
+      // subscription lapses (App Review 5.1.1(v)).
+      final signedIn = syncSession.valueOrNull?.signedIn ?? false;
       return [
         ListTile(
           contentPadding: EdgeInsets.zero,
@@ -102,6 +106,7 @@ class SettingsPage extends ConsumerWidget {
           trailing: const Icon(Icons.lock_outline),
           onTap: () => showSyncUnlockSheet(context, ref),
         ),
+        if (signedIn) _deleteAccountTile(context, ref),
       ];
     }
 
@@ -153,22 +158,21 @@ class SettingsPage extends ConsumerWidget {
             );
           }
         } else {
-          tiles.add(
+          tiles.addAll([
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.sync),
               title: const Text('Sync now'),
               onTap: () => _syncNow(context, ref),
             ),
-          );
-          tiles.add(
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.logout),
               title: const Text('Sign out of Sync'),
               onTap: () => _signOut(context, ref),
             ),
-          );
+            _deleteAccountTile(context, ref),
+          ]);
         }
         return tiles;
       },
@@ -185,6 +189,47 @@ class SettingsPage extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  Widget _deleteAccountTile(BuildContext context, WidgetRef ref) {
+    final error = Theme.of(context).colorScheme.error;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(Icons.delete_forever_outlined, color: error),
+      title: Text('Delete Sync account', style: TextStyle(color: error)),
+      subtitle: const Text(
+        'Removes your account and synced data from our servers',
+      ),
+      onTap: () => _deleteAccount(context, ref),
+    );
+  }
+
+  Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
+    final confirmed = await confirmDelete(
+      context,
+      title: 'Delete Sync account?',
+      body:
+          'This permanently deletes your Compass Sync account and the '
+          'inventory stored with it on our servers. Other devices will stop '
+          'syncing. The inventory on this device stays.\n\n'
+          'This does not cancel your subscription. Manage it in your App '
+          'Store account settings.',
+      confirmLabel: 'Delete account',
+    );
+    if (!confirmed || !context.mounted) {
+      return;
+    }
+    final error = await ref.read(syncAuthControllerProvider).deleteAccount();
+    if (!context.mounted) {
+      return;
+    }
+    if (error != null) {
+      showFailureSnackBar(context, error);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Sync account deleted')),
+      );
+    }
   }
 
   Future<void> _signInApple(BuildContext context, WidgetRef ref) async {

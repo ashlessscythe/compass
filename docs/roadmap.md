@@ -27,13 +27,14 @@ iOS UI craft for the location graph is through UX-6 (stills). Store products are
 - [x] Scryfall catalog for MTG images/stats (CardMetadataProvider; local SQLite + bulk; thumbs / full art)
 - [x] Themes + transitional subscription (Dark/Light/Gray free; ambience + accent + bulk refetch via RevenueCat `compass` → Pro features)
 - [x] Offline catalog art (match prefetches small+normal; soft-fail + small fallback when airplane)
+- [x] Other printings: tap a printing to preview art, set, number, rarity, finishes, frame and prices; apply only from the preview (back/dismiss changes nothing)
 - [x] Monetization architecture + feature entitlements (Free / Pro / Sync; mock tier provider; see [monetization.md](./monetization.md))
 - [x] Remap Themes / bulk refetch gates from binary `compass` monthly checks → Pro `canUse(Feature)`
 - [x] Offline-first sync protocol (v0) — local graph remains source of truth; Postgres replica + push/pull; Sync-gated (see [sync-protocol.md](./sync-protocol.md))
 
 Pricing model: **Free** = complete local app; **Pro** = lifetime advanced software; **Sync** = cloud subscription. See [monetization.md](./monetization.md) and [apps/mobile/docs/entitlements.md](../apps/mobile/docs/entitlements.md). Legacy `compass_monthly` remains mapped to Pro for existing TestFlight subscribers; it is not in the current offering.
 
-Manual TestFlight uploads are in progress (bundle id `app.compass.mobile`). Home-screen label is **Compass Inventory** (ASC rejects bare `Compass`); in-app title stays Compass. Automating store uploads for iOS and Android testing is Phase 1 under Later.
+TestFlight builds now upload automatically on every mobile merge to `dev` (bundle id `app.compass.mobile`; first automated build 0.5.3+27). Home-screen label is **Compass Inventory** (ASC rejects bare `Compass`); in-app title stays Compass. Android release signing and Play upload are built but switched off until the keystore and Play secrets are added (Phase 1 under Later).
 
 ## Later — Platform
 
@@ -47,6 +48,7 @@ Shipped:
 - [x] **Domain packs — jewelry (DP-5)** — second bundled pack, taxonomy-aligned types, spreadsheet CSV
 - [x] **Domain packs — pack attribute editing (DP-5.1)** — jewelry Edit/Save; catalog UI scoped to owning pack
 - [x] **Domain packs — remote install (DP-5.2)** — Compass URL install from Settings; offline cache
+- [x] Security hardening — Dependabot alerts fixed and web security headers (#16, #17); rate limits on waitlist and sign-in, sync push cap, dev sign-in kept off in production (#19, #20)
 
 Remaining work is sequenced in phases. Finish a phase's exit criteria before starting the next, except where noted.
 
@@ -54,14 +56,36 @@ Remaining work is sequenced in phases. Finish a phase's exit criteria before sta
 
 Unblocks everything else; mostly no product risk.
 
-- [ ] Flutter CI job — `flutter analyze` + `flutter test` on PRs into `dev` (CI currently covers web only)
+- [x] Flutter CI job — `flutter analyze` + `flutter test` on mobile PRs into `dev` and `public` (#22)
 - [ ] Automate release builds for tester distribution
-  - Versioning and tagging: release workflow that bumps `pubspec.yaml` (build number from the CI run), tags, and creates a GitHub Release; replaces the force-push in `sync_public.sh`; one tag scheme
-  - iOS → TestFlight: GitHub Actions `macos` runner (or fastlane) + App Store Connect API key; replaces manual Transporter upload
-  - Android: real release keystore and `signingConfigs.release` (release is currently debug-signed), then Play internal testing / closed track (or Firebase App Distribution) via the Play Developer API
-  - Gate release jobs on the quality + Flutter jobs and a protected GitHub environment
+  - [x] Versioning and tagging: build number from the CI run (floored at the latest store build + 1, never committed); `mobile-v<version>+<build>` tag and GitHub pre-release per build (#8–#13)
+  - [x] iOS → TestFlight: `mobile-release.yml` on `macos-26` / Xcode 26 + fastlane `ios beta` with an App Store Connect API key; runs on every `dev` push touching `apps/mobile/**` (#8–#13, #18; first build 0.5.3+27)
+  - [x] Gate release jobs on `flutter analyze` + `flutter test` and the protected `mobile-release` environment
+  - [ ] Android: release signing (`signingConfigs.release`) and fastlane `android internal` Play upload are built but off. To turn on: add the release keystore and Play service-account secrets, upload the first AAB to Play by hand, then enable the Android job
+  - [ ] Replace the force-push in `sync_public.sh`
 - [ ] Replace the placeholder About page
 - [ ] Store-review readiness — IAP metadata and screenshot, privacy policy URL, Paid Apps agreement (see [entitlements.md](../apps/mobile/docs/entitlements.md))
+  - [x] Listing text in `apps/mobile/fastlane/metadata`, screenshots from the simulator (`app-store-listing.yml`), upload with `fastlane ios listing` (never submits)
+  - [x] App privacy policy (`/privacy`) and support page (`/support`) on getcompass.space
+  - [x] In-app account deletion for Sync (App Review guideline 5.1.1(v)): Settings → Sync → Delete Sync account calls `DELETE /api/sync/account`, which removes the account and all synced rows; device inventory stays
+  - [x] Keep dev sign-in out of App Store builds: automatic TestFlight builds never get `COMPASS_SYNC_DEV_SECRET`; only a manual **Mobile release** run with `dev_sync` ticked does, tagged `-devsync` and marked "do not submit"
+  - [x] Terms of use and privacy links in the purchase sheet (guideline 3.1.2), plus the auto-renew disclosure on the Sync sheet; new `/terms` page on getcompass.space
+  - [ ] Revoke the Sign in with Apple token on account deletion (Apple's REST revoke; needs a Sign in with Apple key on the server)
+  - [ ] Manual in App Store Connect: Paid Apps agreement, tax and banking, App Privacy answers, age rating, review contact, Submit for Review
+
+In progress:
+
+- [ ] Domain packs 1.1.0 — flesh out and tighten the existing bundled packs
+- [ ] Fix the CSV import dropdown bug
+
+### Monetization channels
+
+Pro and Sync stay sold through the App Store by default; web checkout is an additional channel, not a replacement. All channels resolve to the same Free / Pro / Sync entitlements (see [monetization.md](./monetization.md)).
+
+- [x] Apple in-app purchase via RevenueCat (default for Pro lifetime and Sync monthly/yearly)
+- [ ] Polar web checkout on getcompass.space (same setup as the language apps) — a purchase grants Pro or Sync to the signed-in account; the app unlocks it through sync/entitlements on next sign-in or pull
+- [ ] US storefront external purchase link — in-app link to the web checkout, allowed for US App Store users since the 2025 ruling; IAP stays the default elsewhere
+- [ ] Entitlement reconciliation — one account can hold IAP and Polar purchases; restore and support flows cover both
 
 ### Phase 2 — Make Pro worth the price
 

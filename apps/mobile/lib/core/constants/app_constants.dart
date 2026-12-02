@@ -10,6 +10,11 @@ abstract final class AppConstants {
   static const String defaultAssetTypeName = 'Item';
   static const String defaultModuleId = 'collectibles';
 
+  /// Shown on every purchase sheet (App Review guideline 3.1.2).
+  static final Uri termsOfUseUrl = Uri.parse('https://getcompass.space/terms');
+  static final Uri privacyPolicyUrl =
+      Uri.parse('https://getcompass.space/privacy');
+
   /// Canonical API base for install/update URLs on getcompass.space.
   static const String domainPackApiBaseUrl =
       'https://getcompass.space/api/domains';

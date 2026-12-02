@@ -44,6 +44,8 @@ void main() {
     expect(find.text('Unlock Pro'), findsOneWidget);
     expect(find.text('Restore'), findsOneWidget);
     expect(find.text('Not now'), findsOneWidget);
+    expect(find.text('Terms of Use'), findsOneWidget);
+    expect(find.text('Privacy Policy'), findsOneWidget);
   });
 
   testWidgets('sync sheet offers monthly yearly and restore', (tester) async {
@@ -78,6 +80,9 @@ void main() {
     expect(find.text('Subscribe yearly'), findsOneWidget);
     expect(find.text('Restore'), findsOneWidget);
     expect(find.text('Not now'), findsOneWidget);
+    expect(find.text(syncRenewalDisclosure), findsOneWidget);
+    expect(find.text('Terms of Use'), findsOneWidget);
+    expect(find.text('Privacy Policy'), findsOneWidget);
   });
 
   test('packageForProduct prefers current offering then searches all', () {

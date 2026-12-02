@@ -6,6 +6,7 @@ import type {
   SyncPullResponse,
   SyncPushRequest,
   SyncPushResponse,
+  SyncAccountDeleteResponse,
   SyncStatusResponse,
 } from "./sync";
 
@@ -78,6 +79,18 @@ export class CompassApiClient {
 
   async syncStatus(): Promise<SyncStatusResponse> {
     return this.getJson<SyncStatusResponse>("/api/sync/status", true);
+  }
+
+  /** Permanently delete the signed-in Sync account and its synced data. */
+  async deleteSyncAccount(): Promise<SyncAccountDeleteResponse> {
+    const response = await this.fetchImpl(`${this.baseUrl}/api/sync/account`, {
+      method: "DELETE",
+      headers: this.authHeaders(false),
+    });
+    if (response.status === 401) {
+      throw new Error("Sync session expired");
+    }
+    return (await response.json()) as SyncAccountDeleteResponse;
   }
 
   private authHeaders(json = true): HeadersInit {
