@@ -37,6 +37,12 @@ on:
         description: Override build number (blank = pubspec build + run number)
         type: string
         required: false
+      dev_sync:
+        description: >-
+          Dev-sync test build: bake in COMPASS_SYNC_DEV_SECRET (unlocks Sync and Dev sign-in).
+          Never submit such a build for App Review. Automatic builds never include it.
+        type: boolean
+        default: false
 
 concurrency:
   group: mobile-release
@@ -153,8 +159,10 @@ jobs:
           IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
           COMPASS_API_BASE_URL: ${{ vars.COMPASS_API_BASE_URL }}
           REVENUECAT_APPLE_API_KEY: ${{ secrets.REVENUECAT_APPLE_API_KEY }}
-          COMPASS_SYNC_DEV_SECRET: ${{ secrets.COMPASS_SYNC_DEV_SECRET }}
-          COMPASS_SYNC_DEV_DEVICE_ID: ${{ vars.COMPASS_SYNC_DEV_DEVICE_ID }}
+          # Only manual dev_sync runs get the dev secret, so builds that may be
+          # submitted for review never contain Dev sign-in or free Sync.
+          COMPASS_SYNC_DEV_SECRET: ${{ inputs.dev_sync && secrets.COMPASS_SYNC_DEV_SECRET || '' }}
+          COMPASS_SYNC_DEV_DEVICE_ID: ${{ inputs.dev_sync && vars.COMPASS_SYNC_DEV_DEVICE_ID || '' }}
           FASTLANE_SKIP_UPDATE_CHECK: "1"
           FASTLANE_HIDE_CHANGELOG: "1"
           LC_ALL: en_US.UTF-8
@@ -164,7 +172,12 @@ jobs:
       - name: Summary
         env:
           BUILD: ${{ steps.fastlane.outputs.build_number }}
-        run: echo "- iOS build ${BUILD} uploaded to TestFlight" >> "$GITHUB_STEP_SUMMARY"
+          DEV_SYNC: ${{ inputs.dev_sync }}
+        run: |
+          echo "- iOS build ${BUILD} uploaded to TestFlight" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "${DEV_SYNC}" == "true" ]]; then
+            echo "- **Dev-sync test build: do not submit build ${BUILD} for App Review.**" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   android:
     name: Android → Play internal
@@ -231,8 +244,10 @@ jobs:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           COMPASS_API_BASE_URL: ${{ vars.COMPASS_API_BASE_URL }}
           REVENUECAT_GOOGLE_API_KEY: ${{ secrets.REVENUECAT_GOOGLE_API_KEY }}
-          COMPASS_SYNC_DEV_SECRET: ${{ secrets.COMPASS_SYNC_DEV_SECRET }}
-          COMPASS_SYNC_DEV_DEVICE_ID: ${{ vars.COMPASS_SYNC_DEV_DEVICE_ID }}
+          # Only manual dev_sync runs get the dev secret, so builds that may be
+          # submitted for review never contain Dev sign-in or free Sync.
+          COMPASS_SYNC_DEV_SECRET: ${{ inputs.dev_sync && secrets.COMPASS_SYNC_DEV_SECRET || '' }}
+          COMPASS_SYNC_DEV_DEVICE_ID: ${{ inputs.dev_sync && vars.COMPASS_SYNC_DEV_DEVICE_ID || '' }}
           FASTLANE_SKIP_UPDATE_CHECK: "1"
           FASTLANE_HIDE_CHANGELOG: "1"
           LC_ALL: C.UTF-8
@@ -281,12 +296,19 @@ jobs:
           IOS_BUILD: ${{ needs.ios.outputs.build_number }}
           ANDROID_BUILD: ${{ needs.android.outputs.build_number }}
           PLATFORMS: ${{ inputs.platforms || 'ios' }}
+          DEV_SYNC: ${{ inputs.dev_sync }}
         run: |
           tag="mobile-v${NAME}+${BUILD}"
+          title="Compass mobile ${NAME} (${BUILD})"
           notes="Platforms: ${PLATFORMS}. iOS build: ${IOS_BUILD:-n/a}. Android build: ${ANDROID_BUILD:-n/a}."
+          if [[ "${DEV_SYNC}" == "true" ]]; then
+            tag="${tag}-devsync"
+            title="${title} dev-sync, do not submit"
+            notes="${notes} Dev-sync test build (Dev sign-in and Sync unlocked): never submit it for App Review."
+          fi
           gh api "repos/${REPO}/releases" \
             -f tag_name="${tag}" \
             -f target_commitish="${SHA}" \
-            -f name="Compass mobile ${NAME} (${BUILD})" \
+            -f name="${title}" \
             -f body="${notes}" \
             -F prerelease=true

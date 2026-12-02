@@ -3,6 +3,14 @@ import 'dart:convert';
 import 'package:compass/features/sync/domain/sync_change.dart';
 import 'package:http/http.dart' as http;
 
+/// The server no longer accepts the stored session token.
+class SyncSessionExpiredException implements Exception {
+  const SyncSessionExpiredException();
+
+  @override
+  String toString() => 'Sync session expired';
+}
+
 /// HTTP client for Compass sync API (mirrors @compass/api contracts).
 class SyncApiClient {
   SyncApiClient({
@@ -82,6 +90,20 @@ class SyncApiClient {
     );
     if (response.statusCode == 401) {
       throw StateError('Sync session expired');
+    }
+    return jsonDecode(response.body) as Map<String, dynamic>;
+  }
+
+  /// Permanently deletes the signed-in Sync account and its server data.
+  ///
+  /// Throws [SyncSessionExpiredException] when the session is not valid.
+  Future<Map<String, dynamic>> deleteAccount() async {
+    final response = await _http.delete(
+      _uri('/api/sync/account'),
+      headers: _headers(json: false, auth: true),
+    );
+    if (response.statusCode == 401) {
+      throw const SyncSessionExpiredException();
     }
     return jsonDecode(response.body) as Map<String, dynamic>;
   }

@@ -39,6 +39,7 @@ Deletes are hard-deleted locally after an outbox `delete` is recorded. The cloud
 | `POST` | `/api/sync/push` | Apply client changes (LWW by `updatedAt`) |
 | `GET` | `/api/sync/pull?since=` | Changes + tombstones after cursor |
 | `GET` | `/api/sync/status` | Auth check + server clock |
+| `DELETE` | `/api/sync/account` | Permanently delete the account, its sessions and every synced row (cascade). The client then clears its session, cursor and outbox; device inventory stays |
 
 All sync routes require `Authorization: Bearer <sessionToken>`.
 

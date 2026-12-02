@@ -46,6 +46,12 @@ export interface SyncStatusResponse {
   serverTime: string;
 }
 
+/** DELETE /api/sync/account — removes the account and all synced data. */
+export interface SyncAccountDeleteResponse {
+  ok: boolean;
+  message?: string;
+}
+
 export interface AppleAuthRequest {
   identityToken: string;
   /** Optional Apple user id / email from credential (first sign-in only). */

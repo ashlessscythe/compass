@@ -67,9 +67,10 @@ Unblocks everything else; mostly no product risk.
 - [ ] Store-review readiness — IAP metadata and screenshot, privacy policy URL, Paid Apps agreement (see [entitlements.md](../apps/mobile/docs/entitlements.md))
   - [x] Listing text in `apps/mobile/fastlane/metadata`, screenshots from the simulator (`app-store-listing.yml`), upload with `fastlane ios listing` (never submits)
   - [x] App privacy policy (`/privacy`) and support page (`/support`) on getcompass.space
-  - [ ] In-app account deletion for Sync (App Review guideline 5.1.1(v))
-  - [ ] Keep dev sign-in out of App Store builds (TestFlight builds get `COMPASS_SYNC_DEV_SECRET`)
-  - [ ] Terms of use and privacy links in the purchase sheet (guideline 3.1.2)
+  - [x] In-app account deletion for Sync (App Review guideline 5.1.1(v)): Settings → Sync → Delete Sync account calls `DELETE /api/sync/account`, which removes the account and all synced rows; device inventory stays
+  - [x] Keep dev sign-in out of App Store builds: automatic TestFlight builds never get `COMPASS_SYNC_DEV_SECRET`; only a manual **Mobile release** run with `dev_sync` ticked does, tagged `-devsync` and marked "do not submit"
+  - [x] Terms of use and privacy links in the purchase sheet (guideline 3.1.2), plus the auto-renew disclosure on the Sync sheet; new `/terms` page on getcompass.space
+  - [ ] Revoke the Sign in with Apple token on account deletion (Apple's REST revoke; needs a Sign in with Apple key on the server)
   - [ ] Manual in App Store Connect: Paid Apps agreement, tax and banking, App Privacy answers, age rating, review contact, Submit for Review
 
 In progress:

@@ -164,7 +164,7 @@ Add these under **Settings → Secrets and variables → Actions** (repository s
 | `PLAY_SERVICE_ACCOUNT_JSON` | secret | Android upload | Google Cloud service account JSON key (raw JSON, not base64) invited in Play Console → Users and permissions with release rights for Compass. Optional unless `play_upload` is ticked; when present it is also used to avoid version-code collisions. |
 | `REVENUECAT_APPLE_API_KEY` | secret | optional | Public RevenueCat Apple SDK key (`appl_…`). |
 | `REVENUECAT_GOOGLE_API_KEY` | secret | optional | Public RevenueCat Google SDK key (`goog_…`). |
-| `COMPASS_SYNC_DEV_SECRET` | secret | optional | Temporary dev sync secret ([environment.md](../../docs/environment.md#testflight--apk-dev-sync-temporary)). Leave unset for public releases. |
+| `COMPASS_SYNC_DEV_SECRET` | secret | optional | Temporary dev sync secret ([environment.md](../../docs/environment.md#testflight--apk-dev-sync-temporary)). Only baked into manual runs with **dev_sync** ticked; automatic builds never get it. Never submit a dev-sync build for review. |
 | `COMPASS_API_BASE_URL` | variable | optional | e.g. `https://getcompass.space`. |
 | `COMPASS_SYNC_DEV_DEVICE_ID` | variable | optional | Pairs with `COMPASS_SYNC_DEV_SECRET`. |
 

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:compass/core/constants/app_constants.dart';
 import 'package:compass/features/entitlements/application/entitlement_providers.dart';
 import 'package:compass/features/entitlements/domain/entitlement_service.dart';
 import 'package:compass/features/entitlements/domain/product_catalog.dart';
@@ -8,6 +9,14 @@ import 'package:compass/widgets/name_prompt.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+/// Auto-renewal disclosure shown on the Sync sheet (guideline 3.1.2).
+@visibleForTesting
+const syncRenewalDisclosure =
+    'Payment is charged to your Apple Account. Subscriptions renew '
+    'automatically unless cancelled at least 24 hours before the end of the '
+    'current period. Manage or cancel in your App Store account settings.';
 
 /// Calm unlock sheet — purchase / Restore / Not now.
 Future<void> showUnlockSheet(
@@ -49,6 +58,7 @@ Future<void> showSyncUnlockSheet(BuildContext context, WidgetRef ref) {
         body:
             'Keep your collection synchronized and backed up across '
             'devices. Local inventory always works offline.$debugHint',
+        footnote: syncRenewalDisclosure,
         actions: const [
           _PurchaseAction(
             productId: ProductIds.syncMonthly,
@@ -84,12 +94,14 @@ class _UnlockSheet extends ConsumerWidget {
     required this.title,
     required this.body,
     required this.actions,
+    this.footnote,
   });
 
   final BuildContext toastContext;
   final String title;
   final String body;
   final List<_PurchaseAction> actions;
+  final String? footnote;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -145,9 +157,54 @@ class _UnlockSheet extends ConsumerWidget {
               onPressed: () => Navigator.of(context).pop(),
               child: const Text('Not now'),
             ),
+            if (footnote != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                footnote!,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.sm),
+            const _LegalLinks(),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Terms of Use and Privacy Policy links (App Review guideline 3.1.2).
+class _LegalLinks extends StatelessWidget {
+  const _LegalLinks();
+
+  Future<void> _open(BuildContext context, Uri url) async {
+    final launched = await launchUrl(url, mode: LaunchMode.inAppBrowserView);
+    if (!launched && context.mounted) {
+      showFailureSnackBar(context, 'Could not open $url');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodySmall;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        TextButton(
+          style: TextButton.styleFrom(textStyle: style),
+          onPressed: () => _open(context, AppConstants.termsOfUseUrl),
+          child: const Text('Terms of Use'),
+        ),
+        Text('·', style: style),
+        TextButton(
+          style: TextButton.styleFrom(textStyle: style),
+          onPressed: () => _open(context, AppConstants.privacyPolicyUrl),
+          child: const Text('Privacy Policy'),
+        ),
+      ],
     );
   }
 }

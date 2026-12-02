@@ -65,6 +65,8 @@ flutter build apk --release \
 
 In app: **Settings → Sync → Dev sign-in → Sync now**.
 
+**CI:** automatic TestFlight builds (every mobile merge to `dev`) never include the dev secret, so any of them can be submitted for App Review. For a dev-sync TestFlight build, run **Mobile release** by hand with **dev_sync** ticked. That build is tagged `mobile-v…-devsync`, its run summary says not to submit it, and the app shows a "Dev-sync test build" note in Settings. Never submit a dev-sync build for review.
+
 **Security:** the secret is extractable from the binary. Remove it from **both** build args and production server before a public App Store release. Do not commit the secret to git.
 
 ## Production (Vercel + Neon)

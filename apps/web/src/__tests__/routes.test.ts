@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const upsert = vi.fn(async () => ({ id: "user-1" }));
+const deleteMany = vi.fn(async () => ({ count: 1 }));
 const applyPushChanges = vi.fn(async () => ({ applied: 1, cursor: "c1" }));
 
 vi.mock("@/lib/db", () => ({
-  getPrisma: () => ({ waitlistEntry: { upsert }, syncUser: { upsert } }),
+  getPrisma: () => ({ waitlistEntry: { upsert }, syncUser: { upsert, deleteMany } }),
 }));
 vi.mock("@/lib/sync-auth", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/sync-auth")>()),
@@ -38,6 +39,7 @@ async function loadRoutes(extraEnv: Record<string, string> = {}) {
     dev: await import("@/app/api/auth/dev/route"),
     apple: await import("@/app/api/auth/apple/route"),
     push: await import("@/app/api/sync/push/route"),
+    account: await import("@/app/api/sync/account/route"),
     limits: await import("@/lib/sync-limits"),
   };
 }
@@ -162,5 +164,38 @@ describe("POST /api/sync/push batch limits", () => {
     const { push } = await loadRoutes();
     const res = await push.POST(post("/api/sync/push", { changes: [] }));
     expect(res.status).toBe(401);
+  });
+});
+
+describe("DELETE /api/sync/account", () => {
+  function del(headers: Record<string, string> = {}) {
+    return new Request("http://localhost/api/sync/account", { method: "DELETE", headers });
+  }
+
+  it("requires a valid session and deletes nothing without one", async () => {
+    const { account } = await loadRoutes();
+    deleteMany.mockClear();
+    const res = await account.DELETE(del());
+    expect(res.status).toBe(401);
+    const bad = await account.DELETE(del({ authorization: "Bearer nope" }));
+    expect(bad.status).toBe(401);
+    expect(deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("deletes only the signed-in account (data cascades in the schema)", async () => {
+    const { account } = await loadRoutes();
+    deleteMany.mockClear();
+    const res = await account.DELETE(del({ authorization: "Bearer good" }));
+    expect(res.status).toBe(200);
+    expect((await res.json()).ok).toBe(true);
+    expect(deleteMany).toHaveBeenCalledWith({ where: { id: "user-1" } });
+  });
+
+  it("reports a server error without claiming success", async () => {
+    const { account } = await loadRoutes();
+    deleteMany.mockRejectedValueOnce(new Error("db down"));
+    const res = await account.DELETE(del({ authorization: "Bearer good" }));
+    expect(res.status).toBe(500);
+    expect((await res.json()).ok).toBe(false);
   });
 });
