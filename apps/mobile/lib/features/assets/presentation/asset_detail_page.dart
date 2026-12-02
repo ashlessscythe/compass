@@ -550,8 +550,25 @@ class _MatchedCardPanelState extends ConsumerState<_MatchedCardPanel> {
                     title: printing.name,
                     initialFace: safeIndex,
                     faces: [
-                      for (final file in files)
-                        Future.value(file == null ? null : FileImage(file)),
+                      for (var i = 0; i < files.length; i++)
+                        CardZoomFace(
+                          preview: Future.value(
+                            files[i] == null ? null : FileImage(files[i]!),
+                          ),
+                          hd: cardZoomImageFromFile(
+                            loadCardImage(
+                              ref,
+                              scryfallId: widget.scryfallId,
+                              size: CardImageSize.large,
+                              faceIndex: i,
+                              urlOverride: cardImageUrl(
+                                printing,
+                                i,
+                                CardImageSize.large,
+                              ),
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                   child: Stack(

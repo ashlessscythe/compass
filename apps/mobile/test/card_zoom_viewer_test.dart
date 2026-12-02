@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:compass/widgets/card_zoom_viewer.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,7 +15,7 @@ final _png = Uint8List.fromList(const [
   0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
 ]);
 
-CardZoomFace _face() => Future.value(MemoryImage(_png));
+CardZoomFace _face() => CardZoomFace(preview: Future.value(MemoryImage(_png)));
 
 Future<void> _open(
   WidgetTester tester, {
@@ -112,7 +113,111 @@ void main() {
   });
 
   testWidgets('a missing image shows a placeholder', (tester) async {
-    await _open(tester, faces: [Future.value()]);
+    await _open(tester, faces: [CardZoomFace(preview: Future.value())]);
     expect(find.byIcon(Icons.broken_image_outlined), findsOneWidget);
+  });
+
+  for (final direction in const [
+    Offset(0, 300),
+    Offset(0, -300),
+    Offset(-300, 0),
+    Offset(300, 0),
+  ]) {
+    testWidgets('swiping $direction closes the viewer', (tester) async {
+      await _open(tester, faces: [_face()]);
+      await tester.drag(
+        find.byKey(const ValueKey('card-zoom-surface')),
+        direction,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(CardZoomViewer), findsNothing);
+    });
+  }
+
+  testWidgets('a short slow drag springs back instead of closing', (
+    tester,
+  ) async {
+    await _open(tester, faces: [_face()]);
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(InteractiveViewer)),
+    );
+    for (var i = 0; i < 4; i++) {
+      await gesture.moveBy(const Offset(0, 10));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(find.byType(CardZoomViewer), findsOneWidget);
+    final translate = tester.widget<Transform>(
+      find
+          .descendant(
+            of: find.byType(InteractiveViewer),
+            matching: find.byType(Transform),
+          )
+          .last,
+    );
+    expect(translate.transform.getTranslation().length, closeTo(0, 0.001));
+  });
+
+  testWidgets('dragging while zoomed in pans instead of closing', (
+    tester,
+  ) async {
+    await _open(tester, faces: [_face()]);
+    final surface = find.byKey(const ValueKey('card-zoom-surface'));
+    await tester.tap(surface);
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(surface);
+    await tester.pumpAndSettle();
+    expect(_scale(tester), greaterThan(1));
+
+    await tester.drag(surface, const Offset(0, 300));
+    await tester.pumpAndSettle();
+    expect(find.byType(CardZoomViewer), findsOneWidget);
+  });
+
+  testWidgets('tapping outside the art closes the viewer', (tester) async {
+    await _open(tester, faces: [_face()]);
+    final art = tester.getRect(find.byType(Image));
+    expect(art.left, greaterThan(20));
+    await tester.tapAt(Offset(art.left / 2, art.center.dy));
+    // Wait out the double-tap window before the tap counts.
+    await tester.pump(kDoubleTapTimeout);
+    await tester.pumpAndSettle();
+    expect(find.byType(CardZoomViewer), findsNothing);
+  });
+
+  testWidgets('tapping the art itself keeps the viewer open', (tester) async {
+    await _open(tester, faces: [_face()]);
+    await tester.tap(find.byType(Image));
+    // Wait out the double-tap window before the tap counts.
+    await tester.pump(kDoubleTapTimeout);
+    await tester.pumpAndSettle();
+    expect(find.byType(CardZoomViewer), findsOneWidget);
+  });
+
+  testWidgets('the HD image replaces the preview once loaded', (tester) async {
+    final preview = MemoryImage(_png);
+    final hd = MemoryImage(Uint8List.fromList(_png));
+    await _open(
+      tester,
+      faces: [
+        CardZoomFace(
+          preview: Future.value(preview),
+          hd: Future.value(hd),
+        ),
+      ],
+    );
+    expect(tester.widget<Image>(find.byType(Image)).image, same(hd));
+  });
+
+  testWidgets('a missing HD image keeps the preview', (tester) async {
+    final preview = MemoryImage(_png);
+    await _open(
+      tester,
+      faces: [
+        CardZoomFace(preview: Future.value(preview), hd: Future.value()),
+      ],
+    );
+    expect(tester.widget<Image>(find.byType(Image)).image, same(preview));
   });
 }
