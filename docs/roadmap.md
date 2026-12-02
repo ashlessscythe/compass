@@ -88,6 +88,39 @@ Pro and Sync stay sold through the App Store by default; web checkout is an addi
 - [ ] US storefront external purchase link — in-app link to the web checkout, allowed for US App Store users since the 2025 ruling; IAP stays the default elsewhere
 - [ ] Entitlement reconciliation — one account can hold IAP and Polar purchases; restore and support flows cover both
 
+### Web app
+
+A web version of Compass on getcompass.space, built in the existing Next.js site (`apps/web`). It reads and writes the same synced data as the app, so it is a Sync subscriber perk rather than a separate product. It ships in steps so demand is tested before committing to full parity.
+
+What exists today: `SyncUser` / `SyncSession` with hashed 30-day bearer tokens (`lib/sync-auth.ts`), Sign in with Apple token verification against a single `APPLE_CLIENT_ID` audience (`lib/apple-auth.ts`), and the `/api/sync/{pull,push,status,account}` routes over locations, containers, assets and asset types. There is no email on `SyncUser`, no server-side entitlement record, and no synced photos.
+
+Step 0 — Web sign-in and entitlements
+
+- [ ] Sign in with Apple on the web — register an Apple Services ID with a return URL on getcompass.space; accept both the iOS bundle id and the Services ID as token audiences
+- [ ] Web session — HTTP-only, secure cookie backed by the existing `SyncSession` table (no bearer token in browser storage); sign out and session expiry
+- [ ] Server-side entitlements — store Free / Pro / Sync per `SyncUser`, fed by RevenueCat webhooks and Polar (ties into [Monetization channels](#monetization-channels)); web access requires Sync
+- [ ] Optional: email magic link or Google sign-in for non-Apple users, linked to the same `SyncUser` (needs an email or identity table)
+
+Step 1 — Read-only collection browser
+
+- [ ] Browse locations, containers and items as a tree, with item counts
+- [ ] Search across items (name, type, notes) with results showing the full item path (location › box › item)
+- [ ] Item detail page with attributes, quantity and Scryfall images for MTG cards (images stay free for all, per Scryfall terms)
+- [ ] Gated by the server-side Sync entitlement; non-subscribers see an upsell to the Polar web checkout
+
+Exit: a Sync subscriber can sign in on the web and find any item and where it lives.
+
+Step 2 — Editing
+
+- [ ] Create, rename and delete locations, containers and items through the existing push path (same tombstones and last-write-wins rules as the app)
+- [ ] Move items and boxes between locations
+- [ ] CSV import and export on the web
+- [ ] Bulk operations on the web, gated like Pro `bulkOperations`
+
+Exit: routine collection management can be done from a desktop browser.
+
+Stays app-only: NFC tag scanning and writing, full offline use, and camera features (card scanning, photo capture).
+
 ### Phase 2 — Make Pro worth the price
 
 Pro (lifetime) currently unlocks only themes, custom accent and bulk refetch. These `CompassFeature` ids are defined in `compass_feature.dart` but have no UI behind them yet. Each item ships behind `canUse(...)`.
@@ -113,7 +146,7 @@ Exit: a Sync subscriber can set up a second device and restore from nothing.
 
 - [ ] Pricing provider (TCGplayer / Cardmarket) behind `PricingProvider` (currently a no-op stub)
 - [ ] GPS / location capture — tag items with captured location
-- [ ] Web collection browser
+- [ ] Web app — see [Web app](#web-app) below
 - [ ] Sharing / household spaces (`sharedCollections`) and Sync Plus tier — only when needed
 - [ ] Cross-module search
 
