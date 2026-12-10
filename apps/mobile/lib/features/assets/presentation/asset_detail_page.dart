@@ -21,10 +21,13 @@ import 'package:compass/features/containers/application/container_service.dart';
 import 'package:compass/features/locations/application/location_service.dart';
 import 'package:compass/features/search/application/search_service.dart';
 import 'package:compass/theme/app_spacing.dart';
+import 'package:compass/theme/app_typography.dart';
 import 'package:compass/widgets/card_zoom_viewer.dart';
 import 'package:compass/widgets/compass_scaffold.dart';
 import 'package:compass/widgets/confirm_delete.dart';
+import 'package:compass/widgets/empty_state.dart';
 import 'package:compass/widgets/flipping_card_art.dart';
+import 'package:compass/widgets/graph_tile.dart';
 import 'package:compass/widgets/mana_cost_row.dart';
 import 'package:compass/widgets/move_target_picker.dart';
 import 'package:compass/widgets/name_prompt.dart';
@@ -73,7 +76,9 @@ class AssetDetailPage extends ConsumerWidget {
       locationById,
       containerById,
     );
-    final scryfallId = MtgMetadataKeys.scryfallIdOf(currentAsset.metadata.values);
+    final scryfallId = MtgMetadataKeys.scryfallIdOf(
+      currentAsset.metadata.values,
+    );
     final setCode = MtgMetadataKeys.stringOf(
       currentAsset.metadata.values,
       MtgMetadataKeys.setCode,
@@ -146,24 +151,24 @@ class AssetDetailPage extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PathBreadcrumbs(crumbs: crumbs),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
           Expanded(
             child: showCatalogUi
                 ? (scryfallId != null
-                    ? _MatchedCardPanel(
-                        asset: currentAsset,
-                        scryfallId: scryfallId,
-                        catalogEnabled: catalogEnabled,
-                        onMatch: () =>
-                            runSingleCardMatch(context, ref, currentAsset),
-                      )
-                    : _UnmatchedCardBody(
-                        catalogEnabled: catalogEnabled,
-                        onMatch: () =>
-                            runSingleCardMatch(context, ref, currentAsset),
-                        setCode: setCode,
-                        collector: collector,
-                      ))
+                      ? _MatchedCardPanel(
+                          asset: currentAsset,
+                          scryfallId: scryfallId,
+                          catalogEnabled: catalogEnabled,
+                          onMatch: () =>
+                              runSingleCardMatch(context, ref, currentAsset),
+                        )
+                      : _UnmatchedCardBody(
+                          catalogEnabled: catalogEnabled,
+                          onMatch: () =>
+                              runSingleCardMatch(context, ref, currentAsset),
+                          setCode: setCode,
+                          collector: collector,
+                        ))
                 : _GenericAssetBody(asset: currentAsset),
           ),
         ],
@@ -184,7 +189,9 @@ class AssetDetailPage extends ConsumerWidget {
     if (name == null) {
       return;
     }
-    final result = await ref.read(assetServiceProvider).renameAsset(
+    final result = await ref
+        .read(assetServiceProvider)
+        .renameAsset(
           id: asset.id,
           name: name,
         );
@@ -221,7 +228,9 @@ class AssetDetailPage extends ConsumerWidget {
       return;
     }
 
-    final result = await ref.read(assetServiceProvider).moveAsset(
+    final result = await ref
+        .read(assetServiceProvider)
+        .moveAsset(
           id: asset.id,
           containerId: picked.key,
         );
@@ -274,26 +283,109 @@ class _GenericAssetBody extends ConsumerWidget {
             activeModuleId: ref.watch(activeModuleIdProvider),
           );
 
-    return Padding(
-      padding: AppSpacing.pagePadding,
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(asset.name, style: theme.textTheme.headlineSmall),
-            if (asset.notes != null && asset.notes!.trim().isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.md),
-              Text(asset.notes!, style: theme.textTheme.bodyLarge),
-            ],
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              'Quantity: ${asset.quantity}',
-              style: theme.textTheme.bodyMedium,
+    String? typeName;
+    if (pack != null) {
+      for (final type in pack.assetTypes) {
+        if (type.id == asset.assetTypeId) {
+          typeName = type.name;
+          break;
+        }
+      }
+    }
+    final hasNotes = asset.notes != null && asset.notes!.trim().isNotEmpty;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.xl - 4),
+              border: Border.all(color: theme.colorScheme.outlineVariant),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  theme.colorScheme.primaryContainer,
+                  theme.colorScheme.surfaceContainerLow.withValues(alpha: 0.85),
+                ],
+              ),
             ),
-            if (pack != null) ...[
-              const SizedBox(height: AppSpacing.xl),
-              PackAttributeForm(asset: asset, pack: pack),
-            ],
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md + 2),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      IconWell(
+                        icon: assetIconForModule(pack?.moduleId),
+                        size: 48,
+                        iconSize: 24,
+                      ),
+                      const Spacer(),
+                      _HeroPill(
+                        label: 'Qty ${asset.quantity}',
+                        icon: Icons.layers_outlined,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  if (typeName != null) ...[
+                    Text(
+                      typeName.toUpperCase(),
+                      style: theme.textTheme.labelSmall,
+                    ),
+                    const SizedBox(height: AppSpacing.xxs),
+                  ],
+                  Text(asset.name, style: theme.textTheme.headlineLarge),
+                  if (hasNotes) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(asset.notes!, style: theme.textTheme.bodyMedium),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          if (pack != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            PackAttributeForm(asset: asset, pack: pack),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroPill extends StatelessWidget {
+  const _HeroPill({required this.label, required this.icon});
+
+  final String label;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: theme.colorScheme.onSurfaceVariant),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: theme.colorScheme.onSurface,
+                fontFeatures: AppTypography.tabular,
+              ),
+            ),
           ],
         ),
       ),
@@ -357,34 +449,55 @@ class _CardArtPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: theme.colorScheme.outlineVariant,
-          width: 1.5,
-        ),
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+    return CustomPaint(
+      painter: DashedBorderPainter(
+        color: theme.colorScheme.outline,
+        radius: AppRadius.lg,
+        strokeWidth: 1.5,
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.style_outlined,
-            size: 48,
-            color: theme.colorScheme.onSurfaceVariant,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          color: theme.colorScheme.surfaceContainerLow.withValues(alpha: 0.6),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          // Scales down on short screens instead of overflowing the art box.
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: SizedBox(
+                width: 200,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const IconWell(
+                      icon: Icons.style_outlined,
+                      size: 56,
+                      iconSize: 26,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(
+                      'No catalog match',
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: AppSpacing.xxs),
+                    Text(
+                      'Match it to show the card art and printing details.',
+                      style: theme.textTheme.bodySmall,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    FilledButton.tonal(
+                      onPressed: catalogEnabled ? onMatch : null,
+                      child: const Text('Match with Scryfall'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            'No catalog match',
-            style: theme.textTheme.titleSmall,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          FilledButton.tonal(
-            onPressed: catalogEnabled ? onMatch : null,
-            child: const Text('Match with Scryfall'),
-          ),
-        ],
+        ),
       ),
     );
   }

@@ -15,6 +15,9 @@ The Flutter client (`apps/mobile`) ships Clean Architecture layers, domain entit
 
 iOS UI craft for the location graph is through UX-6 (stills). Store products are Pro lifetime + Sync monthly/yearly (legacy `compass_monthly` still grants Pro). Offline catalog art hardened. Feature entitlements (Free / Pro / Sync) are in place. Offline-first sync protocol (v0) ships structured Postgres replica + client outbox. Sequence and exit criteria: [mobile-ux.md](./mobile-ux.md). Monetization model: [monetization.md](./monetization.md). Sync protocol: [sync-protocol.md](./sync-protocol.md).
 
+Visual polish pass (Dec 2026): one design system across screens. Theme tokens now cover buttons, inputs, sheets, dialogs, menus, snackbars and the Material 3 container colors (which had fallen back to the purple baseline). Inter and Space Grotesk ship in `assets/fonts`, so text never waits on a download and every weight is a real font file. Shared row cards, counted section headers, dashed add rows, empty states with an icon, a single metrics card on the domain home, and a grouped details card that folds empty fields away.
+- [ ] Recapture App Store screenshots with the polished UI (`tool/capture_store_screenshots.sh`)
+
 ## Next — MTG MVP
 
 - [x] Local asset + location data model (on-device SQLite; see architecture)

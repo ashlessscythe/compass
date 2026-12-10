@@ -171,7 +171,6 @@ class _DomainPacksSettingsPageState
               decoration: InputDecoration(
                 labelText: 'Pack URL',
                 hintText: '${AppConstants.domainPackApiBaseUrl}/jewelry',
-                border: const OutlineInputBorder(),
                 suffixIcon: IconButton(
                   tooltip: 'Paste',
                   onPressed: _busy ? null : _pasteFromClipboard,

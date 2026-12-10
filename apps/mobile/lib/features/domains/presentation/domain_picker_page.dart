@@ -4,6 +4,7 @@ import 'package:compass/features/domains/domain/domain_pack.dart';
 import 'package:compass/routing/routes.dart';
 import 'package:compass/theme/app_spacing.dart';
 import 'package:compass/widgets/compass_mark.dart';
+import 'package:compass/widgets/graph_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -38,7 +39,8 @@ class DomainPickerPage extends ConsumerWidget {
           child: packsAsync.when(
             data: (packs) => _PickerBody(packs: packs),
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => Center(child: Text('Failed to load domains: $error')),
+            error: (error, _) =>
+                Center(child: Text('Failed to load domains: $error')),
           ),
         ),
       ),
@@ -63,10 +65,14 @@ class _PickerBody extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
-                    CompassMark(size: 36),
-                    Spacer(),
+                    CompassMark(size: 32, color: theme.colorScheme.primary),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(
+                      AppConstants.appName,
+                      style: theme.textTheme.headlineSmall,
+                    ),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.xl),
@@ -76,15 +82,17 @@ class _PickerBody extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Each domain adds types, import formats, and catalog tools '
-                  'on top of the shared location graph. Install more from '
-                  'Settings → Domain packs or on the web.',
-                  style: theme.textTheme.bodyLarge,
+                  'Each domain adds its own types, imports and catalog tools '
+                  'on the same map of places. Install more from '
+                  'Settings → Domain packs.',
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.lg),
                 ...packs.map(
                   (pack) => Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                     child: _DomainCard(
                       pack: pack,
                       onTap: () async {
@@ -98,7 +106,7 @@ class _PickerBody extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.sm),
                 Center(
                   child: TextButton.icon(
                     onPressed: () => _openMoreDomains(context),
@@ -143,19 +151,23 @@ class _DomainCard extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Material(
-      color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
-      borderRadius: BorderRadius.circular(16),
+      color: theme.colorScheme.surfaceContainerLow.withValues(alpha: 0.85),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.xl - 4),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.md + 2),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                _iconForModule(pack.moduleId),
-                size: 40,
-                color: theme.colorScheme.primary,
+              IconWell(
+                icon: _iconForModule(pack.moduleId),
+                size: 48,
+                iconSize: 24,
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
@@ -164,9 +176,9 @@ class _DomainCard extends StatelessWidget {
                   children: [
                     Text(
                       pack.displayName,
-                      style: theme.textTheme.titleLarge,
+                      style: theme.textTheme.headlineSmall,
                     ),
-                    const SizedBox(height: AppSpacing.xs),
+                    const SizedBox(height: AppSpacing.xxs),
                     Text(
                       pack.description,
                       style: theme.textTheme.bodyMedium,
@@ -174,7 +186,17 @@ class _DomainCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right),
+              const SizedBox(width: AppSpacing.xs),
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Icon(
+                  Icons.chevron_right,
+                  size: 20,
+                  color: theme.colorScheme.onSurfaceVariant.withValues(
+                    alpha: 0.6,
+                  ),
+                ),
+              ),
             ],
           ),
         ),

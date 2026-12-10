@@ -16,3 +16,12 @@ abstract final class AppSpacing {
     vertical: md,
   );
 }
+
+/// Corner radius scale. Controls use [md]; cards [lg]; sheets and dialogs [xl].
+abstract final class AppRadius {
+  static const double xs = 6;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 24;
+}
