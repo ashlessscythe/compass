@@ -116,12 +116,18 @@ class ActiveModuleNotifier extends StateNotifier<String?> {
     _load();
   }
 
+  var _chosen = false;
+
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
-    state = prefs.getString(_activeModuleKey);
+    // A domain opened while prefs were loading wins over the stored one.
+    if (!_chosen) {
+      state = prefs.getString(_activeModuleKey);
+    }
   }
 
   Future<void> setModule(String? moduleId) async {
+    _chosen = true;
     state = moduleId;
     final prefs = await SharedPreferences.getInstance();
     if (moduleId == null) {

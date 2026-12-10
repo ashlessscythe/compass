@@ -6,6 +6,8 @@ import 'package:compass/features/containers/application/container_service.dart';
 import 'package:compass/features/export/application/export_service.dart';
 import 'package:compass/features/locations/application/location_service.dart';
 import 'package:compass/features/nfc/application/nfc_service.dart';
+import 'package:compass/features/quick_add/domain/quick_add_resolver.dart';
+import 'package:compass/features/quick_add/presentation/quick_add_sheet.dart';
 import 'package:compass/features/search/application/search_service.dart';
 import 'package:compass/routing/routes.dart';
 import 'package:compass/core/domain/entities/container.dart' as graph;
@@ -65,6 +67,7 @@ class HomePage extends HookConsumerWidget {
         .toList(growable: false);
 
     return Scaffold(
+      floatingActionButton: const QuickAddButton(scope: QuickAddScope.home()),
       body: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -193,7 +196,8 @@ class HomePage extends HookConsumerWidget {
                             'appear in search and export.',
                           ),
                         ],
-                        const SizedBox(height: AppSpacing.lg),
+                        // Room for the quick add button.
+                        const SizedBox(height: AppSpacing.xxxl + AppSpacing.lg),
                       ],
                     ],
                   ),
