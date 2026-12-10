@@ -13,6 +13,8 @@ import 'package:compass/features/entitlements/domain/compass_feature.dart';
 import 'package:compass/features/entitlements/presentation/unlock_sheet.dart';
 import 'package:compass/features/locations/application/location_service.dart';
 import 'package:compass/features/nfc/application/nfc_service.dart';
+import 'package:compass/features/quick_add/domain/quick_add_resolver.dart';
+import 'package:compass/features/quick_add/presentation/quick_add_sheet.dart';
 import 'package:compass/features/search/application/search_service.dart';
 import 'package:compass/routing/routes.dart';
 import 'package:compass/theme/app_spacing.dart';
@@ -78,6 +80,9 @@ class ContainerDetailPage extends ConsumerWidget {
 
     return CompassScaffold(
       title: container.name,
+      floatingActionButton: QuickAddButton(
+        scope: QuickAddScope(containerId: containerId),
+      ),
       actions: [
         if (heldAssets.isNotEmpty && pack?.moduleId == 'mtg')
           IconButton(
@@ -201,6 +206,8 @@ class ContainerDetailPage extends ConsumerWidget {
               onAdd: () => _addAsset(context, ref),
             ),
           ],
+          // Room for the quick add button.
+          const SizedBox(height: AppSpacing.xxxl + AppSpacing.md),
         ],
       ),
     );
