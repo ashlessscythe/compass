@@ -314,7 +314,9 @@ class QuickAddResolver {
   }
 
   QuickAddNode? _existingSubject(QuickAddPlan plan) {
-    if (plan.command.kind == QuickAddKind.item || plan.needsChoice) {
+    if (plan.command.kind == QuickAddKind.item ||
+        plan.command.isList ||
+        plan.needsChoice) {
       return null;
     }
     final target = plan.target;

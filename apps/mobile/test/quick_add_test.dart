@@ -59,6 +59,38 @@ void main() {
       expect(place.name, 'Garage');
     });
 
+    test('lists become several items', () {
+      List<String> names(String text) =>
+          parseQuickAdd(text)!.entries.map((e) => e.name).toList();
+      expect(names('add a bracelet a ring and a pendant'), [
+        'Bracelet',
+        'Ring',
+        'Pendant',
+      ]);
+      expect(names('add a bracelet, ring and pendant to the drawer'), [
+        'Bracelet',
+        'Ring',
+        'Pendant',
+      ]);
+      final counted = parseQuickAdd('add 2 rings and a watch')!;
+      expect(counted.entries.first.quantity, 2);
+      expect(counted.entries.last.name, 'Watch');
+      expect(names('make a box, a bin and a crate in the garage'), [
+        'Box',
+        'Bin',
+        'Crate',
+      ]);
+    });
+
+    test('names with "and" or "of a" stay whole', () {
+      expect(parseQuickAdd('add sword of fire and ice')!.entries, hasLength(1));
+      expect(parseQuickAdd('add ring of a king')!.entries, hasLength(1));
+      expect(
+        parseQuickAdd('add "salt and pepper" and a jar')!.entries.first.name,
+        'Salt and pepper',
+      );
+    });
+
     test('trailing preposition is noted, not a target', () {
       final c = parseQuickAdd('add my ring to')!;
       expect(c.targets, isEmpty);
