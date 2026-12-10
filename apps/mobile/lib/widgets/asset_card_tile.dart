@@ -6,8 +6,11 @@ import 'package:compass/features/catalog/infrastructure/card_image_cache.dart';
 import 'package:compass/features/catalog/presentation/catalog_match_actions.dart';
 import 'package:compass/features/catalog/domain/mtg_metadata_keys.dart';
 import 'package:compass/features/domains/application/domain_asset_catalog.dart';
-import 'package:compass/theme/app_colors.dart';
+import 'package:compass/features/domains/application/domain_pack_registry.dart';
 import 'package:compass/theme/app_spacing.dart';
+import 'package:compass/theme/app_typography.dart';
+import 'package:compass/widgets/empty_state.dart';
+import 'package:compass/widgets/graph_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -29,37 +32,45 @@ class AssetCardTile extends ConsumerWidget {
     final theme = Theme.of(context);
     final catalogPack = ref.watch(assetCatalogPackProvider(asset));
     final showCatalog = catalogPack != null;
+    final chevron = Icon(
+      Icons.chevron_right,
+      size: 20,
+      color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+    );
 
-    if (!showCatalog) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-        child: Material(
-          color: theme.colorScheme.surface.withValues(alpha: 0.55),
-          borderRadius: BorderRadius.circular(12),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(12),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm,
-              ),
-              child: Row(
-                children: [
-                  _GenericThumb(theme: theme),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Text(asset.name, style: theme.textTheme.titleMedium),
-                  ),
-                  Icon(
-                    Icons.chevron_right,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ],
+    Widget row({required Widget thumb, required Widget trailing}) {
+      return RowCard(
+        onTap: onTap,
+        child: Row(
+          children: [
+            thumb,
+            const SizedBox(width: AppSpacing.sm + 2),
+            Expanded(
+              child: Text(
+                asset.name,
+                style: theme.textTheme.titleMedium,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
-          ),
+            if (asset.quantity > 1) ...[
+              const SizedBox(width: AppSpacing.xs),
+              QuantityBadge(quantity: asset.quantity),
+            ],
+            const SizedBox(width: AppSpacing.xxs),
+            trailing,
+          ],
         ),
+      );
+    }
+
+    if (!showCatalog) {
+      return row(
+        thumb: IconWell(
+          icon: assetIconForModule(ref.watch(activeModuleIdProvider)),
+          muted: true,
+        ),
+        trailing: chevron,
       );
     }
 
@@ -67,63 +78,42 @@ class AssetCardTile extends ConsumerWidget {
     final scryfallId = MtgMetadataKeys.scryfallIdOf(asset.metadata.values);
     final matched = scryfallId != null;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-      child: Material(
-        color: theme.colorScheme.surface.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
+    return row(
+      thumb: _CatalogThumb(scryfallId: scryfallId),
+      trailing: matched
+          ? chevron
+          : TextButton(
+              onPressed: enabled ? onMatch : null,
+              child: const Text('Match'),
             ),
-            child: Row(
-              children: [
-                _CatalogThumb(scryfallId: scryfallId),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Text(asset.name, style: theme.textTheme.titleMedium),
-                ),
-                if (!matched)
-                  TextButton(
-                    onPressed: enabled ? onMatch : null,
-                    child: const Text('Match'),
-                  )
-                else
-                  Icon(
-                    Icons.chevron_right,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
 
-class _GenericThumb extends StatelessWidget {
-  const _GenericThumb({required this.theme});
+/// Compact "×4" pill for stacked copies.
+class QuantityBadge extends StatelessWidget {
+  const QuantityBadge({required this.quantity, super.key});
 
-  final ThemeData theme;
+  final int quantity;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 40,
-      height: 56,
+    final theme = Theme.of(context);
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(6),
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
-      child: Icon(
-        Icons.inventory_2_outlined,
-        size: 20,
-        color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        child: Text(
+          '×$quantity',
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: theme.colorScheme.onSurface,
+            fontWeight: FontWeight.w600,
+            fontFeatures: AppTypography.tabular,
+          ),
+        ),
       ),
     );
   }
@@ -139,9 +129,7 @@ class _CatalogThumb extends ConsumerWidget {
     final theme = Theme.of(context);
     if (scryfallId == null) {
       return CustomPaint(
-        painter: _DashedBorderPainter(
-          color: theme.colorScheme.outlineVariant,
-        ),
+        painter: DashedBorderPainter(color: theme.colorScheme.outline),
         child: SizedBox(
           width: 40,
           height: 56,
@@ -177,51 +165,16 @@ class _CatalogThumb extends ConsumerWidget {
           width: 40,
           height: 56,
           decoration: BoxDecoration(
-            color: AppColors.accent.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(6),
+            color: theme.colorScheme.primaryContainer,
+            borderRadius: BorderRadius.circular(AppRadius.xs),
           ),
-          child: const Icon(Icons.style_outlined, size: 18),
+          child: Icon(
+            Icons.style_outlined,
+            size: 18,
+            color: theme.colorScheme.onPrimaryContainer,
+          ),
         );
       },
     );
-  }
-}
-
-class _DashedBorderPainter extends CustomPainter {
-  _DashedBorderPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    const dash = 4.0;
-    const gap = 3.0;
-    final path = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(0.75, 0.75, size.width - 1.5, size.height - 1.5),
-          const Radius.circular(6),
-        ),
-      );
-    for (final metric in path.computeMetrics()) {
-      var distance = 0.0;
-      while (distance < metric.length) {
-        final next = distance + dash;
-        canvas.drawPath(
-          metric.extractPath(distance, next.clamp(0, metric.length)),
-          paint,
-        );
-        distance = next + gap;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _DashedBorderPainter oldDelegate) {
-    return oldDelegate.color != color;
   }
 }

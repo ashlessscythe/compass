@@ -70,8 +70,7 @@ class LocationDetailPage extends ConsumerWidget {
             context,
             ref,
             name: location!.name,
-            hasChildren:
-                childPlaces.isNotEmpty || rootContainers.isNotEmpty,
+            hasChildren: childPlaces.isNotEmpty || rootContainers.isNotEmpty,
           ),
           icon: const Icon(Icons.delete_outline),
         ),
@@ -89,7 +88,10 @@ class LocationDetailPage extends ConsumerWidget {
           const SizedBox(height: AppSpacing.lg),
           if (childPlaces.isEmpty && rootContainers.isEmpty)
             EmptyState(
-              body: 'Add a nested place or a container so things '
+              icon: Icons.add_location_alt_outlined,
+              title: 'An empty place',
+              body:
+                  'Add a nested place or a container so things '
                   'have somewhere to live.',
               primaryLabel: 'Add place',
               onPrimary: () => _addPlace(context, ref),
@@ -118,8 +120,7 @@ class LocationDetailPage extends ConsumerWidget {
                   GraphTile(
                     title: item.name,
                     icon: Icons.inventory_2_outlined,
-                    onTap: () =>
-                        context.push(AppRoutes.containerPath(item.id)),
+                    onTap: () => context.push(AppRoutes.containerPath(item.id)),
                   ),
               ],
               addLabel: 'Add container',
@@ -140,7 +141,9 @@ class LocationDetailPage extends ConsumerWidget {
     if (name == null) {
       return;
     }
-    final result = await ref.read(locationServiceProvider).createLocation(
+    final result = await ref
+        .read(locationServiceProvider)
+        .createLocation(
           name: name,
           parentLocationId: locationId,
         );
@@ -158,7 +161,9 @@ class LocationDetailPage extends ConsumerWidget {
     if (name == null) {
       return;
     }
-    final result = await ref.read(containerServiceProvider).createContainer(
+    final result = await ref
+        .read(containerServiceProvider)
+        .createContainer(
           name: name,
           locationId: locationId,
         );
@@ -180,7 +185,9 @@ class LocationDetailPage extends ConsumerWidget {
     if (name == null) {
       return;
     }
-    final result = await ref.read(locationServiceProvider).renameLocation(
+    final result = await ref
+        .read(locationServiceProvider)
+        .renameLocation(
           id: location.id,
           name: name,
         );
@@ -223,9 +230,12 @@ class LocationDetailPage extends ConsumerWidget {
       return;
     }
 
-    final parentLocationId =
-        picked.key == 'root' ? null : picked.key.substring('location:'.length);
-    final result = await ref.read(locationServiceProvider).moveLocation(
+    final parentLocationId = picked.key == 'root'
+        ? null
+        : picked.key.substring('location:'.length);
+    final result = await ref
+        .read(locationServiceProvider)
+        .moveLocation(
           id: location.id,
           parentLocationId: parentLocationId,
         );
@@ -242,7 +252,7 @@ class LocationDetailPage extends ConsumerWidget {
   }) async {
     final body = hasChildren
         ? 'Delete “$name”? Nested places and containers under it '
-            'will also be deleted. Assets will lose their place.'
+              'will also be deleted. Assets will lose their place.'
         : 'Delete “$name”? This cannot be undone.';
     final confirmed = await confirmDelete(
       context,
@@ -252,8 +262,9 @@ class LocationDetailPage extends ConsumerWidget {
     if (!confirmed || !context.mounted) {
       return;
     }
-    final result =
-        await ref.read(locationServiceProvider).deleteLocation(locationId);
+    final result = await ref
+        .read(locationServiceProvider)
+        .deleteLocation(locationId);
     if (!context.mounted) {
       return;
     }

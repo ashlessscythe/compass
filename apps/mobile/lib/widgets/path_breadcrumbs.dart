@@ -32,16 +32,17 @@ class PathBreadcrumbs extends StatelessWidget {
     }
 
     final theme = Theme.of(context);
+    final link = theme.brightness == Brightness.dark
+        ? theme.colorScheme.secondary
+        : theme.colorScheme.primary;
     final children = <Widget>[];
     for (var i = 0; i < crumbs.length; i++) {
       if (i > 0) {
         children.add(
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
-            child: Text(
-              '/',
-              style: theme.textTheme.bodyMedium,
-            ),
+          Icon(
+            Icons.chevron_right,
+            size: 16,
+            color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
           ),
         );
       }
@@ -51,16 +52,16 @@ class PathBreadcrumbs extends StatelessWidget {
         children.add(
           InkWell(
             onTap: crumb.onTap,
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.xxs,
-                vertical: 2,
+                vertical: 6,
               ),
               child: Text(
                 crumb.label,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: theme.colorScheme.primary,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: link,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -69,17 +70,30 @@ class PathBreadcrumbs extends StatelessWidget {
         );
       } else {
         children.add(
-          Text(
-            crumb.label,
-            style: theme.textTheme.bodyLarge,
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.xxs,
+              vertical: 6,
+            ),
+            child: Text(
+              crumb.label,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurface,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           ),
         );
       }
     }
 
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: children,
+    // Pull the first crumb's tap padding back to the page edge.
+    return Transform.translate(
+      offset: const Offset(-AppSpacing.xxs, 0),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: children,
+      ),
     );
   }
 }
