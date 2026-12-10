@@ -72,25 +72,53 @@ Future<void> openQuickAdd(
     QuickAddKind.place => AppRoutes.locationPath(outcome.id),
   };
 
-  // Items open straight to their details; an existing match opens too.
-  if (outcome.kind == QuickAddKind.item || outcome.created == 0) {
+  // One item opens straight to its details; an existing match opens too.
+  if (!outcome.isList &&
+      (outcome.kind == QuickAddKind.item || outcome.created == 0)) {
     await context.push(route);
     return;
   }
 
-  final where = outcome.whereLabel == null ? '' : ' in ${outcome.whereLabel}';
-  final extra = outcome.created > 1
-      ? ' (+${outcome.created - 1} new along the way)'
-      : '';
+  // A list stays on this page; offer the page it went to if that's elsewhere.
+  final String? openRoute;
+  if (outcome.isList) {
+    final here =
+        outcome.whereId != null &&
+        (outcome.whereId == scope.containerId ||
+            outcome.whereId == scope.locationId);
+    openRoute = outcome.whereId == null || here
+        ? null
+        : outcome.whereKind == QuickAddNodeKind.container
+        ? AppRoutes.containerPath(outcome.whereId!)
+        : AppRoutes.locationPath(outcome.whereId!);
+  } else {
+    openRoute = route;
+  }
+
+  final where = outcome.whereLabel == null ? '' : ' to ${outcome.whereLabel}';
+  final parents = outcome.created - outcome.names.length;
+  final extra = parents > 0 ? ' (+$parents new along the way)' : '';
+  final what = outcome.isList ? _joinNames(outcome.names) : outcome.name;
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: Text('Added ${outcome.name}$where$extra'),
-      action: SnackBarAction(
-        label: 'Open',
-        onPressed: () => context.push(route),
-      ),
+      content: Text('Added $what$where$extra'),
+      action: openRoute == null
+          ? null
+          : SnackBarAction(
+              label: 'Open',
+              onPressed: () => context.push(openRoute!),
+            ),
     ),
   );
+}
+
+/// "Bracelet, Ring and Pendant".
+String _joinNames(List<String> names) {
+  if (names.length < 2) {
+    return names.join();
+  }
+  return '${names.sublist(0, names.length - 1).join(', ')} '
+      'and ${names.last}';
 }
 
 class QuickAddSheet extends HookConsumerWidget {
@@ -195,18 +223,19 @@ class QuickAddSheet extends HookConsumerWidget {
         showFailureSnackBar(context, result.failureOrNull!.message);
         return;
       }
-      final asset = outcome.asset;
-      if (asset != null &&
+      if (outcome.assets.isNotEmpty &&
           moduleId == 'mtg' &&
           ref.read(catalogEnabledProvider)) {
-        // Look the card up on Scryfall in the background; its page fills in
-        // when the match lands, and a typed name takes the card's spelling.
+        // Look the cards up on Scryfall in the background; pages fill in
+        // when a match lands, and a typed name takes the card's spelling.
         final matcher = ref.read(cardMatchServiceProvider);
         final assets = ref.read(assetServiceProvider);
         unawaited(() async {
-          final printing = (await matcher.matchAsset(asset)).valueOrNull;
-          if (printing != null && printing.name != asset.name) {
-            await assets.renameAsset(id: asset.id, name: printing.name);
+          for (final asset in outcome.assets) {
+            final printing = (await matcher.matchAsset(asset)).valueOrNull;
+            if (printing != null && printing.name != asset.name) {
+              await assets.renameAsset(id: asset.id, name: printing.name);
+            }
           }
         }());
       }
@@ -369,12 +398,21 @@ String _buttonLabel(QuickAddPlan? plan) {
     return 'Pick which ${step.name.toLowerCase()}';
   }
   final extra = plan.newParents;
+  final count = plan.command.entries.length;
   if (extra == 0) {
+    if (count > 1) {
+      final noun = switch (plan.command.kind) {
+        QuickAddKind.item => 'items',
+        QuickAddKind.container => 'containers',
+        QuickAddKind.place => 'places',
+      };
+      return 'Add $count $noun';
+    }
     return plan.command.kind == QuickAddKind.item
         ? 'Add and fill in details'
         : 'Add';
   }
-  return 'Create ${extra + 1} new';
+  return 'Create ${extra + count} new';
 }
 
 IconData _buttonIcon(QuickAddPlan? plan) {
@@ -490,6 +528,10 @@ class _HelpPanel extends StatelessWidget {
               line('make a … ', 'creates a container.'),
               line('add my … ', 'creates an item and opens it for details.'),
               line(
+                'Lists: ',
+                '“add a bracelet, a ring and a pendant” makes three at once.',
+              ),
+              line(
                 'in / to … ',
                 'says where. Chain them: “in the shelf in my kitchen”.',
               ),
@@ -580,28 +622,30 @@ class _PlanPreview extends StatelessWidget {
 
     final command = plan.command;
     final existing = plan.existingSubject;
-    rows.add(
-      _PreviewRow(
-        depth: depth,
-        icon: switch (command.kind) {
-          QuickAddKind.item => Icons.sell_outlined,
-          QuickAddKind.container => Icons.inventory_2_outlined,
-          QuickAddKind.place => Icons.place_outlined,
-        },
-        name: command.quantity > 1
-            ? '${command.name} ×${command.quantity}'
-            : command.name,
-        tag: existing != null
-            ? 'Already here'
-            : switch (command.kind) {
-                QuickAddKind.item => 'New item',
-                QuickAddKind.container => 'New container',
-                QuickAddKind.place => 'New place',
-              },
-        tagTone: existing != null ? _TagTone.quiet : _TagTone.create,
-        emphasized: true,
-      ),
-    );
+    final kindIcon = switch (command.kind) {
+      QuickAddKind.item => Icons.sell_outlined,
+      QuickAddKind.container => Icons.inventory_2_outlined,
+      QuickAddKind.place => Icons.place_outlined,
+    };
+    final kindTag = switch (command.kind) {
+      QuickAddKind.item => 'New item',
+      QuickAddKind.container => 'New container',
+      QuickAddKind.place => 'New place',
+    };
+    for (final entry in command.entries) {
+      rows.add(
+        _PreviewRow(
+          depth: depth,
+          icon: kindIcon,
+          name: entry.quantity > 1
+              ? '${entry.name} ×${entry.quantity}'
+              : entry.name,
+          tag: existing != null ? 'Already here' : kindTag,
+          tagTone: existing != null ? _TagTone.quiet : _TagTone.create,
+          emphasized: true,
+        ),
+      );
+    }
 
     return DecoratedBox(
       key: const Key('quick_add_preview'),

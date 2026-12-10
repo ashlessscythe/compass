@@ -17,8 +17,11 @@ class QuickAddOutcome {
     required this.id,
     required this.name,
     required this.created,
+    this.names = const [],
     this.whereLabel,
-    this.asset,
+    this.whereKind,
+    this.whereId,
+    this.assets = const [],
   });
 
   final QuickAddKind kind;
@@ -32,8 +35,17 @@ class QuickAddOutcome {
   /// The name of the place or container it went into.
   final String? whereLabel;
 
-  /// The new item, when one was made.
-  final Asset? asset;
+  /// Every new thing's name, for a list ("a bracelet, a ring…").
+  final List<String> names;
+
+  /// The place or container it went into.
+  final QuickAddNodeKind? whereKind;
+  final String? whereId;
+
+  /// The new items, when items were made.
+  final List<Asset> assets;
+
+  bool get isList => names.length > 1;
 }
 
 class QuickAddService {
@@ -123,74 +135,73 @@ class QuickAddService {
       created++;
     }
 
-    switch (command.kind) {
-      case QuickAddKind.place:
-        final result = await _locations.createLocation(
-          name: command.name,
-          parentLocationId: parentId,
-        );
-        final place = result.valueOrNull;
-        if (place == null) {
-          return Result.failure(result.failureOrNull!);
-        }
-        return Result.success(
-          QuickAddOutcome(
-            kind: command.kind,
-            id: place.id,
-            name: place.name,
-            created: created + 1,
-            whereLabel: parentName,
-          ),
-        );
-      case QuickAddKind.container:
-        final result = await _containers.createContainer(
-          name: command.name,
-          locationId: parentKind == QuickAddNodeKind.place ? parentId : null,
-          parentContainerId: parentKind == QuickAddNodeKind.container
-              ? parentId
-              : null,
-        );
-        final container = result.valueOrNull;
-        if (container == null) {
-          return Result.failure(result.failureOrNull!);
-        }
-        return Result.success(
-          QuickAddOutcome(
-            kind: command.kind,
-            id: container.id,
-            name: container.name,
-            created: created + 1,
-            whereLabel: parentName,
-          ),
-        );
-      case QuickAddKind.item:
-        final result = await _assets.createAsset(
-          name: command.name,
-          quantity: command.quantity,
-          containerId: parentKind == QuickAddNodeKind.container
-              ? parentId
-              : null,
-          locationId: parentKind == QuickAddNodeKind.place ? parentId : null,
-          assetTypeId: assetTypeId,
-          metadata: moduleId == null
-              ? Metadata.empty
-              : Metadata(values: {kCompassModuleIdMetadataKey: moduleId}),
-        );
-        final asset = result.valueOrNull;
-        if (asset == null) {
-          return Result.failure(result.failureOrNull!);
-        }
-        return Result.success(
-          QuickAddOutcome(
-            kind: command.kind,
-            id: asset.id,
-            name: asset.name,
-            created: created + 1,
-            whereLabel: parentName,
-            asset: asset,
-          ),
-        );
+    final ids = <String>[];
+    final names = <String>[];
+    final assets = <Asset>[];
+    for (final entry in command.entries) {
+      final String id;
+      final String name;
+      switch (command.kind) {
+        case QuickAddKind.place:
+          final result = await _locations.createLocation(
+            name: entry.name,
+            parentLocationId: parentId,
+          );
+          final place = result.valueOrNull;
+          if (place == null) {
+            return Result.failure(result.failureOrNull!);
+          }
+          (id, name) = (place.id, place.name);
+        case QuickAddKind.container:
+          final result = await _containers.createContainer(
+            name: entry.name,
+            locationId: parentKind == QuickAddNodeKind.place ? parentId : null,
+            parentContainerId: parentKind == QuickAddNodeKind.container
+                ? parentId
+                : null,
+          );
+          final container = result.valueOrNull;
+          if (container == null) {
+            return Result.failure(result.failureOrNull!);
+          }
+          (id, name) = (container.id, container.name);
+        case QuickAddKind.item:
+          final result = await _assets.createAsset(
+            name: entry.name,
+            quantity: entry.quantity,
+            containerId: parentKind == QuickAddNodeKind.container
+                ? parentId
+                : null,
+            locationId: parentKind == QuickAddNodeKind.place ? parentId : null,
+            assetTypeId: assetTypeId,
+            metadata: moduleId == null
+                ? Metadata.empty
+                : Metadata(values: {kCompassModuleIdMetadataKey: moduleId}),
+          );
+          final asset = result.valueOrNull;
+          if (asset == null) {
+            return Result.failure(result.failureOrNull!);
+          }
+          assets.add(asset);
+          (id, name) = (asset.id, asset.name);
+      }
+      ids.add(id);
+      names.add(name);
     }
+
+    return Result.success(
+      QuickAddOutcome(
+        kind: command.kind,
+        id: ids.first,
+        name: names.first,
+        names: names,
+        created: created + ids.length,
+        whereLabel: parentName,
+        whereKind: parentKind,
+        whereId: parentId,
+        assets: assets,
+      ),
+    );
   }
 }
 

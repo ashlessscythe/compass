@@ -7,26 +7,39 @@ library;
 /// What the sentence asks to create.
 enum QuickAddKind { item, container, place }
 
+/// One thing to create: "a ring", "3 sleeves".
+class QuickAddEntry {
+  const QuickAddEntry(this.name, {this.quantity = 1});
+
+  /// In the user's words, first letter raised.
+  final String name;
+  final int quantity;
+}
+
 class QuickAddCommand {
   const QuickAddCommand({
     required this.kind,
-    required this.name,
+    required this.entries,
     required this.targets,
-    this.quantity = 1,
     this.hasVerb = false,
     this.endsWithPreposition = false,
   });
 
   final QuickAddKind kind;
 
-  /// The thing being created, in the user's words (first letter raised).
-  final String name;
+  /// What to create; several for "a bracelet, a ring and a pendant".
+  final List<QuickAddEntry> entries;
+
+  /// The first (often only) thing being created.
+  String get name => entries.first.name;
+
+  int get quantity => entries.first.quantity;
+
+  bool get isList => entries.length > 1;
 
   /// Where it goes, innermost first: "box in shelf in kitchen" gives
   /// `[Shelf, Kitchen]`.
   final List<String> targets;
-
-  final int quantity;
 
   /// Whether the sentence started with a recognised verb.
   final bool hasVerb;
@@ -105,15 +118,6 @@ QuickAddCommand? parseQuickAdd(String input) {
     index += 2;
   }
 
-  var quantity = 1;
-  if (kind == QuickAddKind.item && index < tokens.length) {
-    final count = int.tryParse(tokens[index].lower);
-    if (count != null && count > 0 && count < 100000) {
-      quantity = count;
-      index++;
-    }
-  }
-
   // Split what is left on prepositions.
   final segments = <List<_Token>>[[]];
   var endsWithPreposition = false;
@@ -137,31 +141,101 @@ QuickAddCommand? parseQuickAdd(String input) {
     endsWithPreposition = false;
   }
 
-  final names = <String>[];
-  for (final segment in segments) {
-    final start = _skipDeterminers(segment, 0);
-    final words = segment.sublist(start).map((t) => t.text).join(' ').trim();
-    names.add(words);
-  }
-
-  final name = names.first;
-  if (name.isEmpty) {
+  final entries = _splitEntries(segments.first, counted: true);
+  if (entries.isEmpty) {
     return null;
   }
+
+  final names = <String>[];
+  for (final segment in segments.skip(1)) {
+    final start = _skipDeterminers(segment, 0);
+    names.add(segment.sublist(start).map((t) => t.text).join(' ').trim());
+  }
   final targets = names
-      .skip(1)
       .where((n) => n.isNotEmpty)
       .map(_sentenceCase)
       .toList(growable: false);
 
   return QuickAddCommand(
     kind: kind,
-    name: _sentenceCase(name),
+    entries: kind == QuickAddKind.item
+        ? entries
+        : [
+            // Only items carry a count; "make 2 boxes" keeps its words.
+            for (final e in _splitEntries(segments.first, counted: false)) e,
+          ],
     targets: targets,
-    quantity: quantity,
     hasVerb: hasVerb,
     endsWithPreposition: endsWithPreposition,
   );
+}
+
+/// Words that start a new entry in a list: "a bracelet a ring".
+const _listStarters = {'a', 'an', 'my', 'some', 'another'};
+const _listJoiners = {'and', '&', 'plus'};
+
+/// "Ring of a king" stays one name.
+const _linkingWords = {'of', 'for', 'with', 'like', 'from', 'as'};
+
+/// Splits the "what" part into entries on commas, on "and" before a new
+/// "a/my/2 …" (or anywhere once commas show it is a list), and on a fresh
+/// "a/an/my" mid-name. Plain "and" stays in a name, so "Sword of Fire and
+/// Ice" is one card; quotes always stay whole.
+List<QuickAddEntry> _splitEntries(
+  List<_Token> tokens, {
+  required bool counted,
+}) {
+  final groups = <List<_Token>>[[]];
+  var sawComma = false;
+  for (var i = 0; i < tokens.length; i++) {
+    final token = tokens[i];
+    final current = groups.last;
+    final next = i + 1 < tokens.length ? tokens[i + 1] : null;
+    final nextStartsEntry =
+        next != null &&
+        !next.quoted &&
+        (_listStarters.contains(next.lower) || _isCount(next.lower));
+    if (!token.quoted && _listJoiners.contains(token.lower)) {
+      if (current.isNotEmpty && (sawComma || nextStartsEntry)) {
+        groups.add([]);
+        continue;
+      }
+    }
+    if (!token.quoted &&
+        _listStarters.contains(token.lower) &&
+        current.isNotEmpty &&
+        !_listStarters.contains(current.last.lower) &&
+        !_linkingWords.contains(current.last.lower) &&
+        next != null) {
+      groups.add([token]);
+      continue;
+    }
+    current.add(token);
+    if (token.comma) {
+      sawComma = true;
+      groups.add([]);
+    }
+  }
+
+  final entries = <QuickAddEntry>[];
+  for (final group in groups) {
+    var start = _skipDeterminers(group, 0);
+    var quantity = 1;
+    if (counted && start < group.length - 1 && _isCount(group[start].lower)) {
+      quantity = int.parse(group[start].lower);
+      start = _skipDeterminers(group, start + 1);
+    }
+    final name = group.sublist(start).map((t) => t.text).join(' ').trim();
+    if (name.isNotEmpty) {
+      entries.add(QuickAddEntry(_sentenceCase(name), quantity: quantity));
+    }
+  }
+  return entries;
+}
+
+bool _isCount(String word) {
+  final count = int.tryParse(word);
+  return count != null && count > 0 && count < 100000;
 }
 
 /// The words of [input] in order; double-quoted runs stay one literal token.
@@ -177,11 +251,13 @@ List<_Token> _tokenize(String input) {
       }
       continue;
     }
-    final word = match
-        .group(2)!
-        .replaceAll(RegExp(r'^[,.;:!?]+|[,.;:!?]+$'), '');
+    final raw = match.group(2)!;
+    final word = raw.replaceAll(RegExp(r'^[,.;:!?]+|[,.;:!?]+$'), '');
+    final comma = raw.endsWith(',') || raw.endsWith(';');
     if (word.isNotEmpty) {
-      tokens.add(_Token(word));
+      tokens.add(_Token(word, comma: comma));
+    } else if (comma && tokens.isNotEmpty) {
+      tokens.last.comma = true;
     }
   }
   return tokens;
@@ -211,11 +287,15 @@ String _sentenceCase(String value) {
 }
 
 class _Token {
-  _Token(this.text, {this.quoted = false}) : lower = text.toLowerCase();
+  _Token(this.text, {this.quoted = false, this.comma = false})
+    : lower = text.toLowerCase();
 
   final String text;
   final String lower;
   final bool quoted;
+
+  /// Followed by a comma, which ends a list entry.
+  bool comma;
 }
 
 /// Lowercase, punctuation-free, filler-free, roughly singular form used to

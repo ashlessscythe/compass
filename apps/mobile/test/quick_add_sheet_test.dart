@@ -55,6 +55,34 @@ void main() {
     await disposeCompassApp(tester, database);
   });
 
+  testWidgets('a list adds several items and stays put', (tester) async {
+    final database = await pumpCompassAtDomainHome(tester);
+
+    await quickAdd(
+      tester,
+      'add a bracelet a ring and a pendant to the box in the bedroom',
+    );
+    expect(find.text('Create 5 new'), findsOneWidget);
+    for (final name in ['Bracelet', 'Ring', 'Pendant']) {
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('quick_add_preview')),
+          matching: find.text(name),
+        ),
+        findsOneWidget,
+      );
+    }
+    await tester.tap(find.byKey(quickAddSubmitKey));
+    await tester.pumpAndSettle();
+    expect(find.byKey(quickAddSheetKey), findsNothing);
+    expect(
+      find.textContaining('Added Bracelet, Ring and Pendant to Box'),
+      findsOneWidget,
+    );
+
+    await disposeCompassApp(tester, database);
+  });
+
   testWidgets('tiles build the sentence', (tester) async {
     final database = await pumpCompassAtDomainHome(tester);
 
