@@ -114,8 +114,10 @@ void main() {
         'make a blue box in the shelfs in my kitchn',
         places: [kitchen, shelf],
       );
-      expect(p.steps.every((s) => s.status == QuickAddStepStatus.existing),
-          isTrue);
+      expect(
+        p.steps.every((s) => s.status == QuickAddStepStatus.existing),
+        isTrue,
+      );
       expect(p.target.node!.id, 's');
     });
 
@@ -196,6 +198,23 @@ void main() {
       expect(p.existingSubject?.id, 'c1');
     });
 
+    test('an MTG card into a new chest in an existing bedroom', () {
+      final c = parseQuickAdd(
+        'add this tarmogoyf to the red chest in my bedroom',
+      )!;
+      expect(c.kind, QuickAddKind.item);
+      expect(c.name, 'Tarmogoyf');
+      expect(c.targets, ['Red chest', 'Bedroom']);
+      final p = plan(
+        'add this tarmogoyf to the red chest in my bedroom',
+        places: [bedroom],
+      );
+      expect(p.canRun, isTrue);
+      expect(p.steps.first.status, QuickAddStepStatus.existing);
+      expect(p.steps.last.status, QuickAddStepStatus.create);
+      expect(p.steps.last.kind, QuickAddNodeKind.container);
+    });
+
     test('things in a container can only be containers', () {
       final p = plan(
         'make a pouch in the tray in my jewelry box',
@@ -217,8 +236,18 @@ void main() {
       final names = ['Red crate', 'Kitchen'];
       final after = quickAddSuggestions('add my ring to ', names: names);
       expect(after.first.result, 'add my ring to the Red crate ');
-      final partial = quickAddSuggestions('add my ring to the ki', names: names);
+      final partial = quickAddSuggestions(
+        'add my ring to the ki',
+        names: names,
+      );
       expect(partial.single.result, 'add my ring to the Kitchen ');
+    });
+
+    test('MTG starters say "this" and suggest card names', () {
+      final chips = quickAddSuggestions('', moduleId: 'mtg');
+      expect(chips.map((c) => c.label), contains('add this Sol Ring to…'));
+      final nouns = quickAddSuggestions('add this ', moduleId: 'mtg');
+      expect(nouns.first.result, 'add this Sol Ring ');
     });
 
     test('offers linking words after a name', () {

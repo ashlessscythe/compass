@@ -1,3 +1,4 @@
+import 'package:compass/core/domain/entities/asset.dart';
 import 'package:compass/core/domain/entities/metadata.dart';
 import 'package:compass/core/errors/failures.dart';
 import 'package:compass/core/utils/result.dart';
@@ -17,6 +18,7 @@ class QuickAddOutcome {
     required this.name,
     required this.created,
     this.whereLabel,
+    this.asset,
   });
 
   final QuickAddKind kind;
@@ -29,6 +31,9 @@ class QuickAddOutcome {
 
   /// The name of the place or container it went into.
   final String? whereLabel;
+
+  /// The new item, when one was made.
+  final Asset? asset;
 }
 
 class QuickAddService {
@@ -182,6 +187,7 @@ class QuickAddService {
             name: asset.name,
             created: created + 1,
             whereLabel: parentName,
+            asset: asset,
           ),
         );
     }

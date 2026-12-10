@@ -1,7 +1,12 @@
+import 'dart:async';
+
 import 'package:compass/core/domain/entities/container.dart' as graph;
 import 'package:compass/core/domain/entities/location.dart';
 import 'package:compass/core/errors/failures.dart';
 import 'package:compass/core/utils/result.dart';
+import 'package:compass/features/assets/application/asset_service.dart';
+import 'package:compass/features/catalog/application/catalog_prefs.dart';
+import 'package:compass/features/catalog/application/catalog_providers.dart';
 import 'package:compass/features/containers/application/container_service.dart';
 import 'package:compass/features/domains/application/domain_pack_registry.dart';
 import 'package:compass/features/locations/application/location_service.dart';
@@ -188,6 +193,24 @@ class QuickAddSheet extends HookConsumerWidget {
       final outcome = result.valueOrNull;
       if (outcome == null) {
         showFailureSnackBar(context, result.failureOrNull!.message);
+        return;
+      }
+      final asset = outcome.asset;
+      if (asset != null &&
+          moduleId == 'mtg' &&
+          ref.read(catalogEnabledProvider)) {
+        // Look the card up on Scryfall in the background; its page fills in
+        // when the match lands, and a typed name takes the card's spelling.
+        final matcher = ref.read(cardMatchServiceProvider);
+        final assets = ref.read(assetServiceProvider);
+        unawaited(() async {
+          final printing = (await matcher.matchAsset(asset)).valueOrNull;
+          if (printing != null && printing.name != asset.name) {
+            await assets.renameAsset(id: asset.id, name: printing.name);
+          }
+        }());
+      }
+      if (!context.mounted) {
         return;
       }
       Navigator.of(context).pop(outcome);

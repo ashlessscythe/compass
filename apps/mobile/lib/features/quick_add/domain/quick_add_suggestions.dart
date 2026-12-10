@@ -32,20 +32,22 @@ List<QuickAddChip> quickAddSuggestions(
   final trimmed = text.trimLeft();
   if (trimmed.trim().isEmpty) {
     final noun = _itemNouns(moduleId).first;
+    // Cards read better as "this Sol Ring" than "my Sol Ring".
+    final owner = moduleId == 'mtg' ? 'this' : 'my';
     return [
       const QuickAddChip(
         label: 'make a…',
         result: 'make a ',
         tone: QuickAddChipTone.verb,
       ),
-      const QuickAddChip(
-        label: 'add my…',
-        result: 'add my ',
+      QuickAddChip(
+        label: 'add $owner…',
+        result: 'add $owner ',
         tone: QuickAddChipTone.verb,
       ),
       QuickAddChip(
-        label: 'add my $noun to…',
-        result: 'add my $noun to ',
+        label: 'add $owner $noun to…',
+        result: 'add $owner $noun to ',
         tone: QuickAddChipTone.verb,
       ),
       const QuickAddChip(
@@ -175,12 +177,28 @@ List<String> _matchNames(List<String> names, String partial, int limit) {
   return out.take(limit).toList(growable: false);
 }
 
-const _fillers = {'a', 'an', 'the', 'my', 'our', 'your', 'some', 'new'};
+const _fillers = {
+  'a',
+  'an',
+  'the',
+  'my',
+  'our',
+  'your',
+  'some',
+  'new',
+  'this',
+};
 
 const _containerNouns = ['box', 'bin', 'crate', 'drawer', 'bag', 'binder'];
 
 List<String> _itemNouns(String? moduleId) => switch (moduleId) {
   'jewelry' => const ['necklace', 'ring', 'earrings', 'watch', 'bracelet'],
-  'mtg' => const ['deck', 'playmat', 'dice', 'sleeves', 'token'],
+  'mtg' => const [
+    'Sol Ring',
+    'Lightning Bolt',
+    'Counterspell',
+    'Tarmogoyf',
+    'Llanowar Elves',
+  ],
   _ => const ['keys', 'passport', 'charger', 'headphones', 'manual'],
 };
