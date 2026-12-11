@@ -48,7 +48,7 @@ void main() {
       );
     });
 
-    test('seeder installs both packs with types and attribute definitions',
+    test('seeder installs every bundled pack with types and attribute definitions',
         () async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
@@ -60,10 +60,9 @@ void main() {
       }
 
       final installed = await db.select(db.installedDomainPacks).get();
-      expect(installed, hasLength(2));
       expect(
         installed.map((row) => row.packId).toSet(),
-        {'mtg', 'jewelry'},
+        DomainPackLoader.bundledPackAssets.keys.toSet(),
       );
 
       final types = await db.select(db.assetTypes).get();
@@ -71,8 +70,28 @@ void main() {
       expect(types.any((t) => t.id == 'ring'), isTrue);
       expect(types.any((t) => t.id == 'engagement_ring'), isTrue);
 
+      expect(types.any((t) => t.id == 'sneakers'), isTrue);
+      expect(types.any((t) => t.id == 'laptop'), isTrue);
+      expect(types.any((t) => t.id == 'impact_driver'), isTrue);
+
       final defs = await db.select(db.packAttributeDefinitions).get();
       expect(defs.length, greaterThanOrEqualTo(20));
+    });
+
+    test('row ids never collide across bundled packs', () async {
+      // Asset types, attribute definitions and options share tables across
+      // packs, so an id reused by a second pack would be silently dropped.
+      final seen = <String>{};
+      for (final packId in DomainPackLoader.bundledPackAssets.keys) {
+        final pack = await DomainPackLoader().loadBundled(packId);
+        for (final id in [
+          ...pack.assetTypes.map((t) => 'type:${t.id}'),
+          ...pack.attributeDefinitions.map((d) => 'attr:${d.id}'),
+          ...pack.controlledValues.map((v) => 'value:${v.id}'),
+        ]) {
+          expect(seen.add(id), isTrue, reason: '$packId reuses $id');
+        }
+      }
     });
 
     test('seeder still installs types after manifest backfill', () async {

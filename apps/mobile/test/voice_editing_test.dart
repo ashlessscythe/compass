@@ -696,4 +696,38 @@ void main() {
       );
     });
   });
+
+  group('new domain packs', () {
+    VoiceField fieldOf(DomainPack pack, String key) =>
+        editFieldsFor(pack).firstWhere((f) => f.key == key);
+
+    test('brand answers snap to the suggested spelling, kept as text', () {
+      final tools = _pack('tools');
+      final brand = fieldOf(tools, 'brand');
+      expect(valueFor(brand, 'dewalt', tools)?.stored, 'DeWalt');
+      expect(valueFor(brand, 'milwaukee', tools)?.spoken, 'Milwaukee');
+      expect(valueFor(brand, 'Uncle Joe', tools)?.stored, 'Uncle Joe');
+      final clothing = _pack('clothing');
+      expect(
+        valueFor(fieldOf(clothing, 'brand'), 'levis', clothing)?.stored,
+        "Levi's",
+      );
+    });
+
+    test('each new pack asks its own questions', () {
+      for (final id in ['clothing', 'electronics', 'tools']) {
+        final pack = _pack(id);
+        final fields = editFieldsFor(pack);
+        expect(fields.first.key, 'category', reason: id);
+        expect(fields.any((f) => f.key == 'notes'), isTrue, reason: id);
+        expect(pack.voice.askPrompts['more'], isNotNull, reason: id);
+      }
+      final electronics = _pack('electronics');
+      expect(
+        valueFor(fieldOf(electronics, 'status'), 'lent out', electronics)
+            ?.stored,
+        'electronics.status.lent_out',
+      );
+    });
+  });
 }

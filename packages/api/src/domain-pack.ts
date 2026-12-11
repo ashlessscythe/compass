@@ -17,6 +17,8 @@ export interface DomainPackAttributeDefinition {
   displayName?: string | null;
   unit?: string | null;
   vocabularyKey?: string | null;
+  /** Free-text field with type-ahead options from this vocabulary (stores the text). */
+  suggestionsKey?: string | null;
   required?: boolean;
 }
 

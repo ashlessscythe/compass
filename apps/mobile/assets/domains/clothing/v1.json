@@ -1,0 +1,2609 @@
+{
+  "id": "clothing",
+  "moduleId": "clothing",
+  "version": "1.0.0",
+  "displayName": "Clothing",
+  "description": "Track your wardrobe: tops, pants, outerwear, shoes and accessories, with brand, size, fabric, color, and which closet, drawer or bin each piece lives in.",
+  "tagline": "Know where every piece of clothing is.",
+  "defaultAssetTypeId": "clothing",
+  "assetTypes": [
+    {
+      "id": "clothing",
+      "name": "Clothing",
+      "moduleId": "clothing",
+      "description": "Any piece of clothing, footwear or accessory"
+    },
+    {
+      "id": "top",
+      "name": "Top",
+      "moduleId": "clothing",
+      "parentId": "clothing",
+      "description": "T-shirts, shirts, blouses, polos, tank tops and bodysuits"
+    },
+    {
+      "id": "t_shirt",
+      "name": "T-Shirt",
+      "moduleId": "clothing",
+      "parentId": "top",
+      "description": "A T-shirt or tee"
+    },
+    {
+      "id": "shirt",
+      "name": "Shirt",
+      "moduleId": "clothing",
+      "parentId": "top",
+      "description": "A button-up, dress or flannel shirt"
+    },
+    {
+      "id": "blouse",
+      "name": "Blouse",
+      "moduleId": "clothing",
+      "parentId": "top",
+      "description": "A blouse or tunic"
+    },
+    {
+      "id": "polo",
+      "name": "Polo",
+      "moduleId": "clothing",
+      "parentId": "top",
+      "description": "A polo shirt"
+    },
+    {
+      "id": "tank_top",
+      "name": "Tank Top",
+      "moduleId": "clothing",
+      "parentId": "top",
+      "description": "A tank top, camisole or sleeveless top"
+    },
+    {
+      "id": "sweater",
+      "name": "Sweater",
+      "moduleId": "clothing",
+      "parentId": "clothing",
+      "description": "Sweaters, cardigans and knitwear"
+    },
+    {
+      "id": "cardigan",
+      "name": "Cardigan",
+      "moduleId": "clothing",
+      "parentId": "sweater",
+      "description": "A cardigan"
+    },
+    {
+      "id": "hoodie",
+      "name": "Hoodie",
+      "moduleId": "clothing",
+      "parentId": "clothing",
+      "description": "A hoodie or hooded sweatshirt"
+    },
+    {
+      "id": "sweatshirt",
+      "name": "Sweatshirt",
+      "moduleId": "clothing",
+      "parentId": "clothing",
+      "description": "A crewneck sweatshirt or pullover"
+    },
+    {
+      "id": "pants",
+      "name": "Pants",
+      "moduleId": "clothing",
+      "parentId": "clothing",
+      "description": "Trousers, chinos, joggers and leggings"
+    },
+    {
+      "id": "jeans",
+      "name": "Jeans",
+      "moduleId": "clothing",
+      "parentId": "pants",
+      "description": "Denim jeans"
+    },
+    {
+      "id": "chinos",
+      "name": "Chinos",
+      "moduleId": "clothing",
+      "parentId": "pants",
+      "description": "Chinos or khakis"
+    },
+    {
+      "id": "joggers",
+      "name": "Joggers",
+      "moduleId": "clothing",
+      "parentId": "pants",
+      "description": "Joggers or sweatpants"
+    },
+    {
+      "id": "leggings",
+      "name": "Leggings",
+      "moduleId": "clothing",
+      "parentId": "pants",
+      "description": "Leggings or tights"
+    },
+    {
+      "id": "shorts",
+      "name": "Shorts",
+      "moduleId": "clothing",
+      "parentId": "clothing",
+      "description": "Shorts of any kind"
+    },
+    {
+      "id": "skirt",
+      "name": "Skirt",
+      "moduleId": "clothing",
+      "parentId": "clothing",
+      "description": "A skirt or skort"
+    },
+    {
+      "id": "dress",
+      "name": "Dress",
+      "moduleId": "clothing",
+      "parentId": "clothing",
+      "description": "A dress"
+    },
+    {
+      "id": "jumpsuit",
+      "name": "Jumpsuit",
+      "moduleId": "clothing",
+      "parentId": "clothing",
+      "description": "A jumpsuit, romper or overalls"
+    },
+    {
+      "id": "outerwear",
+      "name": "Outerwear",
+      "moduleId": "clothing",
+      "parentId": "clothing",
+      "description": "Coats, jackets and vests"
+    },
+    {
+      "id": "coat",
+      "name": "Coat",
+      "moduleId": "clothing",
+      "parentId": "outerwear",
+      "description": "A coat, parka or trench"
+    },
+    {
+      "id": "jacket",
+      "name": "Jacket",
+      "moduleId": "clothing",
+      "parentId": "outerwear",
+      "description": "A jacket, blazer or windbreaker"
+    },
+    {
+      "id": "vest",
+      "name": "Vest",
+      "moduleId": "clothing",
+      "parentId": "outerwear",
+      "description": "A vest or gilet"
+    },
+    {
+      "id": "rainwear",
+      "name": "Rainwear",
+      "moduleId": "clothing",
+      "parentId": "outerwear",
+      "description": "A raincoat or rain suit"
+    },
+    {
+      "id": "snow_wear",
+      "name": "Snow Wear",
+      "moduleId": "clothing",
+      "parentId": "outerwear",
+      "description": "Snow pants, ski jackets and snowsuits"
+    },
+    {
+      "id": "suit",
+      "name": "Suit",
+      "moduleId": "clothing",
+      "parentId": "clothing",
+      "description": "A suit, suit jacket, suit pants or tuxedo"
+    },
+    {
+      "id": "activewear",
+      "name": "Activewear",
+      "moduleId": "clothing",
+      "parentId": "clothing",
+      "description": "Workout tops, pants, jackets and sports bras"
+    },
+    {
+      "id": "swimwear",
+      "name": "Swimwear",
+      "moduleId": "clothing",
+      "parentId": "clothing",
+      "description": "Swimsuits, bikinis, trunks and rash guards"
+    },
+    {
+      "id": "underwear",
+      "name": "Underwear",
+      "moduleId": "clothing",
+      "parentId": "clothing",
+      "description": "Underwear, bras, undershirts and shapewear"
+    },
+    {
+      "id": "socks",
+      "name": "Socks",
+      "moduleId": "clothing",
+      "parentId": "clothing",
+      "description": "Socks and hosiery"
+    },
+    {
+      "id": "sleepwear",
+      "name": "Sleepwear",
+      "moduleId": "clothing",
+      "parentId": "clothing",
+      "description": "Pajamas, robes, nightgowns and loungewear"
+    },
+    {
+      "id": "uniform",
+      "name": "Uniform / Workwear",
+      "moduleId": "clothing",
+      "parentId": "clothing",
+      "description": "Uniforms, scrubs and work clothes"
+    },
+    {
+      "id": "formalwear",
+      "name": "Formalwear",
+      "moduleId": "clothing",
+      "parentId": "clothing",
+      "description": "Gowns, bridal and traditional or ceremonial wear"
+    },
+    {
+      "id": "shoes",
+      "name": "Shoes",
+      "moduleId": "clothing",
+      "parentId": "clothing",
+      "description": "Footwear of any kind"
+    },
+    {
+      "id": "sneakers",
+      "name": "Sneakers",
+      "moduleId": "clothing",
+      "parentId": "shoes",
+      "description": "Sneakers and athletic shoes"
+    },
+    {
+      "id": "boots",
+      "name": "Boots",
+      "moduleId": "clothing",
+      "parentId": "shoes",
+      "description": "Boots of any height"
+    },
+    {
+      "id": "dress_shoes",
+      "name": "Dress Shoes",
+      "moduleId": "clothing",
+      "parentId": "shoes",
+      "description": "Oxfords, loafers and other dress shoes"
+    },
+    {
+      "id": "heels",
+      "name": "Heels",
+      "moduleId": "clothing",
+      "parentId": "shoes",
+      "description": "Heels and pumps"
+    },
+    {
+      "id": "flats",
+      "name": "Flats",
+      "moduleId": "clothing",
+      "parentId": "shoes",
+      "description": "Flats and loafers"
+    },
+    {
+      "id": "sandals",
+      "name": "Sandals",
+      "moduleId": "clothing",
+      "parentId": "shoes",
+      "description": "Sandals, slides and flip-flops"
+    },
+    {
+      "id": "slippers",
+      "name": "Slippers",
+      "moduleId": "clothing",
+      "parentId": "shoes",
+      "description": "House slippers"
+    },
+    {
+      "id": "accessory",
+      "name": "Accessory",
+      "moduleId": "clothing",
+      "parentId": "clothing",
+      "description": "Hats, belts, scarves, gloves, ties and bags"
+    },
+    {
+      "id": "hat",
+      "name": "Hat",
+      "moduleId": "clothing",
+      "parentId": "accessory",
+      "description": "A hat, cap or beanie"
+    },
+    {
+      "id": "belt",
+      "name": "Belt",
+      "moduleId": "clothing",
+      "parentId": "accessory",
+      "description": "A belt"
+    },
+    {
+      "id": "scarf",
+      "name": "Scarf",
+      "moduleId": "clothing",
+      "parentId": "accessory",
+      "description": "A scarf or shawl"
+    },
+    {
+      "id": "gloves",
+      "name": "Gloves",
+      "moduleId": "clothing",
+      "parentId": "accessory",
+      "description": "Gloves or mittens"
+    },
+    {
+      "id": "tie",
+      "name": "Tie",
+      "moduleId": "clothing",
+      "parentId": "accessory",
+      "description": "A necktie or bow tie"
+    },
+    {
+      "id": "sunglasses",
+      "name": "Sunglasses",
+      "moduleId": "clothing",
+      "parentId": "accessory",
+      "description": "Sunglasses"
+    },
+    {
+      "id": "bag",
+      "name": "Bag",
+      "moduleId": "clothing",
+      "parentId": "accessory",
+      "description": "A handbag, backpack, tote or wallet"
+    }
+  ],
+  "attributeDefinitions": [
+    {
+      "id": "clothing-attr-category",
+      "key": "category",
+      "valueType": "enum",
+      "assetTypeId": "clothing",
+      "moduleId": "clothing",
+      "displayName": "Category",
+      "vocabularyKey": "clothing.category"
+    },
+    {
+      "id": "clothing-attr-brand",
+      "key": "brand",
+      "valueType": "string",
+      "assetTypeId": "clothing",
+      "moduleId": "clothing",
+      "displayName": "Brand",
+      "suggestionsKey": "clothing.brand"
+    },
+    {
+      "id": "clothing-attr-size",
+      "key": "size",
+      "valueType": "string",
+      "assetTypeId": "clothing",
+      "moduleId": "clothing",
+      "displayName": "Size",
+      "suggestionsKey": "clothing.size"
+    },
+    {
+      "id": "clothing-attr-department",
+      "key": "department",
+      "valueType": "enum",
+      "assetTypeId": "clothing",
+      "moduleId": "clothing",
+      "displayName": "Fit for",
+      "vocabularyKey": "clothing.department"
+    },
+    {
+      "id": "clothing-attr-color",
+      "key": "color",
+      "valueType": "string",
+      "assetTypeId": "clothing",
+      "moduleId": "clothing",
+      "displayName": "Color",
+      "suggestionsKey": "clothing.color"
+    },
+    {
+      "id": "clothing-attr-material",
+      "key": "material",
+      "valueType": "enum",
+      "assetTypeId": "clothing",
+      "moduleId": "clothing",
+      "displayName": "Fabric / material",
+      "vocabularyKey": "clothing.material"
+    },
+    {
+      "id": "clothing-attr-pattern",
+      "key": "pattern",
+      "valueType": "enum",
+      "assetTypeId": "clothing",
+      "moduleId": "clothing",
+      "displayName": "Pattern",
+      "vocabularyKey": "clothing.pattern"
+    },
+    {
+      "id": "clothing-attr-fit",
+      "key": "fit",
+      "valueType": "enum",
+      "assetTypeId": "clothing",
+      "moduleId": "clothing",
+      "displayName": "Fit",
+      "vocabularyKey": "clothing.fit"
+    },
+    {
+      "id": "clothing-attr-season",
+      "key": "season",
+      "valueType": "enum",
+      "assetTypeId": "clothing",
+      "moduleId": "clothing",
+      "displayName": "Season",
+      "vocabularyKey": "clothing.season"
+    },
+    {
+      "id": "clothing-attr-condition",
+      "key": "condition",
+      "valueType": "enum",
+      "assetTypeId": "clothing",
+      "moduleId": "clothing",
+      "displayName": "Condition",
+      "vocabularyKey": "clothing.condition"
+    },
+    {
+      "id": "clothing-attr-style-number",
+      "key": "styleNumber",
+      "valueType": "string",
+      "assetTypeId": "clothing",
+      "moduleId": "clothing",
+      "displayName": "Style / SKU"
+    },
+    {
+      "id": "clothing-attr-care",
+      "key": "care",
+      "valueType": "string",
+      "assetTypeId": "clothing",
+      "moduleId": "clothing",
+      "displayName": "Care"
+    },
+    {
+      "id": "clothing-attr-purchase-price",
+      "key": "purchasePrice",
+      "valueType": "currency",
+      "assetTypeId": "clothing",
+      "moduleId": "clothing",
+      "displayName": "Purchase price"
+    },
+    {
+      "id": "clothing-attr-purchase-date",
+      "key": "purchaseDate",
+      "valueType": "date",
+      "assetTypeId": "clothing",
+      "moduleId": "clothing",
+      "displayName": "Purchase date"
+    },
+    {
+      "id": "clothing-attr-retailer",
+      "key": "retailer",
+      "valueType": "string",
+      "assetTypeId": "clothing",
+      "moduleId": "clothing",
+      "displayName": "Bought from"
+    },
+    {
+      "id": "clothing-attr-last-worn",
+      "key": "lastWorn",
+      "valueType": "date",
+      "assetTypeId": "clothing",
+      "moduleId": "clothing",
+      "displayName": "Last worn"
+    }
+  ],
+  "controlledValues": [
+    {
+      "id": "clothing-cat-top",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.top",
+      "label": "Top"
+    },
+    {
+      "id": "clothing-cat-t-shirt",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.t_shirt",
+      "label": "T-Shirt"
+    },
+    {
+      "id": "clothing-cat-shirt",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.shirt",
+      "label": "Shirt"
+    },
+    {
+      "id": "clothing-cat-blouse",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.blouse",
+      "label": "Blouse"
+    },
+    {
+      "id": "clothing-cat-polo",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.polo",
+      "label": "Polo"
+    },
+    {
+      "id": "clothing-cat-tank-top",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.tank_top",
+      "label": "Tank Top"
+    },
+    {
+      "id": "clothing-cat-sweater",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.sweater",
+      "label": "Sweater"
+    },
+    {
+      "id": "clothing-cat-cardigan",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.cardigan",
+      "label": "Cardigan"
+    },
+    {
+      "id": "clothing-cat-hoodie",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.hoodie",
+      "label": "Hoodie"
+    },
+    {
+      "id": "clothing-cat-sweatshirt",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.sweatshirt",
+      "label": "Sweatshirt"
+    },
+    {
+      "id": "clothing-cat-pants",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.pants",
+      "label": "Pants"
+    },
+    {
+      "id": "clothing-cat-jeans",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.jeans",
+      "label": "Jeans"
+    },
+    {
+      "id": "clothing-cat-chinos",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.chinos",
+      "label": "Chinos"
+    },
+    {
+      "id": "clothing-cat-joggers",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.joggers",
+      "label": "Joggers"
+    },
+    {
+      "id": "clothing-cat-leggings",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.leggings",
+      "label": "Leggings"
+    },
+    {
+      "id": "clothing-cat-shorts",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.shorts",
+      "label": "Shorts"
+    },
+    {
+      "id": "clothing-cat-skirt",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.skirt",
+      "label": "Skirt"
+    },
+    {
+      "id": "clothing-cat-dress",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.dress",
+      "label": "Dress"
+    },
+    {
+      "id": "clothing-cat-jumpsuit",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.jumpsuit",
+      "label": "Jumpsuit"
+    },
+    {
+      "id": "clothing-cat-outerwear",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.outerwear",
+      "label": "Outerwear"
+    },
+    {
+      "id": "clothing-cat-coat",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.coat",
+      "label": "Coat"
+    },
+    {
+      "id": "clothing-cat-jacket",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.jacket",
+      "label": "Jacket"
+    },
+    {
+      "id": "clothing-cat-vest",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.vest",
+      "label": "Vest"
+    },
+    {
+      "id": "clothing-cat-rainwear",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.rainwear",
+      "label": "Rainwear"
+    },
+    {
+      "id": "clothing-cat-snow-wear",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.snow_wear",
+      "label": "Snow Wear"
+    },
+    {
+      "id": "clothing-cat-suit",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.suit",
+      "label": "Suit"
+    },
+    {
+      "id": "clothing-cat-activewear",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.activewear",
+      "label": "Activewear"
+    },
+    {
+      "id": "clothing-cat-swimwear",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.swimwear",
+      "label": "Swimwear"
+    },
+    {
+      "id": "clothing-cat-underwear",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.underwear",
+      "label": "Underwear"
+    },
+    {
+      "id": "clothing-cat-socks",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.socks",
+      "label": "Socks"
+    },
+    {
+      "id": "clothing-cat-sleepwear",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.sleepwear",
+      "label": "Sleepwear"
+    },
+    {
+      "id": "clothing-cat-uniform",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.uniform",
+      "label": "Uniform / Workwear"
+    },
+    {
+      "id": "clothing-cat-formalwear",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.formalwear",
+      "label": "Formalwear"
+    },
+    {
+      "id": "clothing-cat-shoes",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.shoes",
+      "label": "Shoes"
+    },
+    {
+      "id": "clothing-cat-sneakers",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.sneakers",
+      "label": "Sneakers"
+    },
+    {
+      "id": "clothing-cat-boots",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.boots",
+      "label": "Boots"
+    },
+    {
+      "id": "clothing-cat-dress-shoes",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.dress_shoes",
+      "label": "Dress Shoes"
+    },
+    {
+      "id": "clothing-cat-heels",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.heels",
+      "label": "Heels"
+    },
+    {
+      "id": "clothing-cat-flats",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.flats",
+      "label": "Flats"
+    },
+    {
+      "id": "clothing-cat-sandals",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.sandals",
+      "label": "Sandals"
+    },
+    {
+      "id": "clothing-cat-slippers",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.slippers",
+      "label": "Slippers"
+    },
+    {
+      "id": "clothing-cat-accessory",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.accessory",
+      "label": "Accessory"
+    },
+    {
+      "id": "clothing-cat-hat",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.hat",
+      "label": "Hat"
+    },
+    {
+      "id": "clothing-cat-belt",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.belt",
+      "label": "Belt"
+    },
+    {
+      "id": "clothing-cat-scarf",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.scarf",
+      "label": "Scarf"
+    },
+    {
+      "id": "clothing-cat-gloves",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.gloves",
+      "label": "Gloves"
+    },
+    {
+      "id": "clothing-cat-tie",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.tie",
+      "label": "Tie"
+    },
+    {
+      "id": "clothing-cat-sunglasses",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.sunglasses",
+      "label": "Sunglasses"
+    },
+    {
+      "id": "clothing-cat-bag",
+      "vocabularyKey": "clothing.category",
+      "canonicalKey": "clothing.category.bag",
+      "label": "Bag"
+    },
+    {
+      "id": "clothing-brand-abercrombie-and-fitch",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.abercrombie_and_fitch",
+      "label": "Abercrombie & Fitch"
+    },
+    {
+      "id": "clothing-brand-adidas",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.adidas",
+      "label": "Adidas"
+    },
+    {
+      "id": "clothing-brand-american-eagle",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.american_eagle",
+      "label": "American Eagle"
+    },
+    {
+      "id": "clothing-brand-arcteryx",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.arcteryx",
+      "label": "Arc'teryx"
+    },
+    {
+      "id": "clothing-brand-armani",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.armani",
+      "label": "Armani"
+    },
+    {
+      "id": "clothing-brand-asics",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.asics",
+      "label": "Asics"
+    },
+    {
+      "id": "clothing-brand-balenciaga",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.balenciaga",
+      "label": "Balenciaga"
+    },
+    {
+      "id": "clothing-brand-banana-republic",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.banana_republic",
+      "label": "Banana Republic"
+    },
+    {
+      "id": "clothing-brand-birkenstock",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.birkenstock",
+      "label": "Birkenstock"
+    },
+    {
+      "id": "clothing-brand-brooks-brothers",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.brooks_brothers",
+      "label": "Brooks Brothers"
+    },
+    {
+      "id": "clothing-brand-burberry",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.burberry",
+      "label": "Burberry"
+    },
+    {
+      "id": "clothing-brand-calvin-klein",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.calvin_klein",
+      "label": "Calvin Klein"
+    },
+    {
+      "id": "clothing-brand-canada-goose",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.canada_goose",
+      "label": "Canada Goose"
+    },
+    {
+      "id": "clothing-brand-carhartt",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.carhartt",
+      "label": "Carhartt"
+    },
+    {
+      "id": "clothing-brand-champion",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.champion",
+      "label": "Champion"
+    },
+    {
+      "id": "clothing-brand-chanel",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.chanel",
+      "label": "Chanel"
+    },
+    {
+      "id": "clothing-brand-clarks",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.clarks",
+      "label": "Clarks"
+    },
+    {
+      "id": "clothing-brand-columbia",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.columbia",
+      "label": "Columbia"
+    },
+    {
+      "id": "clothing-brand-converse",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.converse",
+      "label": "Converse"
+    },
+    {
+      "id": "clothing-brand-cos",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.cos",
+      "label": "COS"
+    },
+    {
+      "id": "clothing-brand-crocs",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.crocs",
+      "label": "Crocs"
+    },
+    {
+      "id": "clothing-brand-dickies",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.dickies",
+      "label": "Dickies"
+    },
+    {
+      "id": "clothing-brand-diesel",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.diesel",
+      "label": "Diesel"
+    },
+    {
+      "id": "clothing-brand-dior",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.dior",
+      "label": "Dior"
+    },
+    {
+      "id": "clothing-brand-dr-martens",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.dr_martens",
+      "label": "Dr. Martens"
+    },
+    {
+      "id": "clothing-brand-everlane",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.everlane",
+      "label": "Everlane"
+    },
+    {
+      "id": "clothing-brand-fila",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.fila",
+      "label": "Fila"
+    },
+    {
+      "id": "clothing-brand-fred-perry",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.fred_perry",
+      "label": "Fred Perry"
+    },
+    {
+      "id": "clothing-brand-fruit-of-the-loom",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.fruit_of_the_loom",
+      "label": "Fruit of the Loom"
+    },
+    {
+      "id": "clothing-brand-gap",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.gap",
+      "label": "Gap"
+    },
+    {
+      "id": "clothing-brand-gucci",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.gucci",
+      "label": "Gucci"
+    },
+    {
+      "id": "clothing-brand-guess",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.guess",
+      "label": "Guess"
+    },
+    {
+      "id": "clothing-brand-handm",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.handm",
+      "label": "H&M"
+    },
+    {
+      "id": "clothing-brand-hanes",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.hanes",
+      "label": "Hanes"
+    },
+    {
+      "id": "clothing-brand-hollister",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.hollister",
+      "label": "Hollister"
+    },
+    {
+      "id": "clothing-brand-hugo-boss",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.hugo_boss",
+      "label": "Hugo Boss"
+    },
+    {
+      "id": "clothing-brand-j-crew",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.j_crew",
+      "label": "J.Crew"
+    },
+    {
+      "id": "clothing-brand-lacoste",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.lacoste",
+      "label": "Lacoste"
+    },
+    {
+      "id": "clothing-brand-lee",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.lee",
+      "label": "Lee"
+    },
+    {
+      "id": "clothing-brand-levis",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.levis",
+      "label": "Levi's"
+    },
+    {
+      "id": "clothing-brand-louis-vuitton",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.louis_vuitton",
+      "label": "Louis Vuitton"
+    },
+    {
+      "id": "clothing-brand-lululemon",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.lululemon",
+      "label": "Lululemon"
+    },
+    {
+      "id": "clothing-brand-mango",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.mango",
+      "label": "Mango"
+    },
+    {
+      "id": "clothing-brand-marks-and-spencer",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.marks_and_spencer",
+      "label": "Marks & Spencer"
+    },
+    {
+      "id": "clothing-brand-massimo-dutti",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.massimo_dutti",
+      "label": "Massimo Dutti"
+    },
+    {
+      "id": "clothing-brand-moncler",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.moncler",
+      "label": "Moncler"
+    },
+    {
+      "id": "clothing-brand-new-balance",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.new_balance",
+      "label": "New Balance"
+    },
+    {
+      "id": "clothing-brand-nike",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.nike",
+      "label": "Nike"
+    },
+    {
+      "id": "clothing-brand-old-navy",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.old_navy",
+      "label": "Old Navy"
+    },
+    {
+      "id": "clothing-brand-patagonia",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.patagonia",
+      "label": "Patagonia"
+    },
+    {
+      "id": "clothing-brand-prada",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.prada",
+      "label": "Prada"
+    },
+    {
+      "id": "clothing-brand-primark",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.primark",
+      "label": "Primark"
+    },
+    {
+      "id": "clothing-brand-puma",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.puma",
+      "label": "Puma"
+    },
+    {
+      "id": "clothing-brand-ralph-lauren",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.ralph_lauren",
+      "label": "Ralph Lauren"
+    },
+    {
+      "id": "clothing-brand-reebok",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.reebok",
+      "label": "Reebok"
+    },
+    {
+      "id": "clothing-brand-saint-laurent",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.saint_laurent",
+      "label": "Saint Laurent"
+    },
+    {
+      "id": "clothing-brand-shein",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.shein",
+      "label": "Shein"
+    },
+    {
+      "id": "clothing-brand-skechers",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.skechers",
+      "label": "Skechers"
+    },
+    {
+      "id": "clothing-brand-superdry",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.superdry",
+      "label": "Superdry"
+    },
+    {
+      "id": "clothing-brand-the-north-face",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.the_north_face",
+      "label": "The North Face"
+    },
+    {
+      "id": "clothing-brand-timberland",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.timberland",
+      "label": "Timberland"
+    },
+    {
+      "id": "clothing-brand-tommy-hilfiger",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.tommy_hilfiger",
+      "label": "Tommy Hilfiger"
+    },
+    {
+      "id": "clothing-brand-ugg",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.ugg",
+      "label": "UGG"
+    },
+    {
+      "id": "clothing-brand-under-armour",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.under_armour",
+      "label": "Under Armour"
+    },
+    {
+      "id": "clothing-brand-uniqlo",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.uniqlo",
+      "label": "Uniqlo"
+    },
+    {
+      "id": "clothing-brand-vans",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.vans",
+      "label": "Vans"
+    },
+    {
+      "id": "clothing-brand-versace",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.versace",
+      "label": "Versace"
+    },
+    {
+      "id": "clothing-brand-wrangler",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.wrangler",
+      "label": "Wrangler"
+    },
+    {
+      "id": "clothing-brand-zara",
+      "vocabularyKey": "clothing.brand",
+      "canonicalKey": "clothing.brand.zara",
+      "label": "Zara"
+    },
+    {
+      "id": "clothing-size-xxs",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.xxs",
+      "label": "XXS"
+    },
+    {
+      "id": "clothing-size-xs",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.xs",
+      "label": "XS"
+    },
+    {
+      "id": "clothing-size-s",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.s",
+      "label": "S"
+    },
+    {
+      "id": "clothing-size-m",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.m",
+      "label": "M"
+    },
+    {
+      "id": "clothing-size-l",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.l",
+      "label": "L"
+    },
+    {
+      "id": "clothing-size-xl",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.xl",
+      "label": "XL"
+    },
+    {
+      "id": "clothing-size-xxl",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.xxl",
+      "label": "XXL"
+    },
+    {
+      "id": "clothing-size-3xl",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.3xl",
+      "label": "3XL"
+    },
+    {
+      "id": "clothing-size-4xl",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.4xl",
+      "label": "4XL"
+    },
+    {
+      "id": "clothing-size-one-size",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.one_size",
+      "label": "One Size"
+    },
+    {
+      "id": "clothing-size-0",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.0",
+      "label": "0"
+    },
+    {
+      "id": "clothing-size-2",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.2",
+      "label": "2"
+    },
+    {
+      "id": "clothing-size-4",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.4",
+      "label": "4"
+    },
+    {
+      "id": "clothing-size-6",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.6",
+      "label": "6"
+    },
+    {
+      "id": "clothing-size-8",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.8",
+      "label": "8"
+    },
+    {
+      "id": "clothing-size-10",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.10",
+      "label": "10"
+    },
+    {
+      "id": "clothing-size-12",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.12",
+      "label": "12"
+    },
+    {
+      "id": "clothing-size-14",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.14",
+      "label": "14"
+    },
+    {
+      "id": "clothing-size-16",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.16",
+      "label": "16"
+    },
+    {
+      "id": "clothing-size-28x30",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.28x30",
+      "label": "28x30"
+    },
+    {
+      "id": "clothing-size-30x30",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.30x30",
+      "label": "30x30"
+    },
+    {
+      "id": "clothing-size-30x32",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.30x32",
+      "label": "30x32"
+    },
+    {
+      "id": "clothing-size-32x30",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.32x30",
+      "label": "32x30"
+    },
+    {
+      "id": "clothing-size-32x32",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.32x32",
+      "label": "32x32"
+    },
+    {
+      "id": "clothing-size-32x34",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.32x34",
+      "label": "32x34"
+    },
+    {
+      "id": "clothing-size-34x30",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.34x30",
+      "label": "34x30"
+    },
+    {
+      "id": "clothing-size-34x32",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.34x32",
+      "label": "34x32"
+    },
+    {
+      "id": "clothing-size-34x34",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.34x34",
+      "label": "34x34"
+    },
+    {
+      "id": "clothing-size-36x32",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.36x32",
+      "label": "36x32"
+    },
+    {
+      "id": "clothing-size-38x32",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.38x32",
+      "label": "38x32"
+    },
+    {
+      "id": "clothing-size-newborn",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.newborn",
+      "label": "Newborn"
+    },
+    {
+      "id": "clothing-size-0-3-months",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.0_3_months",
+      "label": "0-3 Months"
+    },
+    {
+      "id": "clothing-size-3-6-months",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.3_6_months",
+      "label": "3-6 Months"
+    },
+    {
+      "id": "clothing-size-6-12-months",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.6_12_months",
+      "label": "6-12 Months"
+    },
+    {
+      "id": "clothing-size-12-18-months",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.12_18_months",
+      "label": "12-18 Months"
+    },
+    {
+      "id": "clothing-size-18-24-months",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.18_24_months",
+      "label": "18-24 Months"
+    },
+    {
+      "id": "clothing-size-2t",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.2t",
+      "label": "2T"
+    },
+    {
+      "id": "clothing-size-3t",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.3t",
+      "label": "3T"
+    },
+    {
+      "id": "clothing-size-4t",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.4t",
+      "label": "4T"
+    },
+    {
+      "id": "clothing-size-5",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.5",
+      "label": "5"
+    },
+    {
+      "id": "clothing-size-6x",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.6x",
+      "label": "6X"
+    },
+    {
+      "id": "clothing-size-7",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.7",
+      "label": "7"
+    },
+    {
+      "id": "clothing-size-youth-s",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.youth_s",
+      "label": "Youth S"
+    },
+    {
+      "id": "clothing-size-youth-m",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.youth_m",
+      "label": "Youth M"
+    },
+    {
+      "id": "clothing-size-youth-l",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.youth_l",
+      "label": "Youth L"
+    },
+    {
+      "id": "clothing-size-shoe-6",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.shoe_6",
+      "label": "Shoe 6"
+    },
+    {
+      "id": "clothing-size-shoe-7",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.shoe_7",
+      "label": "Shoe 7"
+    },
+    {
+      "id": "clothing-size-shoe-8",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.shoe_8",
+      "label": "Shoe 8"
+    },
+    {
+      "id": "clothing-size-shoe-9",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.shoe_9",
+      "label": "Shoe 9"
+    },
+    {
+      "id": "clothing-size-shoe-10",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.shoe_10",
+      "label": "Shoe 10"
+    },
+    {
+      "id": "clothing-size-shoe-11",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.shoe_11",
+      "label": "Shoe 11"
+    },
+    {
+      "id": "clothing-size-shoe-12",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.shoe_12",
+      "label": "Shoe 12"
+    },
+    {
+      "id": "clothing-size-eu-38",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.eu_38",
+      "label": "EU 38"
+    },
+    {
+      "id": "clothing-size-eu-40",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.eu_40",
+      "label": "EU 40"
+    },
+    {
+      "id": "clothing-size-eu-42",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.eu_42",
+      "label": "EU 42"
+    },
+    {
+      "id": "clothing-size-eu-44",
+      "vocabularyKey": "clothing.size",
+      "canonicalKey": "clothing.size.eu_44",
+      "label": "EU 44"
+    },
+    {
+      "id": "clothing-department-women",
+      "vocabularyKey": "clothing.department",
+      "canonicalKey": "clothing.department.women",
+      "label": "Women"
+    },
+    {
+      "id": "clothing-department-men",
+      "vocabularyKey": "clothing.department",
+      "canonicalKey": "clothing.department.men",
+      "label": "Men"
+    },
+    {
+      "id": "clothing-department-unisex",
+      "vocabularyKey": "clothing.department",
+      "canonicalKey": "clothing.department.unisex",
+      "label": "Unisex"
+    },
+    {
+      "id": "clothing-department-girls",
+      "vocabularyKey": "clothing.department",
+      "canonicalKey": "clothing.department.girls",
+      "label": "Girls"
+    },
+    {
+      "id": "clothing-department-boys",
+      "vocabularyKey": "clothing.department",
+      "canonicalKey": "clothing.department.boys",
+      "label": "Boys"
+    },
+    {
+      "id": "clothing-department-baby",
+      "vocabularyKey": "clothing.department",
+      "canonicalKey": "clothing.department.baby",
+      "label": "Baby"
+    },
+    {
+      "id": "clothing-color-black",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.black",
+      "label": "Black"
+    },
+    {
+      "id": "clothing-color-white",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.white",
+      "label": "White"
+    },
+    {
+      "id": "clothing-color-gray",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.gray",
+      "label": "Gray"
+    },
+    {
+      "id": "clothing-color-charcoal",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.charcoal",
+      "label": "Charcoal"
+    },
+    {
+      "id": "clothing-color-navy",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.navy",
+      "label": "Navy"
+    },
+    {
+      "id": "clothing-color-blue",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.blue",
+      "label": "Blue"
+    },
+    {
+      "id": "clothing-color-light-blue",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.light_blue",
+      "label": "Light Blue"
+    },
+    {
+      "id": "clothing-color-teal",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.teal",
+      "label": "Teal"
+    },
+    {
+      "id": "clothing-color-green",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.green",
+      "label": "Green"
+    },
+    {
+      "id": "clothing-color-olive",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.olive",
+      "label": "Olive"
+    },
+    {
+      "id": "clothing-color-khaki",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.khaki",
+      "label": "Khaki"
+    },
+    {
+      "id": "clothing-color-beige",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.beige",
+      "label": "Beige"
+    },
+    {
+      "id": "clothing-color-cream",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.cream",
+      "label": "Cream"
+    },
+    {
+      "id": "clothing-color-tan",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.tan",
+      "label": "Tan"
+    },
+    {
+      "id": "clothing-color-brown",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.brown",
+      "label": "Brown"
+    },
+    {
+      "id": "clothing-color-burgundy",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.burgundy",
+      "label": "Burgundy"
+    },
+    {
+      "id": "clothing-color-red",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.red",
+      "label": "Red"
+    },
+    {
+      "id": "clothing-color-pink",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.pink",
+      "label": "Pink"
+    },
+    {
+      "id": "clothing-color-purple",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.purple",
+      "label": "Purple"
+    },
+    {
+      "id": "clothing-color-orange",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.orange",
+      "label": "Orange"
+    },
+    {
+      "id": "clothing-color-yellow",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.yellow",
+      "label": "Yellow"
+    },
+    {
+      "id": "clothing-color-gold",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.gold",
+      "label": "Gold"
+    },
+    {
+      "id": "clothing-color-silver",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.silver",
+      "label": "Silver"
+    },
+    {
+      "id": "clothing-color-rose-gold",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.rose_gold",
+      "label": "Rose Gold"
+    },
+    {
+      "id": "clothing-color-bronze",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.bronze",
+      "label": "Bronze"
+    },
+    {
+      "id": "clothing-color-clear",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.clear",
+      "label": "Clear"
+    },
+    {
+      "id": "clothing-color-multicolor",
+      "vocabularyKey": "clothing.color",
+      "canonicalKey": "clothing.color.multicolor",
+      "label": "Multicolor"
+    },
+    {
+      "id": "clothing-material-cotton",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.cotton",
+      "label": "Cotton"
+    },
+    {
+      "id": "clothing-material-organic-cotton",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.organic_cotton",
+      "label": "Organic Cotton"
+    },
+    {
+      "id": "clothing-material-polyester",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.polyester",
+      "label": "Polyester"
+    },
+    {
+      "id": "clothing-material-nylon",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.nylon",
+      "label": "Nylon"
+    },
+    {
+      "id": "clothing-material-spandex",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.spandex",
+      "label": "Spandex"
+    },
+    {
+      "id": "clothing-material-rayon",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.rayon",
+      "label": "Rayon"
+    },
+    {
+      "id": "clothing-material-viscose",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.viscose",
+      "label": "Viscose"
+    },
+    {
+      "id": "clothing-material-modal",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.modal",
+      "label": "Modal"
+    },
+    {
+      "id": "clothing-material-lyocell",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.lyocell",
+      "label": "Lyocell"
+    },
+    {
+      "id": "clothing-material-linen",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.linen",
+      "label": "Linen"
+    },
+    {
+      "id": "clothing-material-wool",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.wool",
+      "label": "Wool"
+    },
+    {
+      "id": "clothing-material-merino",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.merino",
+      "label": "Merino"
+    },
+    {
+      "id": "clothing-material-cashmere",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.cashmere",
+      "label": "Cashmere"
+    },
+    {
+      "id": "clothing-material-silk",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.silk",
+      "label": "Silk"
+    },
+    {
+      "id": "clothing-material-denim",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.denim",
+      "label": "Denim"
+    },
+    {
+      "id": "clothing-material-fleece",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.fleece",
+      "label": "Fleece"
+    },
+    {
+      "id": "clothing-material-flannel",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.flannel",
+      "label": "Flannel"
+    },
+    {
+      "id": "clothing-material-corduroy",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.corduroy",
+      "label": "Corduroy"
+    },
+    {
+      "id": "clothing-material-canvas",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.canvas",
+      "label": "Canvas"
+    },
+    {
+      "id": "clothing-material-twill",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.twill",
+      "label": "Twill"
+    },
+    {
+      "id": "clothing-material-jersey",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.jersey",
+      "label": "Jersey"
+    },
+    {
+      "id": "clothing-material-knit",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.knit",
+      "label": "Knit"
+    },
+    {
+      "id": "clothing-material-velvet",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.velvet",
+      "label": "Velvet"
+    },
+    {
+      "id": "clothing-material-satin",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.satin",
+      "label": "Satin"
+    },
+    {
+      "id": "clothing-material-leather",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.leather",
+      "label": "Leather"
+    },
+    {
+      "id": "clothing-material-faux-leather",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.faux_leather",
+      "label": "Faux Leather"
+    },
+    {
+      "id": "clothing-material-suede",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.suede",
+      "label": "Suede"
+    },
+    {
+      "id": "clothing-material-down",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.down",
+      "label": "Down"
+    },
+    {
+      "id": "clothing-material-fur",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.fur",
+      "label": "Fur"
+    },
+    {
+      "id": "clothing-material-faux-fur",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.faux_fur",
+      "label": "Faux Fur"
+    },
+    {
+      "id": "clothing-material-gore-tex",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.gore_tex",
+      "label": "Gore-Tex"
+    },
+    {
+      "id": "clothing-material-mesh",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.mesh",
+      "label": "Mesh"
+    },
+    {
+      "id": "clothing-material-rubber",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.rubber",
+      "label": "Rubber"
+    },
+    {
+      "id": "clothing-material-synthetic",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.synthetic",
+      "label": "Synthetic"
+    },
+    {
+      "id": "clothing-material-blend",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.blend",
+      "label": "Blend"
+    },
+    {
+      "id": "clothing-material-other",
+      "vocabularyKey": "clothing.material",
+      "canonicalKey": "clothing.material.other",
+      "label": "Other"
+    },
+    {
+      "id": "clothing-pattern-solid",
+      "vocabularyKey": "clothing.pattern",
+      "canonicalKey": "clothing.pattern.solid",
+      "label": "Solid"
+    },
+    {
+      "id": "clothing-pattern-striped",
+      "vocabularyKey": "clothing.pattern",
+      "canonicalKey": "clothing.pattern.striped",
+      "label": "Striped"
+    },
+    {
+      "id": "clothing-pattern-plaid",
+      "vocabularyKey": "clothing.pattern",
+      "canonicalKey": "clothing.pattern.plaid",
+      "label": "Plaid"
+    },
+    {
+      "id": "clothing-pattern-checkered",
+      "vocabularyKey": "clothing.pattern",
+      "canonicalKey": "clothing.pattern.checkered",
+      "label": "Checkered"
+    },
+    {
+      "id": "clothing-pattern-houndstooth",
+      "vocabularyKey": "clothing.pattern",
+      "canonicalKey": "clothing.pattern.houndstooth",
+      "label": "Houndstooth"
+    },
+    {
+      "id": "clothing-pattern-floral",
+      "vocabularyKey": "clothing.pattern",
+      "canonicalKey": "clothing.pattern.floral",
+      "label": "Floral"
+    },
+    {
+      "id": "clothing-pattern-polka-dot",
+      "vocabularyKey": "clothing.pattern",
+      "canonicalKey": "clothing.pattern.polka_dot",
+      "label": "Polka Dot"
+    },
+    {
+      "id": "clothing-pattern-camouflage",
+      "vocabularyKey": "clothing.pattern",
+      "canonicalKey": "clothing.pattern.camouflage",
+      "label": "Camouflage"
+    },
+    {
+      "id": "clothing-pattern-animal-print",
+      "vocabularyKey": "clothing.pattern",
+      "canonicalKey": "clothing.pattern.animal_print",
+      "label": "Animal Print"
+    },
+    {
+      "id": "clothing-pattern-paisley",
+      "vocabularyKey": "clothing.pattern",
+      "canonicalKey": "clothing.pattern.paisley",
+      "label": "Paisley"
+    },
+    {
+      "id": "clothing-pattern-geometric",
+      "vocabularyKey": "clothing.pattern",
+      "canonicalKey": "clothing.pattern.geometric",
+      "label": "Geometric"
+    },
+    {
+      "id": "clothing-pattern-graphic",
+      "vocabularyKey": "clothing.pattern",
+      "canonicalKey": "clothing.pattern.graphic",
+      "label": "Graphic"
+    },
+    {
+      "id": "clothing-pattern-logo",
+      "vocabularyKey": "clothing.pattern",
+      "canonicalKey": "clothing.pattern.logo",
+      "label": "Logo"
+    },
+    {
+      "id": "clothing-pattern-tie-dye",
+      "vocabularyKey": "clothing.pattern",
+      "canonicalKey": "clothing.pattern.tie_dye",
+      "label": "Tie-Dye"
+    },
+    {
+      "id": "clothing-pattern-color-block",
+      "vocabularyKey": "clothing.pattern",
+      "canonicalKey": "clothing.pattern.color_block",
+      "label": "Color Block"
+    },
+    {
+      "id": "clothing-pattern-other",
+      "vocabularyKey": "clothing.pattern",
+      "canonicalKey": "clothing.pattern.other",
+      "label": "Other"
+    },
+    {
+      "id": "clothing-fit-slim",
+      "vocabularyKey": "clothing.fit",
+      "canonicalKey": "clothing.fit.slim",
+      "label": "Slim"
+    },
+    {
+      "id": "clothing-fit-regular",
+      "vocabularyKey": "clothing.fit",
+      "canonicalKey": "clothing.fit.regular",
+      "label": "Regular"
+    },
+    {
+      "id": "clothing-fit-relaxed",
+      "vocabularyKey": "clothing.fit",
+      "canonicalKey": "clothing.fit.relaxed",
+      "label": "Relaxed"
+    },
+    {
+      "id": "clothing-fit-oversized",
+      "vocabularyKey": "clothing.fit",
+      "canonicalKey": "clothing.fit.oversized",
+      "label": "Oversized"
+    },
+    {
+      "id": "clothing-fit-skinny",
+      "vocabularyKey": "clothing.fit",
+      "canonicalKey": "clothing.fit.skinny",
+      "label": "Skinny"
+    },
+    {
+      "id": "clothing-fit-straight",
+      "vocabularyKey": "clothing.fit",
+      "canonicalKey": "clothing.fit.straight",
+      "label": "Straight"
+    },
+    {
+      "id": "clothing-fit-tapered",
+      "vocabularyKey": "clothing.fit",
+      "canonicalKey": "clothing.fit.tapered",
+      "label": "Tapered"
+    },
+    {
+      "id": "clothing-fit-bootcut",
+      "vocabularyKey": "clothing.fit",
+      "canonicalKey": "clothing.fit.bootcut",
+      "label": "Bootcut"
+    },
+    {
+      "id": "clothing-fit-wide-leg",
+      "vocabularyKey": "clothing.fit",
+      "canonicalKey": "clothing.fit.wide_leg",
+      "label": "Wide Leg"
+    },
+    {
+      "id": "clothing-fit-athletic",
+      "vocabularyKey": "clothing.fit",
+      "canonicalKey": "clothing.fit.athletic",
+      "label": "Athletic"
+    },
+    {
+      "id": "clothing-fit-cropped",
+      "vocabularyKey": "clothing.fit",
+      "canonicalKey": "clothing.fit.cropped",
+      "label": "Cropped"
+    },
+    {
+      "id": "clothing-fit-tall",
+      "vocabularyKey": "clothing.fit",
+      "canonicalKey": "clothing.fit.tall",
+      "label": "Tall"
+    },
+    {
+      "id": "clothing-fit-petite",
+      "vocabularyKey": "clothing.fit",
+      "canonicalKey": "clothing.fit.petite",
+      "label": "Petite"
+    },
+    {
+      "id": "clothing-fit-plus",
+      "vocabularyKey": "clothing.fit",
+      "canonicalKey": "clothing.fit.plus",
+      "label": "Plus"
+    },
+    {
+      "id": "clothing-fit-maternity",
+      "vocabularyKey": "clothing.fit",
+      "canonicalKey": "clothing.fit.maternity",
+      "label": "Maternity"
+    },
+    {
+      "id": "clothing-season-all-season",
+      "vocabularyKey": "clothing.season",
+      "canonicalKey": "clothing.season.all_season",
+      "label": "All Season"
+    },
+    {
+      "id": "clothing-season-spring",
+      "vocabularyKey": "clothing.season",
+      "canonicalKey": "clothing.season.spring",
+      "label": "Spring"
+    },
+    {
+      "id": "clothing-season-summer",
+      "vocabularyKey": "clothing.season",
+      "canonicalKey": "clothing.season.summer",
+      "label": "Summer"
+    },
+    {
+      "id": "clothing-season-fall",
+      "vocabularyKey": "clothing.season",
+      "canonicalKey": "clothing.season.fall",
+      "label": "Fall"
+    },
+    {
+      "id": "clothing-season-winter",
+      "vocabularyKey": "clothing.season",
+      "canonicalKey": "clothing.season.winter",
+      "label": "Winter"
+    },
+    {
+      "id": "clothing-season-spring-summer",
+      "vocabularyKey": "clothing.season",
+      "canonicalKey": "clothing.season.spring_summer",
+      "label": "Spring/Summer"
+    },
+    {
+      "id": "clothing-season-fall-winter",
+      "vocabularyKey": "clothing.season",
+      "canonicalKey": "clothing.season.fall_winter",
+      "label": "Fall/Winter"
+    },
+    {
+      "id": "clothing-condition-new-with-tags",
+      "vocabularyKey": "clothing.condition",
+      "canonicalKey": "clothing.condition.new_with_tags",
+      "label": "New with Tags"
+    },
+    {
+      "id": "clothing-condition-new-without-tags",
+      "vocabularyKey": "clothing.condition",
+      "canonicalKey": "clothing.condition.new_without_tags",
+      "label": "New without Tags"
+    },
+    {
+      "id": "clothing-condition-excellent",
+      "vocabularyKey": "clothing.condition",
+      "canonicalKey": "clothing.condition.excellent",
+      "label": "Excellent"
+    },
+    {
+      "id": "clothing-condition-good",
+      "vocabularyKey": "clothing.condition",
+      "canonicalKey": "clothing.condition.good",
+      "label": "Good"
+    },
+    {
+      "id": "clothing-condition-fair",
+      "vocabularyKey": "clothing.condition",
+      "canonicalKey": "clothing.condition.fair",
+      "label": "Fair"
+    },
+    {
+      "id": "clothing-condition-worn",
+      "vocabularyKey": "clothing.condition",
+      "canonicalKey": "clothing.condition.worn",
+      "label": "Worn"
+    },
+    {
+      "id": "clothing-condition-needs-repair",
+      "vocabularyKey": "clothing.condition",
+      "canonicalKey": "clothing.condition.needs_repair",
+      "label": "Needs Repair"
+    }
+  ],
+  "csvImport": {
+    "fields": [
+      {
+        "key": "name",
+        "required": true,
+        "headerAliases": [
+          "name",
+          "item name",
+          "item",
+          "description",
+          "garment",
+          "piece"
+        ]
+      },
+      {
+        "key": "quantity",
+        "headerAliases": [
+          "count",
+          "quantity",
+          "qty"
+        ]
+      },
+      {
+        "key": "category",
+        "attributeKey": "category",
+        "headerAliases": [
+          "category",
+          "type",
+          "item type",
+          "clothing type",
+          "garment type"
+        ]
+      },
+      {
+        "key": "brand",
+        "attributeKey": "brand",
+        "headerAliases": [
+          "brand",
+          "brand name",
+          "label",
+          "designer",
+          "maker"
+        ]
+      },
+      {
+        "key": "size",
+        "attributeKey": "size",
+        "headerAliases": [
+          "size",
+          "clothing size",
+          "shoe size",
+          "waist",
+          "waist size"
+        ]
+      },
+      {
+        "key": "department",
+        "attributeKey": "department",
+        "headerAliases": [
+          "department",
+          "gender",
+          "fit for",
+          "section"
+        ]
+      },
+      {
+        "key": "color",
+        "attributeKey": "color",
+        "headerAliases": [
+          "color",
+          "colour",
+          "colors"
+        ]
+      },
+      {
+        "key": "material",
+        "attributeKey": "material",
+        "headerAliases": [
+          "material",
+          "fabric",
+          "fabric type",
+          "materials",
+          "composition"
+        ]
+      },
+      {
+        "key": "pattern",
+        "attributeKey": "pattern",
+        "headerAliases": [
+          "pattern",
+          "print"
+        ]
+      },
+      {
+        "key": "fit",
+        "attributeKey": "fit",
+        "headerAliases": [
+          "fit",
+          "cut",
+          "silhouette"
+        ]
+      },
+      {
+        "key": "season",
+        "attributeKey": "season",
+        "headerAliases": [
+          "season",
+          "seasons",
+          "weather"
+        ]
+      },
+      {
+        "key": "condition",
+        "attributeKey": "condition",
+        "headerAliases": [
+          "condition",
+          "cond",
+          "wear"
+        ]
+      },
+      {
+        "key": "styleNumber",
+        "attributeKey": "styleNumber",
+        "headerAliases": [
+          "style number",
+          "style",
+          "sku",
+          "style code",
+          "article number"
+        ]
+      },
+      {
+        "key": "care",
+        "attributeKey": "care",
+        "headerAliases": [
+          "care",
+          "care instructions",
+          "washing",
+          "wash"
+        ]
+      },
+      {
+        "key": "purchasePrice",
+        "attributeKey": "purchasePrice",
+        "headerAliases": [
+          "purchase price",
+          "price paid",
+          "price",
+          "cost",
+          "paid"
+        ]
+      },
+      {
+        "key": "purchaseDate",
+        "attributeKey": "purchaseDate",
+        "headerAliases": [
+          "purchase date",
+          "date purchased",
+          "bought",
+          "date acquired",
+          "acquired"
+        ]
+      },
+      {
+        "key": "retailer",
+        "attributeKey": "retailer",
+        "headerAliases": [
+          "retailer",
+          "store",
+          "bought from",
+          "purchased from",
+          "seller",
+          "vendor"
+        ]
+      },
+      {
+        "key": "lastWorn",
+        "attributeKey": "lastWorn",
+        "headerAliases": [
+          "last worn",
+          "worn on",
+          "last wear"
+        ]
+      },
+      {
+        "key": "path",
+        "headerAliases": [
+          "path"
+        ]
+      }
+    ],
+    "dialects": [
+      {
+        "id": "compass",
+        "detectHeaders": [
+          "path"
+        ]
+      },
+      {
+        "id": "spreadsheet",
+        "detectHeaders": [
+          "item name",
+          "size"
+        ]
+      },
+      {
+        "id": "generic",
+        "detectHeaders": []
+      }
+    ]
+  },
+  "csvExport": {
+    "columns": [
+      {
+        "header": "Name",
+        "source": "asset.name"
+      },
+      {
+        "header": "Quantity",
+        "source": "asset.quantity"
+      },
+      {
+        "header": "Category",
+        "attributeKey": "category"
+      },
+      {
+        "header": "Brand",
+        "attributeKey": "brand"
+      },
+      {
+        "header": "Size",
+        "attributeKey": "size"
+      },
+      {
+        "header": "Department",
+        "attributeKey": "department"
+      },
+      {
+        "header": "Color",
+        "attributeKey": "color"
+      },
+      {
+        "header": "Fabric / material",
+        "attributeKey": "material"
+      },
+      {
+        "header": "Pattern",
+        "attributeKey": "pattern"
+      },
+      {
+        "header": "Fit",
+        "attributeKey": "fit"
+      },
+      {
+        "header": "Season",
+        "attributeKey": "season"
+      },
+      {
+        "header": "Condition",
+        "attributeKey": "condition"
+      },
+      {
+        "header": "Style / SKU",
+        "attributeKey": "styleNumber"
+      },
+      {
+        "header": "Care",
+        "attributeKey": "care"
+      },
+      {
+        "header": "Purchase price",
+        "attributeKey": "purchasePrice"
+      },
+      {
+        "header": "Purchase date",
+        "attributeKey": "purchaseDate"
+      },
+      {
+        "header": "Bought from",
+        "attributeKey": "retailer"
+      },
+      {
+        "header": "Last worn",
+        "attributeKey": "lastWorn"
+      },
+      {
+        "header": "Notes",
+        "source": "asset.notes"
+      },
+      {
+        "header": "Path",
+        "source": "asset.path"
+      }
+    ]
+  },
+  "providers": {},
+  "voice": {
+    "itemNoun": "piece",
+    "itemNounPlural": "pieces",
+    "owner": "my",
+    "groupBy": "noun",
+    "exampleItems": [
+      "black jeans",
+      "rain jacket",
+      "running shoes",
+      "wool sweater",
+      "winter boots"
+    ],
+    "describe": [
+      "category",
+      "brand",
+      "size",
+      "color",
+      "material",
+      "pattern",
+      "fit",
+      "department",
+      "season",
+      "condition",
+      "purchasePrice"
+    ],
+    "edit": [
+      "category",
+      "brand",
+      "size",
+      "color",
+      "material",
+      "season",
+      "condition",
+      "notes"
+    ],
+    "ask": {
+      "category": {
+        "normal": "What kind of clothing",
+        "slow": "What kind of clothing is it, like a shirt, jeans or boots",
+        "fast": "Kind"
+      },
+      "brand": {
+        "normal": "What brand",
+        "slow": "What brand is it, like Levi's or Nike",
+        "fast": "Brand"
+      },
+      "size": {
+        "normal": "What size",
+        "slow": "What size is it, like medium or 32 by 32",
+        "fast": "Size"
+      },
+      "color": {
+        "normal": "What color",
+        "slow": "What color is it",
+        "fast": "Color"
+      },
+      "material": {
+        "normal": "What fabric",
+        "slow": "What's it made of, like cotton, wool or leather",
+        "fast": "Fabric"
+      },
+      "season": {
+        "normal": "Which season",
+        "slow": "Which season is it for, like summer, winter or all year",
+        "fast": "Season"
+      },
+      "condition": {
+        "normal": "Condition",
+        "slow": "What condition is it in, from new with tags to needs repair",
+        "fast": "Condition"
+      },
+      "notes": {
+        "normal": "Any wear, alterations or story",
+        "slow": "Anything to note, like a stain, a tailoring change or where it came from",
+        "fast": "Notes"
+      },
+      "more": {
+        "normal": "Anything else",
+        "slow": "Anything else, like the fit or what you paid",
+        "fast": "More"
+      }
+    }
+  }
+}

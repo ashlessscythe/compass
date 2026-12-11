@@ -317,6 +317,16 @@ String spokenNumberValue(String text) {
     final yes = parseYesNo(text);
     return yes == null ? null : (stored: yes, spoken: yes ? 'yes' : 'no');
   }
+  // "levis" → Levi's, "dewalt" → DeWalt: a suggested spelling, kept as text.
+  if (def.vocabularyKey == null && def.suggestionsKey != null) {
+    final option = pack.controlledValueFor(def.suggestionsKey, text) ??
+        pack.controlledValueFor(
+          def.suggestionsKey,
+          text.replaceAll(RegExp(r"[^A-Za-z0-9\s]"), ''),
+        );
+    final label = option?.label ?? text;
+    return (stored: label, spoken: label);
+  }
   final vocabulary = def.vocabularyKey;
   if (vocabulary != null) {
     final exact = pack.controlledValueFor(vocabulary, text);

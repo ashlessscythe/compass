@@ -208,6 +208,8 @@ class _DomainCard extends StatelessWidget {
     return switch (moduleId) {
       'mtg' => Icons.style_outlined,
       'jewelry' => Icons.diamond_outlined,
+      'clothing' => Icons.checkroom_outlined,
+      'electronics' => Icons.devices_other_outlined,
       'tools' => Icons.build_outlined,
       _ => Icons.category_outlined,
     };
