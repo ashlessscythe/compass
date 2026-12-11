@@ -22,6 +22,9 @@ class _FakeVoiceIO implements VoiceIO {
   }
 
   @override
+  bool get onDeviceOnly => true;
+
+  @override
   String? get unavailableReason =>
       available ? null : 'No on-device speech here.';
 
