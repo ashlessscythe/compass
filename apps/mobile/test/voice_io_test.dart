@@ -48,6 +48,31 @@ void main() {
   });
 
   group('TranscriptJoiner', () {
+    test('words still being heard are not doubled', () {
+      String last(List<String> partials) {
+        final j = TranscriptJoiner();
+        var out = '';
+        for (final p in partials) {
+          out = j.add(p);
+        }
+        return out;
+      }
+
+      expect(last(['Un', 'Unk', 'Unknown']), 'Unknown');
+      expect(last(['No', 'Non-', 'Non-foil']), 'Non-foil');
+      expect(last(['Mode', 'Moderate']), 'Moderate');
+      expect(last(['Bra', 'Bras', 'Brass']), 'Brass');
+      expect(last(['10 and a', '10 1/2']), '10 1/2');
+      expect(
+        last([
+          'There is',
+          'There a',
+          "There's a little scuff on the top left corner",
+        ]),
+        "There's a little scuff on the top left corner",
+      );
+    });
+
     test('revisions of the same words replace each other', () {
       final j = TranscriptJoiner();
       expect(j.add('add three'), 'add three');
