@@ -1099,6 +1099,7 @@ class _EditPending extends _Pending {
        _known = [
          ...known,
          ...customDetailsIn(item.notes).keys.map(VoiceField.custom),
+         VoiceField.description(),
        ],
        _step = fields.isEmpty ? _EditStep.anythingElse : _EditStep.field,
        super('');
@@ -1206,7 +1207,21 @@ class _EditPending extends _Pending {
       return existing.question(_style);
     }
     final label = plain.replaceFirst(RegExp(r'^(?:the|a|an|its)\s+'), '');
-    if (label.split(' ').length > 4 || looksLikeChatter(label, maxWords: 4)) {
+    // A sentence about it ("there's a little scuff on the top left
+    // corner") goes in its description.
+    if (label.split(' ').length > 4) {
+      if (looksLikeSideTalk(plain)) {
+        holdOpen = false;
+        return null;
+      }
+      return _setCurrent(
+        _known.firstWhere((f) => f.isDescription),
+        heard,
+        intent,
+        aside: true,
+      );
+    }
+    if (looksLikeChatter(label, maxWords: 4)) {
       holdOpen = false;
       return null;
     }
@@ -1221,8 +1236,9 @@ class _EditPending extends _Pending {
   Future<String?> _setCurrent(
     VoiceField field,
     String said,
-    VoiceIntent intent,
-  ) async {
+    VoiceIntent intent, {
+    bool aside = false,
+  }) async {
     if (intent.isCommand) {
       holdOpen = false;
       return null;
@@ -1231,7 +1247,10 @@ class _EditPending extends _Pending {
     final text = cleanAnswer(said);
     final number =
         spokenNumberValue(text) != text || RegExp(r'^\d').hasMatch(text);
-    if (!isYesNo && !number && looksLikeChatter(text)) {
+    final chatter = field.isDescription
+        ? looksLikeSideTalk(text)
+        : looksLikeChatter(text);
+    if (!isYesNo && !number && chatter) {
       holdOpen = false;
       return null;
     }
@@ -1245,6 +1264,13 @@ class _EditPending extends _Pending {
       return 'Sorry, I couldn’t save that. ${field.question(_style)}';
     }
     item = saved;
+    if (aside) {
+      return _style.pick(
+        'Got it, noted.',
+        slow: 'Got it, I added that to the description. $_anythingElse',
+        fast: 'Noted.',
+      );
+    }
     final wasAsked = _asked != null;
     _asked = null;
     if (!wasAsked) {
@@ -1253,17 +1279,22 @@ class _EditPending extends _Pending {
     final next = current;
     final label = field.label;
     final spoken = value.spoken;
-    if (wasAsked && field.isCustom) {
+    // Said back in Slow: "the size is 9.5", or for a description just
+    // that it was noted.
+    final heardBack = field.isDescription
+        ? 'I added that to the description'
+        : 'the $label is $spoken';
+    if (wasAsked && (field.isCustom || field.isDescription)) {
       return _style.pick(
         'Got it.',
-        slow: 'Got it, the $label is $spoken. $_anythingElse',
+        slow: 'Got it, $heardBack. $_anythingElse',
       );
     }
     if (next == null) {
       _step = _EditStep.anythingElse;
       return _style.pick(
         'Okay, ${_anythingElse.toLowerCase()}',
-        slow: 'Okay, the $label is $spoken. $_anythingElse',
+        slow: 'Okay, $heardBack. $_anythingElse',
         fast: _anythingElse,
       );
     }
@@ -1273,7 +1304,7 @@ class _EditPending extends _Pending {
         : 'Noted. $ask';
     return _style.pick(
       ack,
-      slow: 'Okay, the $label is $spoken. $ask',
+      slow: 'Okay, $heardBack. $ask',
       fast: ask,
     );
   }

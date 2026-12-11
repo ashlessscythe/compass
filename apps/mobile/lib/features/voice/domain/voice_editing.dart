@@ -21,6 +21,23 @@ class VoiceField {
   });
 
   /// A detail the pack doesn't define ("trim color"), kept in the notes.
+  /// The item's description, kept in its notes: free text, added to
+  /// rather than replaced.
+  factory VoiceField.description([DomainPackVoicePrompt? ask]) => VoiceField(
+    key: descriptionKey,
+    label: 'description',
+    ask:
+        ask ??
+        const DomainPackVoicePrompt(
+          'Description',
+          slow: 'Anything to note about it, like wear or marks',
+        ),
+  );
+
+  /// The key the description step goes by in a pack's `voice.edit` and
+  /// `voice.ask`.
+  static const descriptionKey = 'notes';
+
   factory VoiceField.custom(String label) {
     final spoken = label.trim().toLowerCase();
     return VoiceField(key: 'custom:$spoken', label: spoken);
@@ -52,7 +69,9 @@ class VoiceField {
   /// The pack's attribute, or null for a custom detail.
   final DomainPackAttributeDefinition? definition;
 
-  bool get isCustom => definition == null;
+  bool get isCustom => definition == null && !isDescription;
+
+  bool get isDescription => key == descriptionKey;
 }
 
 /// "Size / length" → "size"; "Maker / brand" → "maker".
@@ -92,7 +111,7 @@ VoiceField _fieldFor(DomainPack pack, DomainPackAttributeDefinition def) {
 /// every simple attribute when a pack doesn't say.
 List<VoiceField> editFieldsFor(DomainPack? pack) {
   if (pack == null) {
-    return const [];
+    return [VoiceField.description()];
   }
   final keys =
       pack.voice.editKeys ??
@@ -100,9 +119,17 @@ List<VoiceField> editFieldsFor(DomainPack? pack) {
           .where((d) => d.valueType != 'identifier')
           .map((d) => d.key)
           .toList();
+  final description = VoiceField.description(
+    pack.voice.askPrompts[VoiceField.descriptionKey],
+  );
   return [
     for (final key in keys)
-      if (pack.definitionForKey(key) case final def?) _fieldFor(pack, def),
+      if (key == VoiceField.descriptionKey)
+        description
+      else if (pack.definitionForKey(key) case final def?)
+        _fieldFor(pack, def),
+    // Every pack ends with a description unless it placed one itself.
+    if (!keys.contains(VoiceField.descriptionKey)) description,
   ];
 }
 
@@ -219,6 +246,23 @@ const _numberWords = {
 
 /// "nine and a half" → "9.5", "10" stays; anything else is left as said.
 String spokenNumberValue(String text) {
+  // "10 1/2", "10½", "10 and 1/2", "ten and a half".
+  final written = RegExp(
+    r'^(\w+)\s*(?:and\s+)?(?:(1/2|½)|(1/4|¼)|(3/4|¾))$',
+    caseSensitive: false,
+  ).firstMatch(text.trim());
+  if (written != null) {
+    final head = written.group(1)!.toLowerCase();
+    final whole = int.tryParse(head) ?? _numberWords[head];
+    if (whole != null) {
+      final fraction = written.group(2) != null
+          ? 0.5
+          : written.group(3) != null
+          ? 0.25
+          : 0.75;
+      return '${whole + fraction}';
+    }
+  }
   final match = RegExp(
     r'^(\w+)(?:\s+and\s+(a\s+half|a\s+quarter|three\s+quarters))?$',
     caseSensitive: false,
@@ -259,6 +303,13 @@ String spokenNumberValue(String text) {
     return null;
   }
   final def = field.definition;
+  if (field.isDescription) {
+    final note = sentence(
+      cleanVoiceText(answer).trim().replaceFirst(_trailingSorry, ''),
+    );
+    final full = RegExp(r'[.!?]$').hasMatch(note) ? note : '$note.';
+    return (stored: full, spoken: full);
+  }
   if (def == null || pack == null) {
     return (stored: text, spoken: text);
   }
@@ -286,10 +337,129 @@ String spokenNumberValue(String text) {
         return (stored: option.canonicalKey, spoken: option.label);
       }
     }
+    // "Moderate" → Moderately Played, "non-foil" → Nonfoil: every word
+    // said starts like a word of exactly one option.
+    final close = _closeOption(text, options);
+    if (close != null) {
+      return (stored: close.canonicalKey, spoken: close.label);
+    }
     // Not one of the options: keep the words, like a CSV import would.
     return (stored: text, spoken: text);
   }
   return (stored: text, spoken: text);
+}
+
+final _trailingSorry = RegExp(
+  r'[,\s]+(?:sorry|i mean|my bad)[.!]?$',
+  caseSensitive: false,
+);
+
+const _optionFillers = {
+  'a',
+  'an',
+  'the',
+  'it',
+  'its',
+  "it's",
+  'is',
+  'in',
+  'condition',
+  'pretty',
+  'very',
+  'kind',
+  'of',
+  'like',
+  'um',
+  'uh',
+  'quite',
+  'mostly',
+  'about',
+};
+
+List<String> _optionWords(String text) => text
+    .toLowerCase()
+    .replaceAll('’', "'")
+    .replaceAll('-', '')
+    .replaceAll(RegExp(r"[^a-z0-9'\s]"), ' ')
+    .split(RegExp(r'\s+'))
+    .where((w) => w.isNotEmpty)
+    .toList();
+
+/// Whether two words are the same word cut short ("moderate" and
+/// "moderately", "heavy" and "heavily", "non" and "nonfoil").
+bool _sameStem(String a, String b) {
+  final shorter = a.length <= b.length ? a : b;
+  final longer = identical(shorter, a) ? b : a;
+  if (shorter.length < 3) {
+    return false;
+  }
+  if (longer.startsWith(shorter)) {
+    return true;
+  }
+  var common = 0;
+  while (common < shorter.length && shorter[common] == longer[common]) {
+    common++;
+  }
+  return common >= 4;
+}
+
+DomainPackControlledValue? _closeOption(
+  String text,
+  List<DomainPackControlledValue> options,
+) {
+  final said = _optionWords(
+    text,
+  ).where((w) => !_optionFillers.contains(w)).toList();
+  if (said.isEmpty) {
+    return null;
+  }
+  final hits = [
+    for (final option in options)
+      if (said.every(
+        (w) => _optionWords(option.label).any((o) => _sameStem(w, o)),
+      ))
+        option,
+  ];
+  return hits.length == 1 ? hits.single : null;
+}
+
+const _sideTalkWords = {
+  "i'll",
+  "i'm",
+  'im',
+  'ill',
+  'you',
+  "you're",
+  'youre',
+  "we're",
+  'honey',
+  'babe',
+  'baby',
+  'sweetie',
+  'coming',
+  'gonna',
+  'wanna',
+  'yeah',
+  'okay',
+  'ok',
+  'hey',
+  'mom',
+  'dad',
+};
+
+/// Looser than [looksLikeChatter], for free text such as a description
+/// ("There's a little scuff on the top left corner"): only talk aimed at
+/// someone else ("yeah I'll be right there", "hold on honey") counts.
+bool looksLikeSideTalk(String text) {
+  final lower = text.toLowerCase().replaceAll('’', "'");
+  if (RegExp(
+    r'\b(?:hold on|hang on|one sec|be right there|right there|'
+    r'just a (?:sec|second|minute)|give me a)\b',
+  ).hasMatch(lower)) {
+    return true;
+  }
+  final words = _optionWords(lower);
+  return words.isEmpty || words.any(_sideTalkWords.contains);
 }
 
 /// "Trim color black", "size is 10", "the condition should be good": the
@@ -368,6 +538,13 @@ String upsertNoteLine(String? notes, String label, String value) {
 /// person's own in the notes.
 Asset withDetail(Asset item, VoiceField field, Object value) {
   final now = DateTime.now().toUtc();
+  if (field.isDescription) {
+    final notes = item.notes?.trim() ?? '';
+    return item.copyWith(
+      notes: notes.isEmpty ? '$value' : '$notes\n$value',
+      updatedAt: now,
+    );
+  }
   if (field.isCustom) {
     return item.copyWith(
       notes: upsertNoteLine(item.notes, field.label, '$value'),
@@ -382,6 +559,9 @@ Asset withDetail(Asset item, VoiceField field, Object value) {
 
 /// Whether [item] already has a value for [field].
 bool hasDetail(Asset item, VoiceField field) {
+  if (field.isDescription) {
+    return item.notes?.trim().isNotEmpty ?? false;
+  }
   if (field.isCustom) {
     return customDetailsIn(item.notes).containsKey(field.label);
   }

@@ -16,6 +16,7 @@ import 'package:compass/features/catalog/presentation/catalog_match_actions.dart
 import 'package:compass/features/domains/application/domain_asset_catalog.dart';
 import 'package:compass/features/domains/application/domain_pack_registry.dart';
 import 'package:compass/features/domains/application/module_scope.dart';
+import 'package:compass/features/domains/domain/domain_pack.dart';
 import 'package:compass/features/domains/presentation/pack_attribute_form.dart';
 import 'package:compass/features/containers/application/container_service.dart';
 import 'package:compass/features/locations/application/location_service.dart';
@@ -177,12 +178,15 @@ class AssetDetailPage extends ConsumerWidget {
                 ? (scryfallId != null
                       ? _MatchedCardPanel(
                           asset: currentAsset,
+                          pack: catalogPack,
                           scryfallId: scryfallId,
                           catalogEnabled: catalogEnabled,
                           onMatch: () =>
                               runSingleCardMatch(context, ref, currentAsset),
                         )
                       : _UnmatchedCardBody(
+                          asset: currentAsset,
+                          pack: catalogPack,
                           catalogEnabled: catalogEnabled,
                           onMatch: () =>
                               runSingleCardMatch(context, ref, currentAsset),
@@ -415,12 +419,16 @@ class _HeroPill extends StatelessWidget {
 
 class _UnmatchedCardBody extends StatelessWidget {
   const _UnmatchedCardBody({
+    required this.asset,
+    required this.pack,
     required this.catalogEnabled,
     required this.onMatch,
     required this.setCode,
     required this.collector,
   });
 
+  final Asset asset;
+  final DomainPack pack;
   final bool catalogEnabled;
   final VoidCallback onMatch;
   final String? setCode;
@@ -449,6 +457,7 @@ class _UnmatchedCardBody extends StatelessWidget {
                   ].join(' · '),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
+              _YourCopy(asset: asset, pack: pack),
             ],
           ),
         ),
@@ -556,12 +565,14 @@ class _StickyCardArt extends StatelessWidget {
 class _MatchedCardPanel extends ConsumerStatefulWidget {
   const _MatchedCardPanel({
     required this.asset,
+    required this.pack,
     required this.scryfallId,
     required this.catalogEnabled,
     required this.onMatch,
   });
 
   final Asset asset;
+  final DomainPack pack;
   final String scryfallId;
   final bool catalogEnabled;
   final VoidCallback onMatch;
@@ -826,6 +837,7 @@ class _MatchedCardPanelState extends ConsumerState<_MatchedCardPanel> {
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
+                  _YourCopy(asset: widget.asset, pack: widget.pack),
                 ],
               ),
             ),
@@ -906,5 +918,100 @@ class _ManaAndColorRow extends StatelessWidget {
         ],
       ],
     );
+  }
+}
+
+const assetDescriptionKey = Key('asset_description');
+
+/// The owner's own copy of a catalog card: its description (the notes,
+/// where voice mode puts "a little scuff on the top left corner") and the
+/// pack's details (condition, finish, language…).
+class _YourCopy extends ConsumerWidget {
+  const _YourCopy({required this.asset, required this.pack});
+
+  final Asset asset;
+  final DomainPack pack;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final notes = asset.notes?.trim() ?? '';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: AppSpacing.lg),
+        Row(
+          children: [
+            Expanded(
+              child: Text('Description', style: theme.textTheme.titleSmall),
+            ),
+            IconButton(
+              tooltip: 'Edit description',
+              onPressed: () => _editDescription(context, ref),
+              icon: const Icon(Icons.edit_note),
+            ),
+          ],
+        ),
+        Text(
+          notes.isEmpty
+              ? 'Nothing yet. Tap the mic above and say what you notice, '
+                    'like a scuff or a crease.'
+              : notes,
+          key: assetDescriptionKey,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: notes.isEmpty ? theme.colorScheme.onSurfaceVariant : null,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        PackAttributeForm(asset: asset, pack: pack),
+      ],
+    );
+  }
+
+  Future<void> _editDescription(BuildContext context, WidgetRef ref) async {
+    final controller = TextEditingController(text: asset.notes ?? '');
+    final saved = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Description'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          minLines: 3,
+          maxLines: 8,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(
+            hintText: 'Wear, marks, where it came from…',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(controller.text),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (saved == null) {
+      return;
+    }
+    final text = saved.trim();
+    final result = await ref
+        .read(assetServiceProvider)
+        .editAsset(
+          id: asset.id,
+          change: (a) => a.copyWith(
+            notes: text.isEmpty ? null : text,
+            updatedAt: DateTime.now().toUtc(),
+          ),
+        );
+    if (context.mounted && result.isFailure) {
+      showFailureSnackBar(context, result.failureOrNull!.message);
+    }
   }
 }

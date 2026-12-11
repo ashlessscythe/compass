@@ -194,7 +194,13 @@ void main() {
           'Got it, style or name?',
         );
         expect((await a.hear('Jordans')).text, 'Noted. Condition?');
-        expect((await a.hear('Brand new')).text, 'Okay, anything else?');
+        expect((await a.hear('Brand new')).text, 'Got it, description?');
+        expect(
+          (await a.hear(
+            'There’s a little scuff on the toe',
+          )).text,
+          'Okay, anything else?',
+        );
         expect((await a.hear('Trim color')).text, 'What’s the trim color?');
         expect((await a.hear('White')).text, 'Got it.');
         expect(
@@ -208,7 +214,10 @@ void main() {
         expect(nikes.metadata['size'], '9.5');
         expect(nikes.metadata['style'], 'Jordans');
         expect(nikes.metadata['condition'], 'apparel.condition.new');
-        expect(nikes.notes, 'Trim color: black');
+        expect(
+          nikes.notes,
+          "There's a little scuff on the toe.\nTrim color: black",
+        );
       },
     );
 
@@ -304,7 +313,15 @@ void main() {
         'Okay, the size is 9.5. Style or name?',
       );
       await a.hear('Jordans');
-      await a.hear('brand new');
+      expect(
+        (await a.hear('brand new')).text,
+        'Okay, the condition is New. '
+        'Anything to note about it, like wear or marks?',
+      );
+      expect(
+        (await a.hear('skip')).text,
+        'Okay, skipping that. Anything else you’d like to add?',
+      );
       expect(
         (await a.hear('trim color')).text,
         'What’s the trim color?',
@@ -325,7 +342,8 @@ void main() {
       expect((await a.hear('update the red nikes')).text, 'Size?');
       expect((await a.hear('9')).text, 'Style?');
       expect((await a.hear('Jordans')).text, 'Condition?');
-      expect((await a.hear('new')).text, 'Anything else?');
+      expect((await a.hear('new')).text, 'Description?');
+      expect((await a.hear('skip')).text, 'Anything else?');
       expect((await a.hear('trim color')).text, 'Trim color?');
     });
 
@@ -373,13 +391,58 @@ void main() {
       );
       expect((await a.hear('foil')).text, 'Noted. Which set?');
       expect((await a.hear('C21')).text, 'Got it, language?');
-      expect((await a.hear('English')).text, 'Okay, anything else?');
+      expect((await a.hear('English')).text, 'Noted. Description?');
+      expect(
+        (await a.hear('There’s a little scuff on the top left corner')).text,
+        'Okay, anything else?',
+      );
+      expect((await a.hear('yeah I’ll be right there')).ignored, isTrue);
+      expect(
+        (await a.hear('the back has a small crease near the bottom')).text,
+        'Got it, noted.',
+      );
       expect((await a.hear('no')).text, 'Saved.');
       final card = home.get('Sol Ring');
       expect(card.metadata['condition'], startsWith('mtg.condition.'));
       expect(card.metadata['finish'], 'mtg.finish.foil');
       expect(card.metadata['set'], 'C21');
       expect(card.metadata['language'], 'English');
+      expect(
+        card.notes,
+        "There's a little scuff on the top left corner.\n"
+        'The back has a small crease near the bottom.',
+      );
+    });
+
+    test('Tony’s class ring: jewelry walk ends with a description', () async {
+      final home = _Closet(_pack('jewelry'));
+      home.item('Class ring', box: home.box('Black case'));
+      final a = home.assistant();
+      await a.hear('update the class ring');
+      for (final said in [
+        'ring',
+        'Brass',
+        'None',
+        '10 1/2',
+        'Graduation',
+        'High school',
+      ]) {
+        await a.hear(said);
+      }
+      expect((await a.hear('Moderate')).text, 'Noted. Description?');
+      expect(
+        (await a.hear('The stone is a little cloudy')).text,
+        'Okay, anything else?',
+      );
+      expect((await a.hear('no')).text, 'Saved.');
+      final ring = home.get('Class ring');
+      expect(ring.metadata['category'], 'jewelry.category.ring');
+      expect(ring.metadata['material'], 'Brass');
+      expect(ring.metadata.values.containsKey('gemstone'), isFalse);
+      expect(ring.metadata['size'], '10.5');
+      expect(ring.metadata['style'], 'Graduation');
+      expect(ring.metadata['maker'], 'High school');
+      expect(ring.notes, 'The stone is a little cloudy.');
     });
 
     test('jewelry edit list and prompts come from its manifest', () {
@@ -392,6 +455,7 @@ void main() {
         'style',
         'maker',
         'condition',
+        'notes',
       ]);
       final style = fields.firstWhere((f) => f.key == 'style');
       expect(style.question(VoiceStyle.normal), 'Style or name?');
@@ -406,7 +470,7 @@ void main() {
       final json = _json('jewelry');
       (json['voice'] as Map<String, dynamic>).remove('edit');
       final fields = editFieldsFor(DomainPack.fromJson(json));
-      expect(fields.length, 20); // no identifiers among them
+      expect(fields.length, 21); // 20 attributes, then the description
     });
   });
 
@@ -415,6 +479,10 @@ void main() {
       expect(spokenNumberValue('nine and a half'), '9.5');
       expect(spokenNumberValue('10 and a quarter'), '10.25');
       expect(spokenNumberValue('twelve'), '12');
+      expect(spokenNumberValue('10 1/2'), '10.5');
+      expect(spokenNumberValue('ten and a half'), '10.5');
+      expect(spokenNumberValue('10½'), '10.5');
+      expect(spokenNumberValue('7 and 3/4'), '7.75');
       expect(spokenNumberValue('Jordans'), 'Jordans');
     });
 
@@ -446,6 +514,30 @@ void main() {
         'apparel.condition.like_new',
       );
       expect(valueFor(condition, 'scuffed', pack)?.stored, 'scuffed');
+
+      final mtg = _pack('mtg');
+      VoiceField mtgField(String key) =>
+          allFieldsFor(mtg).firstWhere((f) => f.key == key);
+      expect(
+        valueFor(mtgField('condition'), 'Moderate', mtg)?.stored,
+        'mtg.condition.mp',
+      );
+      expect(
+        valueFor(mtgField('condition'), 'heavy', mtg)?.stored,
+        'mtg.condition.hp',
+      );
+      expect(
+        valueFor(mtgField('condition'), 'played', mtg)?.stored,
+        'played',
+      );
+      expect(
+        valueFor(mtgField('finish'), 'Non-foil', mtg)?.stored,
+        'mtg.finish.nonfoil',
+      );
+      expect(
+        valueFor(mtgField('finish'), 'foil', mtg)?.stored,
+        'mtg.finish.foil',
+      );
     });
 
     test('note lines', () {

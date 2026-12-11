@@ -260,11 +260,16 @@ class TranscriptJoiner {
     return '$_committed$_latest'.trim();
   }
 
-  /// Whether [next] is a newer reading of [previous] (same start) rather
-  /// than a fresh segment.
+  /// Whether [next] is a newer reading of [previous] rather than a fresh
+  /// segment. iOS revises words as they come in ("Un" → "Unk" →
+  /// "Unknown", "No" → "Non-" → "Non-foil", "There is" → "There a" →
+  /// "There's a little scuff", "10 and a" → "10 1/2"), and none of those
+  /// are new speech.
   static bool _revises(String previous, String next) {
     List<String> words(String s) => s
         .toLowerCase()
+        .replaceAll('’', "'")
+        .replaceAll('-', '')
         .replaceAll(RegExp(r"[^a-z0-9'\s]"), '')
         .split(RegExp(r'\s+'))
         .where((w) => w.isNotEmpty)
@@ -274,13 +279,21 @@ class TranscriptJoiner {
     if (a.isEmpty || b.isEmpty) {
       return true;
     }
-    final n = [a.length, b.length, 2].reduce((x, y) => x < y ? x : y);
-    for (var i = 0; i < n; i++) {
-      if (a[i] != b[i]) {
-        return false;
+    bool same(String x, String y) {
+      if (x == y) {
+        return true;
       }
+      // A word still being heard: one starts the other ("unk",
+      // "unknown"; "there", "there's").
+      final x2 = x.replaceAll("'", '');
+      final y2 = y.replaceAll("'", '');
+      return x2.startsWith(y2) || y2.startsWith(x2);
     }
-    return true;
+
+    // Readings of the same speech start the same way, even when later
+    // words are revised ("10 and a" → "10 1/2"); a transcript that iOS
+    // restarts after a pause starts with the newest words instead.
+    return same(a.first, b.first);
   }
 }
 
