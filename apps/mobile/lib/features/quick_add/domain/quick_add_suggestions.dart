@@ -1,3 +1,4 @@
+import 'package:compass/features/domains/domain/domain_pack.dart';
 import 'package:compass/features/quick_add/domain/quick_add_parser.dart';
 
 /// How a suggestion tile is tinted: verbs, linking words and names read as
@@ -26,14 +27,14 @@ class QuickAddChip {
 List<QuickAddChip> quickAddSuggestions(
   String text, {
   List<String> names = const [],
-  String? moduleId,
+  DomainPackVoice voice = DomainPackVoice.fallback,
   int limit = 6,
 }) {
   final trimmed = text.trimLeft();
   if (trimmed.trim().isEmpty) {
-    final noun = _itemNouns(moduleId).first;
+    final noun = voice.exampleItems.first;
     // Cards read better as "this Sol Ring" than "my Sol Ring".
-    final owner = moduleId == 'mtg' ? 'this' : 'my';
+    final owner = voice.owner;
     return [
       const QuickAddChip(
         label: 'make a…',
@@ -83,8 +84,9 @@ List<QuickAddChip> quickAddSuggestions(
     if (!endsWithSpace) {
       return const [];
     }
-    final prefix = lower.length == 1 ? (isItem ? 'my ' : 'a ') : '';
-    final nouns = isContainer ? _containerNouns : _itemNouns(moduleId);
+    final starter = isItem ? '${voice.owner} ' : 'a ';
+    final prefix = lower.length == 1 ? starter : '';
+    final nouns = isContainer ? _containerNouns : voice.exampleItems;
     return [
       for (final noun in nouns.take(limit))
         QuickAddChip(
@@ -190,15 +192,3 @@ const _fillers = {
 };
 
 const _containerNouns = ['box', 'bin', 'crate', 'drawer', 'bag', 'binder'];
-
-List<String> _itemNouns(String? moduleId) => switch (moduleId) {
-  'jewelry' => const ['necklace', 'ring', 'earrings', 'watch', 'bracelet'],
-  'mtg' => const [
-    'Sol Ring',
-    'Lightning Bolt',
-    'Counterspell',
-    'Tarmogoyf',
-    'Llanowar Elves',
-  ],
-  _ => const ['keys', 'passport', 'charger', 'headphones', 'manual'],
-};
