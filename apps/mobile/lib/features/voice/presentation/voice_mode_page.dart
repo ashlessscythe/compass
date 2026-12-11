@@ -14,6 +14,7 @@ import 'package:compass/features/quick_add/application/quick_add_service.dart';
 import 'package:compass/features/quick_add/domain/quick_add_resolver.dart';
 import 'package:compass/features/quick_add/presentation/quick_add_sheet.dart';
 import 'package:compass/features/voice/application/voice_io.dart';
+import 'package:compass/features/voice/application/voice_prefs.dart';
 import 'package:compass/features/voice/application/voice_session.dart';
 import 'package:compass/features/voice/domain/voice_assistant.dart';
 import 'package:compass/features/voice/domain/voice_world.dart';
@@ -111,6 +112,9 @@ class VoiceModePage extends HookConsumerWidget {
       final assistant = VoiceAssistant(
         world: readWorld,
         focus: startFocus,
+        style: ref.read(voiceStyleProvider),
+        update: (id, change) =>
+            ref.read(assetServiceProvider).editAsset(id: id, change: change),
         add: (plan) async {
           final pack = readWorld().pack;
           final result = await ref

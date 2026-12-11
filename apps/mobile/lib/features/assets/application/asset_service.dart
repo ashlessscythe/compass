@@ -166,6 +166,25 @@ class AssetService {
     }
   }
 
+  /// Applies [change] to the stored asset and saves it (voice mode sets
+  /// one detail at a time this way).
+  Future<Result<Asset>> editAsset({
+    required String id,
+    required Asset Function(Asset existing) change,
+  }) async {
+    try {
+      final existing = await _repository.getById(id);
+      if (existing == null) {
+        return Result.failure(Failure.notFound(entity: 'Asset', id: id));
+      }
+      return Result.success(await _repository.update(change(existing)));
+    } on Object catch (error) {
+      return Result.failure(
+        Failure.unexpected(message: 'Failed to update asset', cause: error),
+      );
+    }
+  }
+
   Future<Result<Asset>> updatePackAttributes({
     required String id,
     required Metadata metadata,

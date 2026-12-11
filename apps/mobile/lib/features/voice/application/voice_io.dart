@@ -1,9 +1,10 @@
 import 'dart:async';
 
+import 'package:compass/features/voice/application/voice_prefs.dart';
+import 'package:compass/features/voice/domain/voice_style.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:compass/features/voice/application/voice_prefs.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
@@ -58,10 +59,13 @@ abstract class VoiceIO {
 /// gets typing instead. Turned off in Settings, the speech service may use
 /// its servers (Apple's, or Google's on Android).
 class PlatformVoiceIO implements VoiceIO {
-  PlatformVoiceIO({this.onDeviceOnly = true});
+  PlatformVoiceIO({this.onDeviceOnly = true, this.style = VoiceStyle.normal});
 
   @override
   final bool onDeviceOnly;
+
+  /// Sets the speaking rate and how long a pause ends a turn.
+  final VoiceStyle style;
 
   final _speech = SpeechToText();
   final _tts = FlutterTts();
@@ -116,6 +120,7 @@ class PlatformVoiceIO implements VoiceIO {
       }
       await _tts.awaitSpeakCompletion(true);
       await _tts.setVolume(1);
+      await _tts.setSpeechRate(style.speechRate);
       if (defaultTargetPlatform == TargetPlatform.iOS) {
         // The session is handed back and forth with the recogniser, so
         // the voice re-claims it before each reply (see [speak]).
@@ -176,13 +181,10 @@ class PlatformVoiceIO implements VoiceIO {
         listenFor: const Duration(seconds: 60),
         // Short, so replies come quickly; a pause that leaves a sentence
         // hanging ("add a ring and…") keeps listening (VoiceSession).
-        pauseFor: endOfSpeechPause,
+        pauseFor: style.endOfSpeechPause,
       ),
     );
   }
-
-  /// Silence that ends a turn.
-  static const endOfSpeechPause = Duration(milliseconds: 1800);
 
   @override
   Future<void> stopListening() async {
@@ -313,15 +315,16 @@ class SilentVoiceIO implements VoiceIO {
 final AutoDisposeProvider<VoiceIO> voiceIOProvider =
     Provider.autoDispose<VoiceIO>((ref) {
       final onDeviceOnly = ref.watch(voiceOnDeviceOnlyProvider);
+      final style = ref.watch(voiceStyleProvider);
       final VoiceIO io;
       if (kIsWeb) {
         io = SilentVoiceIO(
           'Voice mode can’t listen in a browser. Type instead.',
         );
       } else if (defaultTargetPlatform == TargetPlatform.iOS) {
-        io = PlatformVoiceIO(onDeviceOnly: onDeviceOnly);
+        io = PlatformVoiceIO(onDeviceOnly: onDeviceOnly, style: style);
       } else if (!onDeviceOnly) {
-        io = PlatformVoiceIO(onDeviceOnly: false);
+        io = PlatformVoiceIO(onDeviceOnly: false, style: style);
       } else {
         // Android's recogniser can quietly use Google's servers, so it only
         // listens once the person has said that's fine.

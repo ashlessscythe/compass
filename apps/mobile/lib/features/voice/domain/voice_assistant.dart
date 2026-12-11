@@ -4,13 +4,20 @@ import 'package:compass/core/utils/result.dart';
 import 'package:compass/features/quick_add/application/quick_add_service.dart';
 import 'package:compass/features/quick_add/domain/quick_add_parser.dart';
 import 'package:compass/features/quick_add/domain/quick_add_resolver.dart';
+import 'package:compass/features/voice/domain/voice_editing.dart';
 import 'package:compass/features/voice/domain/voice_language.dart';
 import 'package:compass/features/voice/domain/voice_phrasing.dart';
+import 'package:compass/features/voice/domain/voice_style.dart';
 import 'package:compass/features/voice/domain/voice_world.dart';
 
 /// Runs a resolved quick add plan (the same service the sheet uses).
 typedef VoiceAddRunner =
     Future<Result<QuickAddOutcome>> Function(QuickAddPlan plan);
+
+/// Saves a change to one item: [change] gets the stored item and returns
+/// it updated.
+typedef VoiceItemUpdater =
+    Future<Result<Asset>> Function(String id, Asset Function(Asset) change);
 
 /// What the assistant says back to one thing it heard.
 class VoiceReply {
@@ -33,10 +40,25 @@ class VoiceReply {
 /// Pure apart from [add]: everything it knows comes from [world], read
 /// fresh on every turn.
 class VoiceAssistant {
-  VoiceAssistant({required this.world, required this.add, this.focus});
+  VoiceAssistant({
+    required this.world,
+    required this.add,
+    this.update,
+    this.focus,
+    this.style = VoiceStyle.normal,
+  });
 
   final VoiceWorld Function() world;
   final VoiceAddRunner add;
+
+  /// Saves details set by voice; null turns detail editing off.
+  final VoiceItemUpdater? update;
+
+  /// How wordy replies are (Settings › Voice › Speaking style).
+  VoiceStyle style;
+
+  /// The thing last added, described or edited, for "edit it".
+  Asset? _lastItem;
 
   /// The place or container we're "in" after "go to the bedroom"; null is
   /// the top level.
@@ -51,10 +73,19 @@ class VoiceAssistant {
 
   /// What it says when voice mode opens.
   String greeting() {
-    final here = focus == null
-        ? ''
-        : ' We’re in the ${spokenName(focus!.name)}.';
-    return _remember('What are we adding?$here');
+    final name = focus == null ? null : spokenName(focus!.name);
+    return _remember(
+      style.pick(
+        name == null
+            ? 'What are we adding?'
+            : 'What are we adding? We’re in the $name.',
+        slow: name == null
+            ? 'Hi. What are we adding? You can also ask what’s where, or '
+                  'say “help”.'
+            : 'Hi. We’re in the $name. What are we adding?',
+        fast: name == null ? 'Ready.' : 'Ready. In the $name.',
+      ),
+    );
   }
 
   /// Handles one finished utterance, which may hold several sentences.
@@ -104,7 +135,12 @@ class VoiceAssistant {
       return VoiceReply(_remember(reminder));
     }
     return VoiceReply(
-      _remember('Sorry, I didn’t catch that. Say “help” for ideas.'),
+      _remember(
+        style.pick(
+          'Sorry, I didn’t catch that. Say “help” for ideas.',
+          fast: 'Didn’t catch that.',
+        ),
+      ),
     );
   }
 
@@ -122,20 +158,45 @@ class VoiceAssistant {
     if (intent.kind == VoiceIntentKind.repeat) {
       return VoiceReply(_lastSaid.isEmpty ? greeting() : _lastSaid);
     }
-    if (intent.kind == VoiceIntentKind.stop) {
+    // "Done" while filling in details ends the details, not voice mode.
+    final endsDetails =
+        pending is _EditPending &&
+        intent.kind == VoiceIntentKind.stop &&
+        !_leaveWords.hasMatch(intent.text.toLowerCase());
+    if (intent.kind == VoiceIntentKind.stop && !endsDetails) {
       _pending = null;
-      return const VoiceReply('Okay, bye.', end: true);
+      return VoiceReply(
+        style.pick('Okay, bye.', slow: 'Okay. Bye for now.', fast: 'Bye.'),
+        end: true,
+      );
     }
 
     if (pending != null) {
       if (intent.kind == VoiceIntentKind.cancel) {
         _pending = null;
-        return const VoiceReply('Okay, never mind.');
+        return VoiceReply(
+          style.pick('Okay, never mind.', fast: 'Okay.'),
+        );
       }
+      // "Where are we?" in the middle of a question: answer it and keep
+      // the question open.
+      if (pending is! _DetailsPending && _asides.contains(intent.kind)) {
+        final aside = _aside(intent.kind);
+        _pending = pending;
+        return VoiceReply(
+          style == VoiceStyle.slow ? '$aside ${pending.question}' : aside,
+        );
+      }
+      if (endsDetails) {
+        _pending = null;
+        return VoiceReply(pending.finish());
+      }
+      pending.holdOpen = false;
       final answered = await pending.answer(sentenceText, intent);
       if (answered != null) {
-        // Answered; unless the answer led to a new question, we're done.
-        if (identical(_pending, pending)) {
+        // Answered; unless the answer led to a new question, or the
+        // question stays open, we're done.
+        if (identical(_pending, pending) && !pending.holdOpen) {
           _pending = null;
         }
         return VoiceReply(answered);
@@ -168,12 +229,10 @@ class VoiceAssistant {
         return VoiceReply(_describe(intent.subject!));
       case VoiceIntentKind.whereIs:
         return VoiceReply(_whereIs(intent.subject!));
+      case VoiceIntentKind.editDetails:
+        return VoiceReply(await _startEdit(intent.subject));
       case VoiceIntentKind.help:
-        return const VoiceReply(
-          'You can say: add a ring to the black case. Go to the bedroom. '
-          'What do you see? What’s in the black case? What’s the necklace? '
-          'Where’s my watch? Say stop when you’re done.',
-        );
+        return VoiceReply(_help());
       case VoiceIntentKind.cancel:
         return const VoiceReply('Okay.');
       case VoiceIntentKind.repeat:
@@ -182,6 +241,37 @@ class VoiceAssistant {
         return const VoiceReply.ignored();
     }
   }
+
+  static const Set<VoiceIntentKind> _asides = {
+    VoiceIntentKind.whereAmI,
+    VoiceIntentKind.look,
+    VoiceIntentKind.help,
+  };
+
+  /// "Stop", "bye": leave voice mode even mid-details ("done" doesn't).
+  static final _leaveWords = RegExp(
+    r'\b(?:stop|exit|quit|bye|goodbye|close|end|turn off)\b',
+  );
+
+  String _aside(VoiceIntentKind kind) => switch (kind) {
+    VoiceIntentKind.whereAmI => _whereAmI(),
+    VoiceIntentKind.look => _look(world().refresh(focus)),
+    _ => _help(),
+  };
+
+  String _help() => style.pick(
+    'You can say: add a ring to the black case. Go to the bedroom. '
+    'What do you see? What’s in the black case? What’s the necklace? '
+    'Update the details of the necklace. Say stop when you’re done.',
+    slow:
+        'Here are some things you can say. Add a ring to the black case. '
+        'Go to the bedroom. What do you see? What’s in the black case? '
+        'What’s the necklace? Where’s my watch? Update the details of the '
+        'necklace. When you’re finished, just say stop.',
+    fast:
+        'Try: add a ring to the black case. What’s in the black case? '
+        'Update the necklace. Stop.',
+  );
 
   // ---------------------------------------------------------------- adding
 
@@ -215,7 +305,13 @@ class VoiceAssistant {
 
     if (plan.needsWhere) {
       _pending = _WherePending(
-        question: many ? 'Where do they go?' : 'Where?',
+        question: style.pick(
+          many ? 'Where do they go?' : 'Where?',
+          slow: many
+              ? 'Okay. Where should they go?'
+              : 'Okay. Where should it go?',
+          fast: 'Where?',
+        ),
         onAnswer: (answer) => _answerWhere(command, answer),
       );
       return _pending!.question;
@@ -330,12 +426,24 @@ class VoiceAssistant {
         ? ''
         : ' to the ${spokenName(outcome.whereLabel!)}';
     if (outcome.kind != QuickAddKind.item) {
-      return 'Done. Made ${withArticle(spokenName(outcome.name))}$where.';
+      final made = withArticle(spokenName(outcome.name));
+      return style.pick(
+        'Done. Made $made$where.',
+        slow: 'All done. I made $made$where.',
+        fast: 'Made.',
+      );
+    }
+    if (outcome.assets.length == 1) {
+      _lastItem = outcome.assets.single;
     }
     final summary = outcome.assets.isEmpty
         ? spokenName(outcome.name)
         : summarizeItems(outcome.assets, w.voice);
-    return 'Added. ${sentence(summary)}$where.';
+    return style.pick(
+      'Added. ${sentence(summary)}$where.',
+      slow: 'Okay, I added $summary$where.',
+      fast: 'Added.',
+    );
   }
 
   // ------------------------------------------------------------ choosing
@@ -348,9 +456,14 @@ class VoiceAssistant {
   }) {
     final labels = _tellApart(candidates);
     final count = spokenNumber(candidates.length);
-    final question =
-        'You have $count ${pluralName(name)}: ${joinSpoken(labels)}. '
-        'Which one?';
+    final question = style.pick(
+      'You have $count ${pluralName(name)}: ${joinSpoken(labels)}. '
+      'Which one?',
+      slow:
+          'You have $count ${pluralName(name)}: ${joinSpoken(labels)}. '
+          'Which one do you mean?',
+      fast: '${sentence(joinSpoken(labels, or: true))}?',
+    );
     _pending = _ChoicePending(
       question: question,
       labels: labels,
@@ -412,16 +525,120 @@ class VoiceAssistant {
       ];
     }
     final count = spokenNumber(items.length);
-    final question =
-        'You have $count ${pluralName(name)}: ${joinSpoken(labels)}. '
-        'Which one?';
+    final many = items.length > maxListed;
+    final listed =
+        'You have $count ${pluralName(name)}: ${joinSpoken(labels)}.';
+    // Past [maxListed] only the count is said; "list them" names them.
+    final question = many
+        ? style.pick(
+            'You have $count ${pluralName(name)}. Which one?',
+            slow:
+                'You have $count ${pluralName(name)}. Which one do you mean? '
+                'Say “list them” to hear them all.',
+            fast: '$count ${pluralName(name)}. Which?',
+          )
+        : style.pick(
+            '$listed Which one?',
+            slow: '$listed Which one do you mean?',
+            fast: '${sentence(joinSpoken(labels, or: true))}?',
+          );
     _pending = _ChoicePending(
       question: question,
+      listing: '$listed Which one?',
       labels: labels,
       onPick: (i) => onPick(items[i]),
       onDone: () => _pending = null,
     );
     return question;
+  }
+
+  // ------------------------------------------------------------- editing
+
+  /// "Update the description (of …)": find the thing, then walk through
+  /// the pack's details for it.
+  Future<String> _startEdit(String? subject) async {
+    if (update == null) {
+      return 'I can’t change details from here yet.';
+    }
+    if (subject == 'it') {
+      final last = _freshLastItem();
+      if (last != null) {
+        return _beginEdit(last);
+      }
+    }
+    if (subject == null || subject == 'it') {
+      _pending = _SubjectPending(
+        question: style.pick(
+          'Of what?',
+          slow: 'Sure. Which one should I update?',
+        ),
+        onAnswer: _editSubject,
+      );
+      return _pending!.question;
+    }
+    return await _editSubject(subject) ??
+        'I can’t find ${withArticle(subject)}.';
+  }
+
+  Asset? _freshLastItem() {
+    final last = _lastItem;
+    if (last == null) {
+      return null;
+    }
+    return world().assets.where((a) => a.id == last.id).firstOrNull ?? last;
+  }
+
+  /// The answer to "Of what?": starts the walk, asks which one, or says
+  /// it can't find it (null when there's nothing by that name).
+  Future<String?> _editSubject(String subject) async {
+    final w = world();
+    final items = w.findItems(subject, focus: w.refresh(focus));
+    if (items.isEmpty) {
+      return null;
+    }
+    if (items.length > 1) {
+      return _askWhichItem(items, name: subject, onPick: _beginEdit);
+    }
+    return _beginEdit(items.single);
+  }
+
+  Future<String> _beginEdit(Asset item) async {
+    _lastItem = item;
+    final pack = world().pack;
+    final walk = _EditPending(
+      owner: this,
+      item: item,
+      fields: editFieldsFor(pack),
+      known: allFieldsFor(pack),
+    );
+    _pending = walk;
+    final name = spokenName(item.name);
+    final first = walk.current;
+    if (first == null) {
+      return style.pick(
+        'Which detail?',
+        slow:
+            'Okay, the $name. What would you like to add? Say a detail, '
+            'like color.',
+      );
+    }
+    return style.pick(
+      'Starting the details. ${first.question(style)}',
+      slow:
+          'Okay, let’s fill in the details for the $name. '
+          '${first.question(style)}',
+      fast: first.question(style),
+    );
+  }
+
+  /// Saves one detail; the saved item, or null when saving failed.
+  Future<Asset?> _save(Asset item, VoiceField field, Object value) async {
+    final result = await update!(item.id, (a) => withDetail(a, field, value));
+    final saved = result.valueOrNull;
+    if (saved != null) {
+      _lastItem = saved;
+    }
+    return saved;
   }
 
   // ---------------------------------------------------------- navigating
@@ -444,7 +661,12 @@ class VoiceAssistant {
 
   String _enter(QuickAddNode node) {
     focus = node;
-    return 'Okay, in the ${spokenName(node.name)}.';
+    final name = spokenName(node.name);
+    return style.pick(
+      'Okay, in the $name.',
+      slow: 'Okay, we’re in the $name now.',
+      fast: '${sentence(name)}.',
+    );
   }
 
   String _goBack() {
@@ -575,6 +797,7 @@ class VoiceAssistant {
   }
 
   String _say(Asset item) {
+    _lastItem = item;
     final w = world();
     return describeAsset(item, pack: w.pack, chain: w.chainOfAsset(item));
   }
@@ -656,8 +879,15 @@ sealed class _Pending {
 
   final String question;
 
+  /// Set by [answer] when the reply leaves the question open ("list
+  /// them", "I can't find that"); cleared before each answer.
+  bool holdOpen = false;
+
   /// Said again after a few misses; null to just say "didn't catch that".
   String? get reminder => question;
+
+  /// What "done" says when it ends this question early.
+  String finish() => 'Okay.';
 
   /// The reply when [heard] answers this question, else null (side-talk or
   /// a new command, which the caller sorts out).
@@ -691,14 +921,23 @@ class _ChoicePending extends _Pending {
     required this.labels,
     required this.onPick,
     required this.onDone,
+    this.listing,
   }) : super(question);
 
   final List<String> labels;
   final Future<String> Function(int index) onPick;
   final void Function() onDone;
 
+  /// Every option read out, for "list them" when only a count was said.
+  final String? listing;
+
   @override
   Future<String?> answer(String heard, VoiceIntent intent) async {
+    final listing = this.listing;
+    if (listing != null && _DetailsPending.asks(heard)) {
+      holdOpen = true;
+      return listing;
+    }
     final index = _match(heard);
     if (index == null) {
       return null;
@@ -769,16 +1008,19 @@ class _DetailsPending extends _Pending {
     r"such as|go on|and|show me|yes|yeah|yep|sure|ok|okay)$",
   );
 
+  /// Whether [heard] asks for the breakdown or the full list.
+  static bool asks(String heard) => _asks.hasMatch(
+    cleanVoiceText(
+      heard,
+    ).toLowerCase().replaceAll(RegExp(r'[,.!?;:]'), '').trim(),
+  );
+
   @override
   String? get reminder => null;
 
   @override
-  Future<String?> answer(String heard, VoiceIntent intent) async {
-    final said = cleanVoiceText(
-      heard,
-    ).toLowerCase().replaceAll(RegExp(r'[,.!?;:]'), '').trim();
-    return _asks.hasMatch(said) ? onDetails() : null;
-  }
+  Future<String?> answer(String heard, VoiceIntent intent) async =>
+      asks(heard) ? onDetails() : null;
 }
 
 class _ConfirmPending extends _Pending {
@@ -800,5 +1042,284 @@ class _ConfirmPending extends _Pending {
       return 'Okay, I won’t.';
     }
     return onYes();
+  }
+}
+
+/// "Of what?" after "update the description".
+class _SubjectPending extends _Pending {
+  _SubjectPending({required String question, required this.onAnswer})
+    : super(question);
+
+  final Future<String?> Function(String subject) onAnswer;
+
+  @override
+  Future<String?> answer(String heard, VoiceIntent intent) async {
+    if (intent.isCommand) {
+      return null;
+    }
+    final subject = cleanAnswer(heard)
+        .toLowerCase()
+        .replaceFirst(RegExp(r'^(?:the|my|a|an|our|that|this)\s+'), '')
+        .trim();
+    if (subject.isEmpty || looksLikeChatter(subject, maxWords: 5)) {
+      return null;
+    }
+    final reply = await onAnswer(subject);
+    if (reply != null) {
+      return reply;
+    }
+    holdOpen = true;
+    return 'I can’t find ${withArticle(subject)}. $question';
+  }
+}
+
+enum _EditStep { field, anythingElse }
+
+/// Filling in an item's details: asks each of the pack's fields in turn,
+/// then "Anything else?" for details of the person's own, which go in the
+/// notes. Every value is saved as soon as it's heard; "Trim color black,
+/// sorry" corrects one at any point; "skip" moves on and "done" ends it.
+class _EditPending extends _Pending {
+  _EditPending({
+    required this.owner,
+    required this.item,
+    required List<VoiceField> fields,
+    required List<VoiceField> known,
+  }) : _fields = fields,
+       _known = [
+         ...known,
+         ...customDetailsIn(item.notes).keys.map(VoiceField.custom),
+       ],
+       _step = fields.isEmpty ? _EditStep.anythingElse : _EditStep.field,
+       super('');
+
+  final VoiceAssistant owner;
+  Asset item;
+  final List<VoiceField> _fields;
+
+  /// Every field a correction can name: the pack's and the person's own.
+  final List<VoiceField> _known;
+  _EditStep _step;
+  int _index = 0;
+
+  /// A field asked out of turn ("trim color" → "What's the trim color?").
+  VoiceField? _asked;
+  int _echoes = 0;
+
+  VoiceStyle get _style => owner.style;
+
+  /// The field being asked, or null at "Anything else?".
+  VoiceField? get current =>
+      _asked ??
+      (_step == _EditStep.field && _index < _fields.length
+          ? _fields[_index]
+          : null);
+
+  @override
+  String get question => current?.question(_style) ?? _anythingElse;
+
+  String get _anythingElse => _style.pick(
+    'Anything else?',
+    slow: 'Anything else you’d like to add?',
+  );
+
+  @override
+  String finish() {
+    final name = spokenName(item.name);
+    return _style.pick(
+      'Saved.',
+      slow: 'All saved for the $name.',
+    );
+  }
+
+  static final _doneWords = RegExp(
+    '^(?:no|nope|nah|nothing|nothing else|no thanks|no thank you|'
+    "that'?s it|that'?s all|that is all|that'?s everything|done|"
+    "i'?m done|all done|we'?re done|finished|no that'?s it|"
+    r"no that'?s all|all good|we'?re good|i'?m good)$",
+  );
+
+  static final _skipWords = RegExp(
+    '^(?:skip|skip it|skip that|skip this|next|next one|pass|'
+    "i don'?t know|don'?t know|dunno|not sure|no idea|none|n/?a|"
+    r'same|leave it|keep it|leave it as is|no change|unknown)$',
+  );
+
+  String _plain(String heard) => cleanVoiceText(heard)
+      .toLowerCase()
+      .replaceAll(RegExp(r'[,.!?;:]'), '')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+
+  @override
+  Future<String?> answer(String heard, VoiceIntent intent) async {
+    final plain = _plain(heard);
+    if (plain.isEmpty) {
+      return null;
+    }
+    // Keep going until "done"; the walk is one long question.
+    holdOpen = true;
+
+    if (_doneWords.hasMatch(plain)) {
+      holdOpen = false;
+      return finish();
+    }
+    if (_skipWords.hasMatch(plain)) {
+      return _skip();
+    }
+
+    // "Trim color black, sorry": a named field and its value, any time.
+    final named = parseFieldAndValue(heard, _known);
+    if (named != null && !_isValueForCurrent(named.field)) {
+      return _correct(named.field, named.value);
+    }
+
+    final field = current;
+    if (field != null) {
+      // The answer to the field just asked ("size 10" counts too).
+      final said = named != null ? named.value : heard;
+      return _setCurrent(field, said, intent);
+    }
+
+    // "Anything else?"
+    if (intent.isCommand) {
+      holdOpen = false;
+      return null;
+    }
+    final yes = parseYesNo(plain);
+    if (yes ?? false) {
+      return _style.pick('Which detail?', slow: 'Sure, which detail?');
+    }
+    final existing = parseFieldName(plain, _known);
+    if (existing != null) {
+      _asked = existing;
+      return existing.question(_style);
+    }
+    final label = plain.replaceFirst(RegExp(r'^(?:the|a|an|its)\s+'), '');
+    if (label.split(' ').length > 4 || looksLikeChatter(label, maxWords: 4)) {
+      holdOpen = false;
+      return null;
+    }
+    final custom = VoiceField.custom(label);
+    _known.add(custom);
+    _asked = custom;
+    return custom.question(_style);
+  }
+
+  bool _isValueForCurrent(VoiceField field) => current?.key == field.key;
+
+  Future<String?> _setCurrent(
+    VoiceField field,
+    String said,
+    VoiceIntent intent,
+  ) async {
+    if (intent.isCommand) {
+      holdOpen = false;
+      return null;
+    }
+    final isYesNo = field.definition?.valueType == 'boolean';
+    final text = cleanAnswer(said);
+    final number =
+        spokenNumberValue(text) != text || RegExp(r'^\d').hasMatch(text);
+    if (!isYesNo && !number && looksLikeChatter(text)) {
+      holdOpen = false;
+      return null;
+    }
+    final value = valueFor(field, said, owner.world().pack);
+    if (value == null) {
+      holdOpen = false;
+      return null;
+    }
+    final saved = await owner._save(item, field, value.stored);
+    if (saved == null) {
+      return 'Sorry, I couldn’t save that. ${field.question(_style)}';
+    }
+    item = saved;
+    final wasAsked = _asked != null;
+    _asked = null;
+    if (!wasAsked) {
+      _index++;
+    }
+    final next = current;
+    final label = field.label;
+    final spoken = value.spoken;
+    if (wasAsked && field.isCustom) {
+      return _style.pick(
+        'Got it.',
+        slow: 'Got it, the $label is $spoken. $_anythingElse',
+      );
+    }
+    if (next == null) {
+      _step = _EditStep.anythingElse;
+      return _style.pick(
+        'Okay, ${_anythingElse.toLowerCase()}',
+        slow: 'Okay, the $label is $spoken. $_anythingElse',
+        fast: _anythingElse,
+      );
+    }
+    final ask = next.question(_style);
+    final ack = (_echoes++).isEven
+        ? 'Got it, ${ask[0].toLowerCase()}${ask.substring(1)}'
+        : 'Noted. $ask';
+    return _style.pick(
+      ack,
+      slow: 'Okay, the $label is $spoken. $ask',
+      fast: ask,
+    );
+  }
+
+  Future<String?> _correct(VoiceField field, String said) async {
+    final value = valueFor(field, said, owner.world().pack);
+    if (value == null) {
+      holdOpen = false;
+      return null;
+    }
+    final had = hasDetail(item, field);
+    final saved = await owner._save(item, field, value.stored);
+    if (saved == null) {
+      return 'Sorry, I couldn’t save that.';
+    }
+    item = saved;
+    final label = field.label;
+    final spoken = value.spoken;
+    final done = had
+        ? _style.pick(
+            '${sentence(label)} changed to $spoken.',
+            slow: 'Okay, I changed the $label to $spoken.',
+            fast: '${sentence(label)}: $spoken.',
+          )
+        : _style.pick(
+            '${sentence(label)} set to $spoken.',
+            slow: 'Okay, the $label is $spoken.',
+            fast: '${sentence(label)}: $spoken.',
+          );
+    // Mid-walk, carry on with the question that was open.
+    final open = current;
+    return open == null ? done : '$done ${open.question(_style)}';
+  }
+
+  String _skip() {
+    if (_asked != null) {
+      _asked = null;
+      return _anythingElse;
+    }
+    if (_step == _EditStep.anythingElse) {
+      holdOpen = false;
+      return finish();
+    }
+    _index++;
+    final next = current;
+    if (next == null) {
+      _step = _EditStep.anythingElse;
+      return _style.pick(
+        'Okay, ${_anythingElse.toLowerCase()}',
+        slow: 'Okay, skipping that. $_anythingElse',
+        fast: _anythingElse,
+      );
+    }
+    return _style.pick(
+      next.question(_style),
+      slow: 'Okay, skipping that. ${next.question(_style)}',
+    );
   }
 }

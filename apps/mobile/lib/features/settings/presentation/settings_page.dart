@@ -6,6 +6,7 @@ import 'package:compass/features/entitlements/domain/compass_feature.dart';
 import 'package:compass/features/entitlements/presentation/unlock_sheet.dart';
 import 'package:compass/features/sync/application/sync_providers.dart';
 import 'package:compass/features/voice/application/voice_prefs.dart';
+import 'package:compass/features/voice/domain/voice_style.dart';
 import 'package:compass/routing/routes.dart';
 import 'package:compass/theme/app_spacing.dart';
 import 'package:compass/widgets/compass_scaffold.dart';
@@ -75,6 +76,35 @@ class SettingsPage extends ConsumerWidget {
                 onChanged: (value) => ref
                     .read(voiceOnDeviceOnlyProvider.notifier)
                     .setOnDeviceOnly(value),
+              ),
+              ListTile(
+                key: const Key('voice_style'),
+                leading: const Icon(Icons.record_voice_over_outlined),
+                title: const Text('Speaking style'),
+                subtitle: Text(ref.watch(voiceStyleProvider).blurb),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  0,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                ),
+                child: SegmentedButton<VoiceStyle>(
+                  key: const Key('voice_style_picker'),
+                  showSelectedIcon: false,
+                  segments: [
+                    for (final style in VoiceStyle.values)
+                      ButtonSegment(
+                        value: style,
+                        label: Text(style.label),
+                      ),
+                  ],
+                  selected: {ref.watch(voiceStyleProvider)},
+                  onSelectionChanged: (picked) => ref
+                      .read(voiceStyleProvider.notifier)
+                      .setStyle(picked.single),
+                ),
               ),
             ],
           ),
