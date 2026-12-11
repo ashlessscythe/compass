@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
-import 'package:speech_to_text_platform_interface/speech_to_text_platform_interface.dart';
 
 /// One thing heard: the words so far, whether the recogniser is done with
 /// them, and how sure it is (0 when it doesn't say).
@@ -22,11 +22,13 @@ class VoiceHeard {
 /// platforms without speech can stand in.
 abstract class VoiceIO {
   /// Asks for the microphone and speech permissions. False when speech
-  /// isn't available here (denied, no recogniser, web).
+  /// can't run on this device (no on-device model, denied, web), with
+  /// [unavailableReason] saying why. Voice mode never falls back to a
+  /// server.
   Future<bool> init();
 
-  /// Whether recognition stays on this device (no audio leaves it).
-  bool get onDevice;
+  /// Why speech is off, for the screen; null when it works.
+  String? get unavailableReason;
 
   /// Listens for one utterance. [onHeard] gets partial and final results;
   /// [onEnd] fires when the recogniser stops without a final result
@@ -46,23 +48,47 @@ abstract class VoiceIO {
   Future<void> dispose();
 }
 
-/// iOS and Android speech: Apple's / Google's recogniser, kept on-device
-/// where the phone supports it, and the system text-to-speech voice.
+/// iOS speech, entirely on the phone: Apple's recogniser with
+/// `requiresOnDeviceRecognition` (no audio goes to Apple's servers) and the
+/// built-in AVSpeechSynthesizer voice. When the phone has no on-device model
+/// for its language, speech stays off and voice mode offers typing.
 class PlatformVoiceIO implements VoiceIO {
   final _speech = SpeechToText();
   final _tts = FlutterTts();
   void Function()? _onEnd;
   bool _gotFinal = false;
-  bool _onDevice = true;
   bool _ready = false;
+  String? _unavailableReason;
+
+  static const _onDeviceCheck = MethodChannel('compass/on_device_speech');
 
   @override
-  bool get onDevice => _onDevice;
+  String? get unavailableReason => _unavailableReason;
 
   @override
   Future<bool> init() async {
     if (_ready) {
       return true;
+    }
+    // Checked before asking for any permission, so nothing is prompted for
+    // when speech can't stay on the phone anyway.
+    var onDevice = false;
+    try {
+      onDevice =
+          await _onDeviceCheck.invokeMethod<bool>(
+            'supportsOnDeviceRecognition',
+          ) ??
+          false;
+    } on Object {
+      onDevice = false;
+    }
+    if (!onDevice) {
+      _unavailableReason =
+          'This iPhone can’t recognise speech on the device for its '
+          'language, and Compass won’t send your voice anywhere, so type '
+          'instead. Turning on Dictation in Settings › General › Keyboard '
+          'usually downloads the on-device model.';
+      return false;
     }
     try {
       final ok = await _speech.initialize(
@@ -70,12 +96,10 @@ class PlatformVoiceIO implements VoiceIO {
         onError: _onError,
       );
       if (!ok) {
+        _unavailableReason =
+            'Voice mode needs microphone and speech recognition access. '
+            'You can allow both in Settings › Compass, or type instead.';
         return false;
-      }
-      try {
-        _onDevice = await SpeechToTextPlatform.instance.hasOnDeviceSupport();
-      } on Object {
-        _onDevice = true;
       }
       await _tts.awaitSpeakCompletion(true);
       if (defaultTargetPlatform == TargetPlatform.iOS) {
@@ -109,11 +133,6 @@ class PlatformVoiceIO implements VoiceIO {
   }
 
   void _onError(SpeechRecognitionError error) {
-    // An on-device request this phone can't serve: use the platform
-    // recogniser from now on.
-    if (_onDevice && error.errorMsg.contains('error_language_unavailable')) {
-      _onDevice = false;
-    }
     final onEnd = _onEnd;
     _onEnd = null;
     onEnd?.call();
@@ -141,7 +160,9 @@ class PlatformVoiceIO implements VoiceIO {
         );
       },
       listenOptions: SpeechListenOptions(
-        onDevice: _onDevice,
+        // Never Apple's servers: listening fails rather than leaving the
+        // phone.
+        onDevice: true,
         autoPunctuation: true,
         cancelOnError: true,
         listenMode: ListenMode.dictation,
@@ -177,11 +198,13 @@ class PlatformVoiceIO implements VoiceIO {
   }
 }
 
-/// Where there is no speech (web preview, tests): type instead, and replies
-/// are shown but not spoken.
+/// Where speech can't stay on the device (web, Android for now, tests):
+/// type instead, and replies are shown but not spoken.
 class SilentVoiceIO implements VoiceIO {
+  SilentVoiceIO([this.unavailableReason]);
+
   @override
-  bool get onDevice => true;
+  final String? unavailableReason;
 
   @override
   Future<bool> init() async => false;
@@ -208,7 +231,14 @@ class SilentVoiceIO implements VoiceIO {
 /// A fresh speech pair for each voice session.
 final AutoDisposeProvider<VoiceIO> voiceIOProvider =
     Provider.autoDispose<VoiceIO>((ref) {
-      final io = kIsWeb ? SilentVoiceIO() : PlatformVoiceIO();
+      // Android's recogniser can quietly use Google's servers, so only the
+      // iPhone listens until an on-device-only path exists there.
+      final io = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
+          ? PlatformVoiceIO()
+          : SilentVoiceIO(
+              'Voice mode listens only on iPhone for now, where speech '
+              'stays on the device. Type instead.',
+            );
       ref.onDispose(io.dispose);
       return io;
     });
