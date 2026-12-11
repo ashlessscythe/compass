@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:compass/features/voice/application/voice_prefs.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
@@ -30,6 +31,9 @@ abstract class VoiceIO {
   /// Why speech is off, for the screen; null when it works.
   String? get unavailableReason;
 
+  /// Whether recognition is held to the device (Settings › Voice).
+  bool get onDeviceOnly;
+
   /// Listens for one utterance. [onHeard] gets partial and final results;
   /// [onEnd] fires when the recogniser stops without a final result
   /// (silence, timeout or an error).
@@ -48,11 +52,17 @@ abstract class VoiceIO {
   Future<void> dispose();
 }
 
-/// iOS speech, entirely on the phone: Apple's recogniser with
-/// `requiresOnDeviceRecognition` (no audio goes to Apple's servers) and the
-/// built-in AVSpeechSynthesizer voice. When the phone has no on-device model
-/// for its language, speech stays off and voice mode offers typing.
+/// The phone's recogniser and built-in voice. With [onDeviceOnly] (the
+/// default) iOS sets `requiresOnDeviceRecognition`, so no audio goes to
+/// Apple's servers, and a phone without an on-device model for its language
+/// gets typing instead. Turned off in Settings, the speech service may use
+/// its servers (Apple's, or Google's on Android).
 class PlatformVoiceIO implements VoiceIO {
+  PlatformVoiceIO({this.onDeviceOnly = true});
+
+  @override
+  final bool onDeviceOnly;
+
   final _speech = SpeechToText();
   final _tts = FlutterTts();
   void Function()? _onEnd;
@@ -72,13 +82,15 @@ class PlatformVoiceIO implements VoiceIO {
     }
     // Checked before asking for any permission, so nothing is prompted for
     // when speech can't stay on the phone anyway.
-    var onDevice = false;
+    var onDevice = !onDeviceOnly;
     try {
-      onDevice =
-          await _onDeviceCheck.invokeMethod<bool>(
-            'supportsOnDeviceRecognition',
-          ) ??
-          false;
+      if (!onDevice) {
+        onDevice =
+            await _onDeviceCheck.invokeMethod<bool>(
+              'supportsOnDeviceRecognition',
+            ) ??
+            false;
+      }
     } on Object {
       onDevice = false;
     }
@@ -87,7 +99,8 @@ class PlatformVoiceIO implements VoiceIO {
           'This iPhone can’t recognise speech on the device for its '
           'language, and Compass won’t send your voice anywhere, so type '
           'instead. Turning on Dictation in Settings › General › Keyboard '
-          'usually downloads the on-device model.';
+          'usually downloads the on-device model, or you can turn off '
+          '“Keep voice on this phone” in Compass settings.';
       return false;
     }
     try {
@@ -102,18 +115,11 @@ class PlatformVoiceIO implements VoiceIO {
         return false;
       }
       await _tts.awaitSpeakCompletion(true);
+      await _tts.setVolume(1);
       if (defaultTargetPlatform == TargetPlatform.iOS) {
-        // Speak through the loudspeaker while the mic stays available.
-        await _tts.setSharedInstance(true);
-        await _tts.setIosAudioCategory(
-          IosTextToSpeechAudioCategory.playAndRecord,
-          [
-            IosTextToSpeechAudioCategoryOptions.defaultToSpeaker,
-            IosTextToSpeechAudioCategoryOptions.allowBluetooth,
-            IosTextToSpeechAudioCategoryOptions.allowBluetoothA2DP,
-          ],
-          IosTextToSpeechAudioMode.voicePrompt,
-        );
+        // The session is handed back and forth with the recogniser, so
+        // the voice re-claims it before each reply (see [speak]).
+        await _tts.autoStopSharedSession(false);
       }
       _ready = true;
       return true;
@@ -145,6 +151,7 @@ class PlatformVoiceIO implements VoiceIO {
   }) async {
     _gotFinal = false;
     _onEnd = onEnd;
+    final joiner = TranscriptJoiner();
     await _speech.listen(
       onResult: (SpeechRecognitionResult result) {
         if (result.finalResult) {
@@ -153,24 +160,29 @@ class PlatformVoiceIO implements VoiceIO {
         }
         onHeard(
           VoiceHeard(
-            result.recognizedWords,
+            joiner.add(result.recognizedWords),
             isFinal: result.finalResult,
             confidence: result.confidence,
           ),
         );
       },
       listenOptions: SpeechListenOptions(
-        // Never Apple's servers: listening fails rather than leaving the
-        // phone.
-        onDevice: true,
+        // When held to the device, listening fails rather than leaving
+        // the phone.
+        onDevice: onDeviceOnly,
         autoPunctuation: true,
         cancelOnError: true,
         listenMode: ListenMode.dictation,
-        listenFor: const Duration(seconds: 45),
-        pauseFor: const Duration(milliseconds: 1800),
+        listenFor: const Duration(seconds: 60),
+        // Short, so replies come quickly; a pause that leaves a sentence
+        // hanging ("add a ring and…") keeps listening (VoiceSession).
+        pauseFor: endOfSpeechPause,
       ),
     );
   }
+
+  /// Silence that ends a turn.
+  static const endOfSpeechPause = Duration(milliseconds: 1800);
 
   @override
   Future<void> stopListening() async {
@@ -182,6 +194,25 @@ class PlatformVoiceIO implements VoiceIO {
 
   @override
   Future<void> speak(String text) async {
+    // Replies were silent on iPhone: when listening stops, the recogniser
+    // restores the old audio category and deactivates the shared audio
+    // session, sometimes just after the reply started. So make sure it
+    // has finished, then take the session back for the loudspeaker.
+    if (_speech.isListening) {
+      await _speech.stop();
+    }
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      await _tts.setIosAudioCategory(
+        IosTextToSpeechAudioCategory.playAndRecord,
+        [
+          IosTextToSpeechAudioCategoryOptions.defaultToSpeaker,
+          IosTextToSpeechAudioCategoryOptions.allowBluetooth,
+          IosTextToSpeechAudioCategoryOptions.allowBluetoothA2DP,
+        ],
+      );
+      await _tts.setSharedInstance(true);
+    }
     await _tts.speak(text);
   }
 
@@ -193,8 +224,55 @@ class PlatformVoiceIO implements VoiceIO {
   @override
   Future<void> dispose() async {
     _onEnd = null;
-    await _speech.cancel();
-    await _tts.stop();
+    try {
+      await _speech.cancel();
+      await _tts.stop();
+    } on Object {
+      // Nothing was started, or the plugin is gone already.
+    }
+  }
+}
+
+/// Keeps everything said in one turn. After a pause, iOS's recogniser can
+/// start its transcript over with only the newest words, which made voice
+/// mode act on the second half of a sentence; this keeps the earlier part.
+class TranscriptJoiner {
+  String _committed = '';
+  String _latest = '';
+
+  /// Takes the recogniser's latest transcript; returns the whole turn.
+  String add(String words) {
+    final next = words.trim();
+    if (_latest.isNotEmpty && next.isNotEmpty && !_revises(_latest, next)) {
+      _committed = '$_committed$_latest ';
+    }
+    if (next.isNotEmpty) {
+      _latest = next;
+    }
+    return '$_committed$_latest'.trim();
+  }
+
+  /// Whether [next] is a newer reading of [previous] (same start) rather
+  /// than a fresh segment.
+  static bool _revises(String previous, String next) {
+    List<String> words(String s) => s
+        .toLowerCase()
+        .replaceAll(RegExp(r"[^a-z0-9'\s]"), '')
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .toList();
+    final a = words(previous);
+    final b = words(next);
+    if (a.isEmpty || b.isEmpty) {
+      return true;
+    }
+    final n = [a.length, b.length, 2].reduce((x, y) => x < y ? x : y);
+    for (var i = 0; i < n; i++) {
+      if (a[i] != b[i]) {
+        return false;
+      }
+    }
+    return true;
   }
 }
 
@@ -205,6 +283,9 @@ class SilentVoiceIO implements VoiceIO {
 
   @override
   final String? unavailableReason;
+
+  @override
+  bool get onDeviceOnly => true;
 
   @override
   Future<bool> init() async => false;
@@ -231,14 +312,25 @@ class SilentVoiceIO implements VoiceIO {
 /// A fresh speech pair for each voice session.
 final AutoDisposeProvider<VoiceIO> voiceIOProvider =
     Provider.autoDispose<VoiceIO>((ref) {
-      // Android's recogniser can quietly use Google's servers, so only the
-      // iPhone listens until an on-device-only path exists there.
-      final io = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
-          ? PlatformVoiceIO()
-          : SilentVoiceIO(
-              'Voice mode listens only on iPhone for now, where speech '
-              'stays on the device. Type instead.',
-            );
+      final onDeviceOnly = ref.watch(voiceOnDeviceOnlyProvider);
+      final VoiceIO io;
+      if (kIsWeb) {
+        io = SilentVoiceIO(
+          'Voice mode can’t listen in a browser. Type instead.',
+        );
+      } else if (defaultTargetPlatform == TargetPlatform.iOS) {
+        io = PlatformVoiceIO(onDeviceOnly: onDeviceOnly);
+      } else if (!onDeviceOnly) {
+        io = PlatformVoiceIO(onDeviceOnly: false);
+      } else {
+        // Android's recogniser can quietly use Google's servers, so it only
+        // listens once the person has said that's fine.
+        io = SilentVoiceIO(
+          'Android can’t promise speech stays on the phone, so voice mode '
+          'only listens here when “Keep voice on this phone” is off in '
+          'Settings. Type instead.',
+        );
+      }
       ref.onDispose(io.dispose);
       return io;
     });

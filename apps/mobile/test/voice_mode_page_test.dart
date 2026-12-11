@@ -22,6 +22,9 @@ class _FakeVoiceIO implements VoiceIO {
   }
 
   @override
+  bool get onDeviceOnly => true;
+
+  @override
   String? get unavailableReason =>
       available ? null : 'No on-device speech here.';
 
@@ -106,9 +109,18 @@ void main() {
     await _settle(tester);
     expect(io.spoken.last, 'Added. 3 rings to the black case.');
 
+    // A pause after "and" doesn't end the turn; the rest is added on.
+    io.hear('add a watch and');
+    await _settle(tester);
+    expect(io.listening, isTrue);
+    expect(io.spoken.last, 'Added. 3 rings to the black case.');
+    io.hear('a bracelet to the black case');
+    await _settle(tester);
+    expect(io.spoken.last, 'Added. A watch and a bracelet to the black case.');
+
     io.hear("what's in the black case");
     await _settle(tester);
-    expect(io.spoken.last, 'You have 3 rings.');
+    expect(io.spoken.last, 'The black case has 5 pieces.');
 
     io.hear('stop');
     await _settle(tester);

@@ -5,6 +5,7 @@ import 'package:compass/features/entitlements/application/entitlement_providers.
 import 'package:compass/features/entitlements/domain/compass_feature.dart';
 import 'package:compass/features/entitlements/presentation/unlock_sheet.dart';
 import 'package:compass/features/sync/application/sync_providers.dart';
+import 'package:compass/features/voice/application/voice_prefs.dart';
 import 'package:compass/routing/routes.dart';
 import 'package:compass/theme/app_spacing.dart';
 import 'package:compass/widgets/compass_scaffold.dart';
@@ -52,6 +53,28 @@ class SettingsPage extends ConsumerWidget {
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push(AppRoutes.domainPacks),
+              ),
+            ],
+          ),
+          GroupedSection(
+            title: 'Voice',
+            footer: ref.watch(voiceOnDeviceOnlyProvider)
+                ? 'Speech is recognised on this phone only. Phones without '
+                      'an on-device model for their language, and Android, '
+                      'type instead.'
+                : 'Your phone’s speech service may send your audio to Apple '
+                      '(or Google on Android) to turn it into text. What you '
+                      'ask is still understood on the phone.',
+            children: [
+              SwitchListTile(
+                key: const Key('voice_on_device_only'),
+                secondary: const Icon(Icons.mic_none),
+                title: const Text('Keep voice on this phone'),
+                subtitle: const Text('On-device speech recognition only'),
+                value: ref.watch(voiceOnDeviceOnlyProvider),
+                onChanged: (value) => ref
+                    .read(voiceOnDeviceOnlyProvider.notifier)
+                    .setOnDeviceOnly(value),
               ),
             ],
           ),

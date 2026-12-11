@@ -387,6 +387,14 @@ void main() {
       );
     });
 
+    test('a hanging word means the sentence goes on', () {
+      expect(looksUnfinished('add a ring and'), isTrue);
+      expect(looksUnfinished('put it in the'), isTrue);
+      expect(looksUnfinished('add three rings,'), isTrue);
+      expect(looksUnfinished('add a ring to the black case'), isFalse);
+      expect(looksUnfinished('what do you see?'), isFalse);
+    });
+
     test('splits run-on questions', () {
       expect(
         splitVoiceSentences('go to the bedroom what do you see'),

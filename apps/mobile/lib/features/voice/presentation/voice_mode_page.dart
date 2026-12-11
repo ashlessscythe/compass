@@ -549,7 +549,9 @@ class _MicDock extends HookWidget {
               ),
               const SizedBox(width: 4),
               Text(
-                'Your voice never leaves this phone',
+                session.io.onDeviceOnly
+                    ? 'Your voice never leaves this phone'
+                    : 'Your phone’s speech service may send audio online',
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
