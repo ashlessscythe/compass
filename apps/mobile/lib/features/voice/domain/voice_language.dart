@@ -18,6 +18,11 @@ enum VoiceIntentKind {
   whatsIn,
   describe,
   whereIs,
+
+  /// "Update the description (of the red Nikes)": walk through its details.
+  /// [VoiceIntent.subject] is null when no thing was named, and "it" when
+  /// it points back at the last thing talked about.
+  editDetails,
   help,
   repeat,
   stop,
@@ -346,6 +351,16 @@ VoiceIntent parseVoiceIntent(String sentence) {
     }
   }
 
+  // Before adds, so "add details to the necklace" isn't a new item.
+  final edit = parseEditRequest(lower);
+  if (edit != null) {
+    return VoiceIntent(
+      VoiceIntentKind.editDetails,
+      subject: edit.isEmpty ? null : edit,
+      text: text,
+    );
+  }
+
   // "Add …", "put …", "make …": the quick add parser takes it from here.
   final firstWord = lower.split(' ').first;
   if (itemVerbs.contains(firstWord) || containerVerbs.contains(firstWord)) {
@@ -386,6 +401,42 @@ VoiceIntent parseVoiceIntent(String sentence) {
   }
 
   return VoiceIntent(VoiceIntentKind.unknown, text: text);
+}
+
+final _editDetails = RegExp(
+  r'^(?:(?:let'
+  "'"
+  r's|can we|can you|could you|i want to|i'
+  "'"
+  r'd like to)\s+)?'
+  r'(?:update|edit|change|fill in|fill out|add|set|enter|put in|record|'
+  r'do|write)\s+'
+  r'(?:the\s+|its\s+|some\s+|more\s+|a\s+)?'
+  r'(?:description|descriptors?|details?|info|information|specs|'
+  r'attributes)'
+  r'(?:\s+(?:of|for|on|to|about)\s+(.+))?$',
+);
+
+final _editThing = RegExp(r'^(?:edit|update)\s+(.+)$');
+
+/// The thing an edit request names: "" for "update the description",
+/// "it" for "edit it", "red nikes" for "update the description of the red
+/// Nikes" or "edit the red nikes"; null when it isn't an edit request.
+String? parseEditRequest(String lower) {
+  final match = _editDetails.firstMatch(lower) ?? _editThing.firstMatch(lower);
+  if (match == null) {
+    return null;
+  }
+  final raw = match.group(1);
+  if (raw == null) {
+    // "Update its details": the thing we were just talking about.
+    return RegExp(r'\b(?:its|their)\s').hasMatch(lower) ? 'it' : '';
+  }
+  final subject = _stripArticles(raw.replaceAll(RegExp(r'[,;:.!?]+$'), ''));
+  if (subject.isEmpty) {
+    return '';
+  }
+  return _isPointing(subject) ? 'it' : subject;
 }
 
 /// A clear yes or no, or null when the words are neither (or more than a

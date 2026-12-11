@@ -202,6 +202,11 @@ class VoiceWorld {
 
   /// Items called [name] (or whose name holds every word of it), near
   /// [focus] first. "Ring in the black case" narrows by where.
+  late final Map<String, String> _typeNames = {
+    for (final t in pack?.assetTypes ?? const <DomainPackAssetType>[])
+      t.id: normalizeQuickAddName(t.name),
+  };
+
   List<Asset> findItems(String name, {QuickAddNode? focus}) {
     final command = parseQuickAdd('add $name');
     if (command == null) {
@@ -223,10 +228,18 @@ class VoiceWorld {
       var top = 0.0;
       final scored = <(Asset, double)>[];
       for (final a in pool) {
-        final score = quickAddMatchScore(
+        var score = quickAddMatchScore(
           wanted,
           normalizeQuickAddName(a.name),
         );
+        // "The shoes" finds Red Nikes and Jordans by their type, below any
+        // match by name.
+        if (score == 0) {
+          final type = _typeNames[a.assetTypeId];
+          if (type != null) {
+            score = quickAddMatchScore(wanted, type) * 0.5;
+          }
+        }
         if (score > 0) {
           scored.add((a, score));
           if (score > top) {

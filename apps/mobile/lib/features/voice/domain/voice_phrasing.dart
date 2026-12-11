@@ -47,14 +47,15 @@ String pluralName(String name) {
 }
 
 /// "a, b and c".
-String joinSpoken(List<String> parts) {
+String joinSpoken(List<String> parts, {bool or = false}) {
   if (parts.isEmpty) {
     return '';
   }
   if (parts.length == 1) {
     return parts.single;
   }
-  return '${parts.sublist(0, parts.length - 1).join(', ')} and ${parts.last}';
+  final last = or ? 'or' : 'and';
+  return '${parts.sublist(0, parts.length - 1).join(', ')} $last ${parts.last}';
 }
 
 String sentence(String text) =>

@@ -101,6 +101,17 @@ export interface DomainPackVoice {
   exampleItems?: string[];
   /** Attribute keys read aloud when describing a thing, in order. */
   describe?: string[];
+  /** Attribute keys voice mode asks for when filling in details, in order. */
+  edit?: string[];
+  /** How to ask for a detail aloud, by attribute key, without "?". */
+  ask?: Record<string, string | DomainPackVoicePrompt>;
+}
+
+/** A detail question with wordier (Slow) and shorter (Fast) takes. */
+export interface DomainPackVoicePrompt {
+  normal: string;
+  slow?: string;
+  fast?: string;
 }
 
 export interface DomainPackSummary {

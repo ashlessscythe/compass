@@ -1,7 +1,7 @@
 {
   "id": "mtg",
   "moduleId": "mtg",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "displayName": "Magic: The Gathering",
   "description": "Track Magic cards by printing, with Scryfall lookups, Deckbox and Moxfield import, and the exact box or binder each copy lives in.",
   "tagline": "Know where every card is.",
@@ -306,6 +306,24 @@
       "signed",
       "altered",
       "proxy"
-    ]
+    ],
+    "edit": ["condition", "finish", "set", "language"],
+    "ask": {
+      "finish": {
+        "normal": "Foil or nonfoil",
+        "slow": "Is it foil or nonfoil",
+        "fast": "Foil"
+      },
+      "set": {
+        "normal": "Which set",
+        "slow": "Which set is it from",
+        "fast": "Set"
+      },
+      "condition": {
+        "normal": "Condition",
+        "slow": "What condition is it in",
+        "fast": "Condition"
+      }
+    }
   }
 }

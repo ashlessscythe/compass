@@ -1,7 +1,7 @@
 {
   "id": "jewelry",
   "moduleId": "jewelry",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "displayName": "Jewelry",
   "description": "Track rings, necklaces, watches, and every other piece: metal, stones, appraisals, and exactly where each one is kept.",
   "tagline": "Know where every piece is.",
@@ -711,6 +711,24 @@
       "condition",
       "size",
       "appraisalValue"
-    ]
+    ],
+    "edit": ["category", "material", "gemstone", "size", "style", "maker", "condition"],
+    "ask": {
+      "style": {
+        "normal": "Style or name",
+        "slow": "What style is it, or does it have a name",
+        "fast": "Style"
+      },
+      "maker": {
+        "normal": "Maker or brand",
+        "slow": "Who made it",
+        "fast": "Maker"
+      },
+      "size": {
+        "normal": "Size or length",
+        "slow": "What size or length is it",
+        "fast": "Size"
+      }
+    }
   }
 }

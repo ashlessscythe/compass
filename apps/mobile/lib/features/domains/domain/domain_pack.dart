@@ -401,6 +401,8 @@ class DomainPackVoice {
       'manual',
     ],
     this.describeKeys,
+    this.editKeys,
+    this.askPrompts = const {},
   });
 
   factory DomainPackVoice.fromJson(Map<String, dynamic> json) {
@@ -423,6 +425,14 @@ class DomainPackVoice {
       describeKeys: (json['describe'] as List<dynamic>?)
           ?.map((e) => e as String)
           .toList(),
+      editKeys: (json['edit'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
+      askPrompts: {
+        for (final MapEntry(:key, :value)
+            in (json['ask'] as Map<String, dynamic>? ?? const {}).entries)
+          key: DomainPackVoicePrompt.fromJson(value),
+      },
     );
   }
 
@@ -446,6 +456,36 @@ class DomainPackVoice {
   /// Attribute keys read aloud when describing a thing, in order. Null reads
   /// every attribute that has a value.
   final List<String>? describeKeys;
+
+  /// Attribute keys voice mode asks for, in order, when filling in a
+  /// thing's details. Null asks for every attribute but identifiers.
+  final List<String>? editKeys;
+
+  /// How to ask for a detail aloud, by attribute key ("style" → "Style or
+  /// name"). A detail without one is asked as its name.
+  final Map<String, DomainPackVoicePrompt> askPrompts;
 }
 
 enum DomainPackVoiceGrouping { noun, name }
+
+/// One way of asking for a detail, with optional wordier and shorter takes
+/// for the Slow and Fast voice settings. Written as a plain string, or as
+/// `{"normal": …, "slow": …, "fast": …}`. No trailing question mark.
+class DomainPackVoicePrompt {
+  const DomainPackVoicePrompt(this.normal, {this.slow, this.fast});
+
+  factory DomainPackVoicePrompt.fromJson(Object? json) {
+    if (json is Map<String, dynamic>) {
+      return DomainPackVoicePrompt(
+        json['normal'] as String? ?? '',
+        slow: json['slow'] as String?,
+        fast: json['fast'] as String?,
+      );
+    }
+    return DomainPackVoicePrompt(json as String? ?? '');
+  }
+
+  final String normal;
+  final String? slow;
+  final String? fast;
+}
