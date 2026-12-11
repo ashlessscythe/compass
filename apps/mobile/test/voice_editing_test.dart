@@ -299,6 +299,96 @@ void main() {
     });
   });
 
+  group('reset and too much', () {
+    test('“reset” ends a walk at any point, keeping what was saved', () async {
+      final home = _shoes();
+      final a = home.assistant();
+      await a.hear('edit the red nikes');
+      await a.hear('10');
+      expect(
+        (await a.hear('Reset')).text,
+        'Okay, starting over. What’s saved stays saved.',
+      );
+      expect(a.isAsking, isFalse);
+      expect(home.get('Red Nikes').metadata['size'], '10');
+      // Never taken as a value.
+      expect(home.get('Red Nikes').metadata['style'], isNull);
+    });
+
+    test(
+      '“no no, start over” clears a choice; what follows still runs',
+      () async {
+        final home = _shoes();
+        final a = home.assistant();
+        await a.hear('update the shoes');
+        expect(a.isAsking, isTrue);
+        final reply = await a.hear('no no, start over. Where am I?');
+        expect(reply.text, startsWith('Okay, starting over. We’re at the top'));
+        expect(a.isAsking, isFalse);
+      },
+    );
+
+    test('reset wording follows the style', () async {
+      final home = _shoes();
+      expect(
+        (await home.assistant(style: VoiceStyle.fast).hear('reset')).text,
+        'Reset.',
+      );
+      expect(
+        (await home.assistant(style: VoiceStyle.slow).hear('start over')).text,
+        'Okay, let’s start over. What would you like to do?',
+      );
+    });
+
+    test('too many commands at once: says so and does none', () async {
+      final home = _shoes();
+      final a = home.assistant();
+      expect(
+        (await a.hear(
+          'Go to the closet. What do you see. Where are my red nikes. '
+          'Update the loafers.',
+        )).text,
+        'That’s a lot at once. Try one thing at a time.',
+      );
+      expect(a.focus, isNull);
+      expect(a.isAsking, isFalse);
+    });
+
+    test('too many things to add at once', () async {
+      final home = _shoes();
+      final a = home.assistant(style: VoiceStyle.fast);
+      expect(
+        (await a.hear(
+          'add a hat, a scarf, a belt, a tie, a sock, a glove, a cap, '
+          'a vest and a coat',
+        )).text,
+        'Too many. Up to 8 at a time.',
+      );
+    });
+
+    test('a long rambling turn is too much', () async {
+      final home = _shoes();
+      final a = home.assistant();
+      final ramble = List.filled(45, 'shoe').join(' ');
+      expect(
+        (await a.hear(ramble)).text,
+        'That’s a lot at once. Try one thing at a time.',
+      );
+    });
+
+    test('a long description mid-walk is fine', () async {
+      final home = _shoes();
+      final a = home.assistant(style: VoiceStyle.fast);
+      await a.hear('edit the loafers');
+      await a.hear('skip');
+      await a.hear('skip');
+      await a.hear('skip');
+      final long =
+          'The left heel is worn down ${List.filled(40, 'a bit').join(' ')}';
+      expect((await a.hear(long)).text, 'Anything else?');
+    });
+  });
+
   group('speaking styles', () {
     test('Slow says full sentences', () async {
       final home = _shoes();

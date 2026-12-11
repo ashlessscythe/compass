@@ -449,6 +449,29 @@ String? parseEditRequest(String lower) {
   return _isPointing(subject) ? 'it' : subject;
 }
 
+final _reset = RegExp(
+  r'^(?:(?:no|okay|ok|wait|hold on|just|please|let'
+  "'"
+  r's|lets)\s+)*'
+  r'(?:reset|reset everything|reset it|start over|start again|'
+  r'start from scratch|begin again|from the top|restart)(?:\s+please)?$',
+);
+
+/// "Reset", "start over", "no no, start over": clears whatever voice mode
+/// was in the middle of. Never a value for a detail.
+bool isVoiceReset(String sentence) => _reset.hasMatch(
+  cleanVoiceText(
+        sentence,
+      )
+      .toLowerCase()
+      .replaceAll(RegExp(r'[,.!?;:]'), ' ')
+      .trim()
+      .replaceAll(
+        RegExp(r'\s+'),
+        ' ',
+      ),
+);
+
 /// A clear yes or no, or null when the words are neither (or more than a
 /// short reply, like "yeah, I'll be right there").
 bool? parseYesNo(String sentence) {
