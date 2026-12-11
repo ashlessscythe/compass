@@ -99,17 +99,19 @@ Future<void> openQuickAdd(
   final parents = outcome.created - outcome.names.length;
   final extra = parents > 0 ? ' (+$parents new along the way)' : '';
   final what = outcome.isList ? _joinNames(outcome.names) : outcome.name;
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text('Added $what$where$extra'),
-      action: openRoute == null
-          ? null
-          : SnackBarAction(
-              label: 'Open',
-              onPressed: () => context.push(openRoute!),
-            ),
-    ),
-  );
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text('Added $what$where$extra'),
+        action: openRoute == null
+            ? null
+            : SnackBarAction(
+                label: 'Open',
+                onPressed: () => context.push(openRoute!),
+              ),
+      ),
+    );
 }
 
 /// "Bracelet, Ring and Pendant".
@@ -135,6 +137,8 @@ class QuickAddSheet extends HookConsumerWidget {
     final showHelp = useState(false);
     final pins = useState<Map<int, String>>(const {});
     final busy = useState(false);
+    // Where the user tapped to put things, overriding the page.
+    final picked = useState<QuickAddNode?>(null);
     useListenable(controller);
 
     final locations =
@@ -143,15 +147,56 @@ class QuickAddSheet extends HookConsumerWidget {
         ref.watch(containersListProvider).valueOrNull ??
         const <graph.Container>[];
     final moduleId = ref.watch(activeModuleIdProvider);
+    final allAssets = ref.watch(assetsListProvider).valueOrNull ?? const [];
+    final counts = useMemoized(() {
+      final out = <String, int>{};
+      for (final a in allAssets) {
+        final key = a.containerId != null
+            ? 'container:${a.containerId}'
+            : a.locationId != null
+            ? 'place:${a.locationId}'
+            : null;
+        if (key != null) {
+          out[key] = (out[key] ?? 0) + 1;
+        }
+      }
+      return out;
+    }, [allAssets]);
 
     final resolver = useMemoized(
       () => QuickAddResolver(locations: locations, containers: containers),
       [locations, containers],
     );
+    final where = picked.value;
+    final effectiveScope = where == null
+        ? scope
+        : where.kind == QuickAddNodeKind.container
+        ? QuickAddScope(containerId: where.id)
+        : QuickAddScope(locationId: where.id);
     final command = parseQuickAdd(controller.text);
     final plan = command == null
         ? null
-        : resolver.resolve(command, scope: scope, pins: pins.value);
+        : resolver.resolve(command, scope: effectiveScope, pins: pins.value);
+    final whereChoices = resolver.allNodes;
+
+    Future<void> searchWhere() async {
+      final key = await pickMoveDestination(
+        context,
+        title: 'Where should it go?',
+        destinations: [
+          for (final node in whereChoices)
+            MoveDestination(
+              key: node.key,
+              label: node.name,
+              subtitle: node.path,
+              icon: _nodeIcon(node.kind),
+            ),
+        ],
+      );
+      if (key != null) {
+        picked.value = whereChoices.firstWhere((n) => n.key == key.key);
+      }
+    }
 
     final names = useMemoized(
       () => _relevantNames(scope, locations, containers),
@@ -163,9 +208,17 @@ class QuickAddSheet extends HookConsumerWidget {
       moduleId: moduleId,
     );
 
-    final here = scope.containerId != null
-        ? containers.where((c) => c.id == scope.containerId).firstOrNull?.name
-        : locations.where((l) => l.id == scope.locationId).firstOrNull?.name;
+    final here =
+        where?.name ??
+        (scope.containerId != null
+            ? containers
+                  .where((c) => c.id == scope.containerId)
+                  .firstOrNull
+                  ?.name
+            : locations
+                  .where((l) => l.id == scope.locationId)
+                  .firstOrNull
+                  ?.name);
 
     void setText(String value) {
       controller.value = TextEditingValue(
@@ -186,14 +239,14 @@ class QuickAddSheet extends HookConsumerWidget {
         final step = current.steps.firstWhere(
           (s) => s.status == QuickAddStepStatus.choose,
         );
-        final picked = await _pick(context, step);
+        final picked = await _pick(context, step, counts);
         if (picked == null || !context.mounted) {
           return;
         }
         pins.value = {...pins.value, step.segment: picked};
         current = resolver.resolve(
           current.command,
-          scope: scope,
+          scope: effectiveScope,
           pins: pins.value,
         );
       }
@@ -246,7 +299,7 @@ class QuickAddSheet extends HookConsumerWidget {
     }
 
     Future<void> pickStep(QuickAddStep step) async {
-      final picked = await _pick(context, step);
+      final picked = await _pick(context, step, counts);
       if (picked != null) {
         pins.value = {...pins.value, step.segment: picked};
       }
@@ -352,12 +405,24 @@ class QuickAddSheet extends HookConsumerWidget {
             ],
             if (plan != null) ...[
               const SizedBox(height: AppSpacing.md),
-              _PlanPreview(plan: plan, onPick: pickStep),
+              _PlanPreview(
+                plan: plan,
+                onPick: pickStep,
+                recent: whereChoices
+                    .where((n) => n.kind == QuickAddNodeKind.container)
+                    .take(4)
+                    .toList(growable: false),
+                onWhere: (node) => picked.value = node,
+                onSearchWhere: searchWhere,
+                counts: counts,
+                onChoose: (step, node) =>
+                    pins.value = {...pins.value, step.segment: node.key},
+              ),
             ],
-            if (plan?.problem != null) ...[
+            if (plan?.problem != null && !plan!.needsWhere) ...[
               const SizedBox(height: AppSpacing.sm),
               Text(
-                plan!.problem!,
+                plan.problem!,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: scheme.error,
                 ),
@@ -385,6 +450,9 @@ class QuickAddSheet extends HookConsumerWidget {
 }
 
 String _buttonLabel(QuickAddPlan? plan) {
+  if (plan != null && plan.needsWhere) {
+    return 'Pick where first';
+  }
   if (plan == null || !plan.canRun) {
     return 'Add';
   }
@@ -425,21 +493,49 @@ IconData _buttonIcon(QuickAddPlan? plan) {
   return Icons.check;
 }
 
-Future<String?> _pick(BuildContext context, QuickAddStep step) async {
+Future<String?> _pick(
+  BuildContext context,
+  QuickAddStep step,
+  Map<String, int> counts,
+) async {
   final picked = await pickMoveDestination(
     context,
-    title: 'Which ${step.name.toLowerCase()}?',
+    title:
+        'You have ${step.candidates.length} '
+        '${_plural(step.name.toLowerCase())}. Which one?',
     destinations: [
       for (final node in step.candidates)
         MoveDestination(
           key: node.key,
           label: node.name,
-          subtitle: node.path,
+          subtitle: _withCount(node.path, counts[node.key]),
           icon: _nodeIcon(node.kind),
         ),
     ],
   );
   return picked?.key;
+}
+
+String _plural(String noun) {
+  if (noun.endsWith('s') || noun.endsWith('x') || noun.endsWith('ch')) {
+    return '${noun}es';
+  }
+  return '${noun}s';
+}
+
+String _withCount(String text, int? count) {
+  if (count == null || count == 0) {
+    return '$text · empty';
+  }
+  return '$text · $count ${count == 1 ? 'item' : 'items'}';
+}
+
+/// "Bedroom / Dresser" for "Bedroom / Dresser / Drawer": where it sits.
+String _parentPath(QuickAddNode node) {
+  final parts = node.path.split(' / ');
+  return parts.length > 1
+      ? parts.sublist(0, parts.length - 1).join(' › ')
+      : 'Top level';
 }
 
 IconData _nodeIcon(QuickAddNodeKind kind) => switch (kind) {
@@ -547,6 +643,10 @@ class _HelpPanel extends StatelessWidget {
                     'you pick one.',
               ),
               line(
+                'Two with one name? ',
+                'You pick, or say it up front: “to the drawer in the garage”.',
+              ),
+              line(
                 'No “in”? ',
                 'It goes on the page you opened this from.',
               ),
@@ -561,16 +661,83 @@ class _HelpPanel extends StatelessWidget {
 /// Live read-back of the sentence: the path, outermost first, then the new
 /// thing, with what will be created marked.
 class _PlanPreview extends StatelessWidget {
-  const _PlanPreview({required this.plan, required this.onPick});
+  const _PlanPreview({
+    required this.plan,
+    required this.onPick,
+    required this.recent,
+    required this.onWhere,
+    required this.onSearchWhere,
+    required this.counts,
+    required this.onChoose,
+  });
+
+  /// Items in each place or container, by [QuickAddNode.key].
+  final Map<String, int> counts;
+  final void Function(QuickAddStep step, QuickAddNode node) onChoose;
 
   final QuickAddPlan plan;
   final ValueChanged<QuickAddStep> onPick;
 
+  /// Containers to offer when the sentence doesn't say where.
+  final List<QuickAddNode> recent;
+  final ValueChanged<QuickAddNode> onWhere;
+  final VoidCallback onSearchWhere;
+
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final rows = <Widget>[];
     var depth = 0;
+
+    if (plan.needsWhere) {
+      rows.add(
+        Padding(
+          key: const Key('quick_add_where'),
+          padding: const EdgeInsets.only(top: 5, bottom: AppSpacing.xs),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Icons.help_outline,
+                    size: 18,
+                    color: scheme.tertiary,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Text(
+                    'Where should ${plan.command.isList ? 'they' : 'it'} go?',
+                    style: theme.textTheme.titleSmall,
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  for (final node in recent)
+                    ActionChip(
+                      avatar: Icon(_nodeIcon(node.kind), size: 16),
+                      label: Text(node.name),
+                      tooltip: node.path,
+                      onPressed: () => onWhere(node),
+                    ),
+                  ActionChip(
+                    key: const Key('quick_add_where_search'),
+                    avatar: const Icon(Icons.search, size: 16),
+                    label: const Text('Search…'),
+                    onPressed: onSearchWhere,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+      depth = 1;
+    }
 
     if (plan.anchor != null &&
         (plan.steps.isEmpty ||
@@ -580,8 +747,9 @@ class _PlanPreview extends StatelessWidget {
           depth: depth++,
           icon: _nodeIcon(plan.anchor!.kind),
           name: plan.anchor!.name,
-          tag: 'Here',
+          tag: 'Here · change',
           tagTone: _TagTone.quiet,
+          onTap: onSearchWhere,
         ),
       );
     }
@@ -605,13 +773,47 @@ class _PlanPreview extends StatelessWidget {
                 : 'New container',
             tagTone: _TagTone.create,
           ),
-          QuickAddStepStatus.choose => _PreviewRow(
-            depth: depth,
-            icon: Icons.call_split,
-            name: step.name,
-            tag: '${step.candidates.length} matches · pick',
-            tagTone: _TagTone.choose,
-            onTap: () => onPick(step),
+          QuickAddStepStatus.choose => Padding(
+            key: const Key('quick_add_choose'),
+            padding: EdgeInsets.only(
+              left: (depth * 14).toDouble().clamp(0, 70),
+              top: 5,
+              bottom: AppSpacing.xs,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.call_split, size: 18, color: scheme.tertiary),
+                    const SizedBox(width: AppSpacing.xs),
+                    Expanded(
+                      child: Text(
+                        'You have ${step.candidates.length} '
+                        '${_plural(step.name.toLowerCase())}. Which one?',
+                        style: theme.textTheme.titleSmall,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: [
+                    for (final node in step.candidates)
+                      ActionChip(
+                        avatar: Icon(_nodeIcon(node.kind), size: 16),
+                        label: Text(
+                          _withCount(_parentPath(node), counts[node.key]),
+                        ),
+                        tooltip: node.path,
+                        onPressed: () => onChoose(step, node),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
           QuickAddStepStatus.pending => _PreviewRow(
             depth: depth,

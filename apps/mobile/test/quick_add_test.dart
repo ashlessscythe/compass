@@ -193,6 +193,35 @@ void main() {
       expect(pinned.target.node!.id, 'c2');
     });
 
+    test('three drawers: ask, unless the sentence says which', () {
+      final garage = _place('g', 'Garage');
+      final drawers = [
+        _box('d1', 'Drawer', place: 'b'),
+        _box('dr', 'Dresser', place: 'b'),
+        _box('d2', 'Drawer', parent: 'dr'),
+        _box('d3', 'Drawer', place: 'g'),
+      ];
+      final ask = plan(
+        'add a ring to the drawer',
+        places: [bedroom, garage],
+        boxes: drawers,
+      );
+      expect(ask.steps.single.candidates, hasLength(3));
+      final direct = plan(
+        'add a ring to the drawer in the garage',
+        places: [bedroom, garage],
+        boxes: drawers,
+      );
+      expect(direct.needsChoice, isFalse);
+      expect(direct.target.node!.id, 'd3');
+      final dresser = plan(
+        'add a ring to the drawer in the dresser',
+        places: [bedroom, garage],
+        boxes: drawers,
+      );
+      expect(dresser.target.node!.id, 'd2');
+    });
+
     test('the current page breaks a tie', () {
       final p = plan(
         'add my ring to the red crate',
