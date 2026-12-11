@@ -1,7 +1,7 @@
 {
   "id": "jewelry",
   "moduleId": "jewelry",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "displayName": "Jewelry",
   "description": "Track rings, necklaces, watches, and every other piece: metal, stones, appraisals, and exactly where each one is kept.",
   "tagline": "Know where every piece is.",
@@ -712,8 +712,37 @@
       "size",
       "appraisalValue"
     ],
-    "edit": ["category", "material", "gemstone", "size", "style", "maker", "condition"],
+    "edit": [
+      "category",
+      "material",
+      "gemstone",
+      "size",
+      "style",
+      "maker",
+      "condition",
+      "notes"
+    ],
     "ask": {
+      "category": {
+        "normal": "What kind of piece",
+        "slow": "What kind of piece is it, like a ring or a necklace",
+        "fast": "Kind"
+      },
+      "material": {
+        "normal": "What metal",
+        "slow": "What's it made of, like 14K gold or sterling silver",
+        "fast": "Metal"
+      },
+      "gemstone": {
+        "normal": "Any stones",
+        "slow": "Does it have any stones, like a diamond or a pearl",
+        "fast": "Stones"
+      },
+      "size": {
+        "normal": "Size or length",
+        "slow": "What size or length is it",
+        "fast": "Size"
+      },
       "style": {
         "normal": "Style or name",
         "slow": "What style is it, or does it have a name",
@@ -724,10 +753,20 @@
         "slow": "Who made it",
         "fast": "Maker"
       },
-      "size": {
-        "normal": "Size or length",
-        "slow": "What size or length is it",
-        "fast": "Size"
+      "condition": {
+        "normal": "Condition",
+        "slow": "What condition is it in, from new to needs repair",
+        "fast": "Condition"
+      },
+      "notes": {
+        "normal": "Any wear, engraving or story",
+        "slow": "Anything to note, like scratches, a loose stone, an engraving or where it came from",
+        "fast": "Notes"
+      },
+      "more": {
+        "normal": "Anything else",
+        "slow": "Anything else, like a hallmark or an appraisal",
+        "fast": "More"
       }
     }
   }

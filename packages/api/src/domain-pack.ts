@@ -103,7 +103,11 @@ export interface DomainPackVoice {
   describe?: string[];
   /** Attribute keys voice mode asks for when filling in details, in order. */
   edit?: string[];
-  /** How to ask for a detail aloud, by attribute key, without "?". */
+  /**
+   * How to ask for a detail aloud, by attribute key, without "?". Also
+   * `notes` (the closing description question; put "notes" in `edit` to
+   * place it) and `more` (the final "Anything else?").
+   */
   ask?: Record<string, string | DomainPackVoicePrompt>;
 }
 
