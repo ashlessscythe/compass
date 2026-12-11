@@ -115,18 +115,11 @@ class PlatformVoiceIO implements VoiceIO {
         return false;
       }
       await _tts.awaitSpeakCompletion(true);
+      await _tts.setVolume(1);
       if (defaultTargetPlatform == TargetPlatform.iOS) {
-        // Speak through the loudspeaker while the mic stays available.
-        await _tts.setSharedInstance(true);
-        await _tts.setIosAudioCategory(
-          IosTextToSpeechAudioCategory.playAndRecord,
-          [
-            IosTextToSpeechAudioCategoryOptions.defaultToSpeaker,
-            IosTextToSpeechAudioCategoryOptions.allowBluetooth,
-            IosTextToSpeechAudioCategoryOptions.allowBluetoothA2DP,
-          ],
-          IosTextToSpeechAudioMode.voicePrompt,
-        );
+        // The session is handed back and forth with the recogniser, so
+        // the voice re-claims it before each reply (see [speak]).
+        await _tts.autoStopSharedSession(false);
       }
       _ready = true;
       return true;
@@ -181,15 +174,15 @@ class PlatformVoiceIO implements VoiceIO {
         cancelOnError: true,
         listenMode: ListenMode.dictation,
         listenFor: const Duration(seconds: 60),
-        // Long enough for a thinking pause mid-sentence ("add three
-        // rings… a diamond…") without cutting off.
+        // Short, so replies come quickly; a pause that leaves a sentence
+        // hanging ("add a ring and…") keeps listening (VoiceSession).
         pauseFor: endOfSpeechPause,
       ),
     );
   }
 
   /// Silence that ends a turn.
-  static const endOfSpeechPause = Duration(milliseconds: 3200);
+  static const endOfSpeechPause = Duration(milliseconds: 1800);
 
   @override
   Future<void> stopListening() async {
@@ -201,6 +194,25 @@ class PlatformVoiceIO implements VoiceIO {
 
   @override
   Future<void> speak(String text) async {
+    // Replies were silent on iPhone: when listening stops, the recogniser
+    // restores the old audio category and deactivates the shared audio
+    // session, sometimes just after the reply started. So make sure it
+    // has finished, then take the session back for the loudspeaker.
+    if (_speech.isListening) {
+      await _speech.stop();
+    }
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      await _tts.setIosAudioCategory(
+        IosTextToSpeechAudioCategory.playAndRecord,
+        [
+          IosTextToSpeechAudioCategoryOptions.defaultToSpeaker,
+          IosTextToSpeechAudioCategoryOptions.allowBluetooth,
+          IosTextToSpeechAudioCategoryOptions.allowBluetoothA2DP,
+        ],
+      );
+      await _tts.setSharedInstance(true);
+    }
     await _tts.speak(text);
   }
 

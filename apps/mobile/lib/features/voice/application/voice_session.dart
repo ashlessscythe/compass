@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:compass/features/voice/application/voice_io.dart';
 import 'package:compass/features/voice/domain/voice_assistant.dart';
+import 'package:compass/features/voice/domain/voice_language.dart';
 import 'package:flutter/foundation.dart';
 
 enum VoicePhase { starting, listening, thinking, speaking, paused, typing }
@@ -70,7 +71,7 @@ class VoiceSession extends ChangeNotifier {
     if (_disposed || !speechAvailable) {
       return;
     }
-    partial = '';
+    partial = _carry;
     _set(VoicePhase.listening);
     try {
       await io.listen(onHeard: _onHeard, onEnd: _onListenEnd);
@@ -79,21 +80,45 @@ class VoiceSession extends ChangeNotifier {
     }
   }
 
+  /// What was said before a pause that left the sentence hanging ("add a
+  /// ring and…"); the next stretch of speech is added to it.
+  String _carry = '';
+  int _carries = 0;
+
   void _onHeard(VoiceHeard heard) {
     if (_disposed) {
       return;
     }
-    partial = heard.words;
+    final words = '$_carry ${heard.words}'.trim();
+    partial = words;
     notifyListeners();
-    if (heard.isFinal) {
-      final lowConfidence =
-          heard.confidence > 0 && heard.confidence < minConfidence;
-      unawaited(handle(heard.words, misheard: lowConfidence));
+    if (!heard.isFinal) {
+      return;
     }
+    // A short pause ends a turn quickly, but not mid-sentence.
+    if (looksUnfinished(words) && _carries < 2) {
+      _carry = words;
+      _carries++;
+      unawaited(_listen());
+      return;
+    }
+    _carry = '';
+    _carries = 0;
+    final lowConfidence =
+        heard.confidence > 0 && heard.confidence < minConfidence;
+    unawaited(handle(words, misheard: lowConfidence));
   }
 
   void _onListenEnd() {
     if (_disposed || _busy) {
+      return;
+    }
+    // Nothing more after a hanging sentence: take what was said.
+    if (_carry.isNotEmpty) {
+      final words = _carry;
+      _carry = '';
+      _carries = 0;
+      unawaited(handle(words));
       return;
     }
     // Silence: keep listening in hands-free mode, else wait for a tap.

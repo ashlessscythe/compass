@@ -492,3 +492,53 @@ int? parseOrdinal(String sentence) {
   }
   return null;
 }
+
+/// Words a sentence doesn't end on: "add a ring and…", "put it in the…".
+const _hangingWords = {
+  'and',
+  'or',
+  'plus',
+  'a',
+  'an',
+  'the',
+  'my',
+  'our',
+  'some',
+  'to',
+  'in',
+  'into',
+  'inside',
+  'on',
+  'onto',
+  'under',
+  'at',
+  'with',
+  'of',
+  'then',
+  'called',
+  'named',
+  'um',
+  'uh',
+  'umm',
+  'uhh',
+  "what's",
+  'whats',
+  'where',
+  'is',
+};
+
+/// Whether [heard] stops mid-sentence, so a pause shouldn't end the turn.
+bool looksUnfinished(String heard) {
+  final text = heard.trim();
+  if (text.isEmpty) {
+    return false;
+  }
+  if (RegExp(r'[,:;]$').hasMatch(text)) {
+    return true;
+  }
+  if (RegExp(r'[.?!]$').hasMatch(text)) {
+    return false;
+  }
+  final last = text.split(RegExp(r'\s+')).last.toLowerCase();
+  return _hangingWords.contains(last);
+}
