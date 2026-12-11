@@ -1,11 +1,21 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:compass/core/domain/entities/container.dart';
 import 'package:compass/core/domain/entities/location.dart';
+import 'package:compass/features/domains/domain/domain_pack.dart';
 import 'package:compass/features/quick_add/domain/quick_add_parser.dart';
 import 'package:compass/features/quick_add/domain/quick_add_resolver.dart';
 import 'package:compass/features/quick_add/domain/quick_add_suggestions.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _t = DateTime.utc(2026);
+
+/// The bundled pack's voice section, so tiles come from the manifest.
+DomainPackVoice _packVoice(String id) => DomainPack.fromJson(
+  jsonDecode(File('assets/domains/$id/v1.json').readAsStringSync())
+      as Map<String, dynamic>,
+).voice;
 
 Location _place(String id, String name, {String? parent, String? path}) =>
     Location(
@@ -309,7 +319,7 @@ void main() {
 
   group('quickAddSuggestions', () {
     test('starts with verbs', () {
-      final chips = quickAddSuggestions('', moduleId: 'jewelry');
+      final chips = quickAddSuggestions('', voice: _packVoice('jewelry'));
       expect(chips.map((c) => c.result), contains('make a '));
       expect(chips.map((c) => c.label), contains('add my necklace to…'));
     });
@@ -326,9 +336,12 @@ void main() {
     });
 
     test('MTG starters say "this" and suggest card names', () {
-      final chips = quickAddSuggestions('', moduleId: 'mtg');
+      final chips = quickAddSuggestions('', voice: _packVoice('mtg'));
       expect(chips.map((c) => c.label), contains('add this Sol Ring to…'));
-      final nouns = quickAddSuggestions('add this ', moduleId: 'mtg');
+      final nouns = quickAddSuggestions(
+        'add this ',
+        voice: _packVoice('mtg'),
+      );
       expect(nouns.first.result, 'add this Sol Ring ');
     });
 

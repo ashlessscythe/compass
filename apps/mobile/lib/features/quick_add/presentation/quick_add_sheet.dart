@@ -9,11 +9,13 @@ import 'package:compass/features/catalog/application/catalog_prefs.dart';
 import 'package:compass/features/catalog/application/catalog_providers.dart';
 import 'package:compass/features/containers/application/container_service.dart';
 import 'package:compass/features/domains/application/domain_pack_registry.dart';
+import 'package:compass/features/domains/domain/domain_pack.dart';
 import 'package:compass/features/locations/application/location_service.dart';
 import 'package:compass/features/quick_add/application/quick_add_service.dart';
 import 'package:compass/features/quick_add/domain/quick_add_parser.dart';
 import 'package:compass/features/quick_add/domain/quick_add_resolver.dart';
 import 'package:compass/features/quick_add/domain/quick_add_suggestions.dart';
+import 'package:compass/features/voice/presentation/voice_mode_page.dart';
 import 'package:compass/routing/routes.dart';
 import 'package:compass/theme/app_spacing.dart';
 import 'package:compass/widgets/graph_tile.dart';
@@ -29,7 +31,8 @@ const quickAddSheetKey = Key('quick_add_sheet');
 const quickAddFieldKey = Key('quick_add_field');
 const quickAddSubmitKey = Key('quick_add_submit');
 
-/// The "Quick add" button pages put in their corner.
+/// The "Quick add" button pages put in their corner, with the voice mode
+/// mic above it.
 class QuickAddButton extends StatelessWidget {
   const QuickAddButton({required this.scope, super.key});
 
@@ -37,12 +40,26 @@ class QuickAddButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FloatingActionButton.extended(
-      key: const Key('quick_add_button'),
-      heroTag: null,
-      onPressed: () => openQuickAdd(context, scope: scope),
-      icon: const Icon(Icons.bolt),
-      label: const Text('Quick add'),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        FloatingActionButton.small(
+          key: voiceModeButtonKey,
+          heroTag: null,
+          tooltip: 'Voice mode',
+          onPressed: () => openVoiceMode(context, scope: scope),
+          child: const Icon(Icons.mic_none),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        FloatingActionButton.extended(
+          key: const Key('quick_add_button'),
+          heroTag: null,
+          onPressed: () => openQuickAdd(context, scope: scope),
+          icon: const Icon(Icons.bolt),
+          label: const Text('Quick add'),
+        ),
+      ],
     );
   }
 }
@@ -114,6 +131,31 @@ Future<void> openQuickAdd(
     );
 }
 
+/// Looks new items up in the pack's catalog (Scryfall for cards) in the
+/// background; pages fill in when a match lands, and a typed name takes the
+/// catalog's spelling.
+void matchNewItemsInBackground(
+  WidgetRef ref,
+  QuickAddOutcome outcome,
+  DomainPack? pack,
+) {
+  if (outcome.assets.isEmpty ||
+      pack?.providers.catalog?.id != 'scryfall' ||
+      !ref.read(catalogEnabledProvider)) {
+    return;
+  }
+  final matcher = ref.read(cardMatchServiceProvider);
+  final assets = ref.read(assetServiceProvider);
+  unawaited(() async {
+    for (final asset in outcome.assets) {
+      final printing = (await matcher.matchAsset(asset)).valueOrNull;
+      if (printing != null && printing.name != asset.name) {
+        await assets.renameAsset(id: asset.id, name: printing.name);
+      }
+    }
+  }());
+}
+
 /// "Bracelet, Ring and Pendant".
 String _joinNames(List<String> names) {
   if (names.length < 2) {
@@ -147,6 +189,14 @@ class QuickAddSheet extends HookConsumerWidget {
         ref.watch(containersListProvider).valueOrNull ??
         const <graph.Container>[];
     final moduleId = ref.watch(activeModuleIdProvider);
+    final activePack = moduleId == null
+        ? null
+        : ref
+              .watch(domainPackRegistryProvider)
+              .valueOrNull
+              ?.packForModule(
+                moduleId,
+              );
     final allAssets = ref.watch(assetsListProvider).valueOrNull ?? const [];
     final counts = useMemoized(() {
       final out = <String, int>{};
@@ -205,7 +255,7 @@ class QuickAddSheet extends HookConsumerWidget {
     final chips = quickAddSuggestions(
       controller.text,
       names: names,
-      moduleId: moduleId,
+      voice: activePack?.voice ?? DomainPackVoice.fallback,
     );
 
     final here =
@@ -254,12 +304,7 @@ class QuickAddSheet extends HookConsumerWidget {
         return;
       }
       busy.value = true;
-      final pack = moduleId == null
-          ? null
-          : ref
-                .read(domainPackRegistryProvider)
-                .valueOrNull
-                ?.packForModule(moduleId);
+      final pack = activePack;
       final result = await ref
           .read(quickAddServiceProvider)
           .run(
@@ -276,22 +321,7 @@ class QuickAddSheet extends HookConsumerWidget {
         showFailureSnackBar(context, result.failureOrNull!.message);
         return;
       }
-      if (outcome.assets.isNotEmpty &&
-          moduleId == 'mtg' &&
-          ref.read(catalogEnabledProvider)) {
-        // Look the cards up on Scryfall in the background; pages fill in
-        // when a match lands, and a typed name takes the card's spelling.
-        final matcher = ref.read(cardMatchServiceProvider);
-        final assets = ref.read(assetServiceProvider);
-        unawaited(() async {
-          for (final asset in outcome.assets) {
-            final printing = (await matcher.matchAsset(asset)).valueOrNull;
-            if (printing != null && printing.name != asset.name) {
-              await assets.renameAsset(id: asset.id, name: printing.name);
-            }
-          }
-        }());
-      }
+      matchNewItemsInBackground(ref, outcome, pack);
       if (!context.mounted) {
         return;
       }

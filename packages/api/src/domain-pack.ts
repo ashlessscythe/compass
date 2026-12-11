@@ -84,6 +84,23 @@ export interface DomainPack {
   csvImport: DomainPackCsvImport;
   csvExport: DomainPackCsvExport;
   providers: DomainPackProviders;
+  /** How quick add and voice mode talk about this pack's things. */
+  voice?: DomainPackVoice;
+}
+
+/** Words and reading rules for quick add and voice mode. */
+export interface DomainPackVoice {
+  /** What one thing is called aloud: "card", "piece". */
+  itemNoun?: string;
+  itemNounPlural?: string;
+  /** "my ring" vs "this Sol Ring". */
+  owner?: string;
+  /** Sum up lists by last word ("3 rings") or by full name. */
+  groupBy?: "noun" | "name";
+  /** Sample names for quick add tiles. */
+  exampleItems?: string[];
+  /** Attribute keys read aloud when describing a thing, in order. */
+  describe?: string[];
 }
 
 export interface DomainPackSummary {
