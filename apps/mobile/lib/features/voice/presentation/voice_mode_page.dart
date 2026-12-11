@@ -30,20 +30,25 @@ const voiceModeButtonKey = Key('voice_mode_button');
 const voiceModePageKey = Key('voice_mode_page');
 const voiceTypeFieldKey = Key('voice_type_field');
 const voiceMicKey = Key('voice_mic');
+const voiceListenAgainKey = Key('voice_listen_again');
 
 /// Opens voice mode from a page, then lands on wherever the conversation
 /// ended up ("go to the bedroom"), if that's somewhere else.
+///
+/// With [editAssetId] (the mic on an item's page) it starts straight away
+/// on that item's details, and stays on the item's page afterwards.
 Future<void> openVoiceMode(
   BuildContext context, {
   QuickAddScope scope = const QuickAddScope.home(),
+  String? editAssetId,
 }) async {
   final end = await Navigator.of(context).push<QuickAddNode?>(
     MaterialPageRoute(
       fullscreenDialog: true,
-      builder: (_) => VoiceModePage(scope: scope),
+      builder: (_) => VoiceModePage(scope: scope, editAssetId: editAssetId),
     ),
   );
-  if (end == null || !context.mounted) {
+  if (end == null || editAssetId != null || !context.mounted) {
     return;
   }
   final here = end.id == scope.containerId || end.id == scope.locationId;
@@ -60,9 +65,12 @@ Future<void> openVoiceMode(
 /// Hands-free assistant: speaks and captions each turn, listens again, and
 /// adds, finds and describes things by voice.
 class VoiceModePage extends HookConsumerWidget {
-  const VoiceModePage({required this.scope, super.key});
+  const VoiceModePage({required this.scope, this.editAssetId, super.key});
 
   final QuickAddScope scope;
+
+  /// Start by filling in this item's details.
+  final String? editAssetId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -109,9 +117,13 @@ class VoiceModePage extends HookConsumerWidget {
           ? world.nodeFor(QuickAddNodeKind.place, scope.locationId!)
           : null;
       late final VoiceSession s;
+      final editing = editAssetId == null
+          ? null
+          : world.assets.where((a) => a.id == editAssetId).firstOrNull;
       final assistant = VoiceAssistant(
         world: readWorld,
         focus: startFocus,
+        editing: editing,
         style: ref.read(voiceStyleProvider),
         update: (id, change) =>
             ref.read(assetServiceProvider).editAsset(id: id, change: change),
@@ -440,7 +452,7 @@ class _MicDock extends HookWidget {
       VoicePhase.listening => 'Listening…',
       VoicePhase.thinking => 'Thinking…',
       VoicePhase.speaking => 'Speaking… tap to interrupt',
-      VoicePhase.paused => 'Paused. Tap the mic to talk',
+      VoicePhase.paused => 'Not listening. Tap the mic to talk',
       VoicePhase.typing => 'Speech is off, so type instead',
     };
     final reason = phase == VoicePhase.typing
@@ -531,6 +543,13 @@ class _MicDock extends HookWidget {
               color: scheme.onSurfaceVariant,
             ),
           ),
+          if (phase == VoicePhase.paused)
+            TextButton.icon(
+              key: voiceListenAgainKey,
+              onPressed: session.listenAgain,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Listen again'),
+            ),
           if (reason != null) ...[
             const SizedBox(height: AppSpacing.xxs),
             Text(

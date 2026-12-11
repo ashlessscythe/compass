@@ -46,7 +46,11 @@ class VoiceAssistant {
     this.update,
     this.focus,
     this.style = VoiceStyle.normal,
+    this.editing,
   });
+
+  /// Opened from an item's page: start on its details.
+  final Asset? editing;
 
   final VoiceWorld Function() world;
   final VoiceAddRunner add;
@@ -73,6 +77,10 @@ class VoiceAssistant {
 
   /// What it says when voice mode opens.
   String greeting() {
+    final item = editing;
+    if (item != null && update != null) {
+      return _remember(_beginEditNow(item));
+    }
     final name = focus == null ? null : spokenName(focus!.name);
     return _remember(
       style.pick(
@@ -602,7 +610,9 @@ class VoiceAssistant {
     return _beginEdit(items.single);
   }
 
-  Future<String> _beginEdit(Asset item) async {
+  Future<String> _beginEdit(Asset item) async => _beginEditNow(item);
+
+  String _beginEditNow(Asset item) {
     _lastItem = item;
     final pack = world().pack;
     final walk = _EditPending(

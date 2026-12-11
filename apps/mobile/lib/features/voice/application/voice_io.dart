@@ -48,6 +48,9 @@ abstract class VoiceIO {
   /// Speaks [text]; completes when it has been said.
   Future<void> speak(String text);
 
+  /// Whether the recogniser is running right now.
+  bool get isListening;
+
   Future<void> stopSpeaking();
 
   Future<void> dispose();
@@ -187,6 +190,9 @@ class PlatformVoiceIO implements VoiceIO {
   }
 
   @override
+  bool get isListening => _speech.isListening;
+
+  @override
   Future<void> stopListening() async {
     _onEnd = null;
     if (_speech.isListening) {
@@ -303,6 +309,9 @@ class SilentVoiceIO implements VoiceIO {
 
   @override
   Future<void> speak(String text) async {}
+
+  @override
+  bool get isListening => false;
 
   @override
   Future<void> stopSpeaking() async {}
