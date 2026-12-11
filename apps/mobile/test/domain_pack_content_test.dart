@@ -12,15 +12,19 @@ void main() {
 
   late DomainPack mtg;
   late DomainPack jewelry;
+  final packs = <String, DomainPack>{};
 
   setUpAll(() async {
-    mtg = await DomainPackLoader().loadBundled('mtg');
-    jewelry = await DomainPackLoader().loadBundled('jewelry');
+    for (final id in DomainPackLoader.bundledPackAssets.keys) {
+      packs[id] = await DomainPackLoader().loadBundled(id);
+    }
+    mtg = packs['mtg']!;
+    jewelry = packs['jewelry']!;
   });
 
-  for (final packId in ['mtg', 'jewelry']) {
+  for (final packId in DomainPackLoader.bundledPackAssets.keys) {
     test('$packId manifest references are consistent', () {
-      final pack = packId == 'mtg' ? mtg : jewelry;
+      final pack = packs[packId]!;
       final typeIds = pack.assetTypes.map((t) => t.id).toSet();
       final attrKeys = pack.attributeDefinitions.map((d) => d.key).toSet();
       final vocabularies =
@@ -35,6 +39,10 @@ void main() {
       for (final def in pack.attributeDefinitions) {
         if (def.valueType == 'enum') {
           expect(vocabularies, contains(def.vocabularyKey), reason: def.key);
+        }
+        if (def.suggestionsKey != null) {
+          expect(vocabularies, contains(def.suggestionsKey), reason: def.key);
+          expect(def.valueType, isNot('enum'), reason: def.key);
         }
       }
       for (final field in pack.csvImport.fields) {
@@ -61,6 +69,67 @@ void main() {
       expect(ids.toSet().length, ids.length);
     });
   }
+
+  for (final packId in ['clothing', 'electronics', 'tools']) {
+    test('$packId categories cover every subtype', () {
+      final pack = packs[packId]!;
+      final adapter = PackCsvAdapter(pack);
+      final mapped = <String>{};
+      for (final value in pack.controlledValues
+          .where((v) => v.vocabularyKey == '$packId.category')) {
+        final typeId = adapter.assetTypeIdForCategoryCanonical(
+          value.canonicalKey,
+        );
+        expect(typeId, isNotNull, reason: value.canonicalKey);
+        mapped.add(typeId!);
+      }
+      for (final type in pack.assetTypes) {
+        if (type.id != pack.defaultAssetTypeId) {
+          expect(mapped, contains(type.id), reason: type.id);
+        }
+      }
+      expect(pack.voice.itemNoun, isNot('thing'));
+      for (final key in [
+        ...?pack.voice.editKeys,
+        ...?pack.voice.describeKeys,
+      ]) {
+        if (key == 'notes') continue;
+        expect(pack.definitionForKey(key), isNotNull, reason: key);
+      }
+    });
+  }
+
+  test('new packs map spreadsheet text onto their options', () {
+    final clothing = packs['clothing']!;
+    final tools = packs['tools']!;
+    final electronics = packs['electronics']!;
+    expect(
+      PackCsvAdapter(clothing).assetTypeIdForCategory('T-Shirt'),
+      't_shirt',
+    );
+    expect(
+      clothing.controlledValueFor('clothing.material', 'merino')?.label,
+      'Merino',
+    );
+    expect(
+      tools.controlledValueFor('tools.condition', 'like new')?.canonicalKey,
+      'tools.condition.like_new',
+    );
+    expect(
+      electronics.controlledValueFor('electronics.status', 'Lent Out')?.label,
+      'Lent Out',
+    );
+    final result = PackCsvAdapter(tools).createParser().parse(
+      'Tool Name,Brand,Battery Platform,Serial #,Lent To\n'
+      'Hammer drill,DeWalt,DeWalt 20V MAX,SN123,Sam\n',
+    );
+    expect(result.dialectId, 'spreadsheet');
+    final row = result.rows.first;
+    expect(row.field('brand'), 'DeWalt');
+    expect(row.field('batteryPlatform'), 'DeWalt 20V MAX');
+    expect(row.field('serialNumber'), 'SN123');
+    expect(row.field('lentTo'), 'Sam');
+  });
 
   test('jewelry categories map to asset types', () {
     final adapter = PackCsvAdapter(jewelry);

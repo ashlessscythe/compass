@@ -46,6 +46,9 @@ void main() {
     await registry.initialize();
 
     expect(registry.packById('jewelry')?.version, '9.9.9');
-    expect(registry.installedPacks.length, 2);
+    expect(
+      registry.installedPacks.length,
+      DomainPackLoader.bundledPackAssets.length,
+    );
   });
 }

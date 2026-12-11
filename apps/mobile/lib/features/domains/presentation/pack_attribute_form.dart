@@ -415,6 +415,19 @@ class _PackAttributeFormState extends ConsumerState<PackAttributeForm> {
           },
         );
       default:
+        final suggestions = def.suggestionsKey == null
+            ? const <String>[]
+            : [
+                for (final option in widget.pack.controlledValues)
+                  if (option.vocabularyKey == def.suggestionsKey) option.label,
+              ];
+        if (suggestions.isNotEmpty) {
+          return SuggestingTextField(
+            controller: _textControllers[def.key]!,
+            label: '$label$unitSuffix',
+            suggestions: suggestions,
+          );
+        }
         return TextFormField(
           controller: _textControllers[def.key],
           decoration: InputDecoration(
@@ -422,5 +435,98 @@ class _PackAttributeFormState extends ConsumerState<PackAttributeForm> {
           ),
         );
     }
+  }
+}
+
+/// A free-text field that offers pack options as you type (brands, sizes):
+/// any text is kept, the list only saves typing.
+class SuggestingTextField extends StatefulWidget {
+  const SuggestingTextField({
+    required this.controller,
+    required this.label,
+    required this.suggestions,
+    super.key,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final List<String> suggestions;
+
+  @override
+  State<SuggestingTextField> createState() => _SuggestingTextFieldState();
+}
+
+class _SuggestingTextFieldState extends State<SuggestingTextField> {
+  final _focusNode = FocusNode();
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  /// Options that start with what was typed first, then ones containing it.
+  Iterable<String> _options(TextEditingValue value) {
+    final query = value.text.trim().toLowerCase();
+    if (query.isEmpty) {
+      return const [];
+    }
+    final starts = <String>[];
+    final contains = <String>[];
+    for (final option in widget.suggestions) {
+      final lower = option.toLowerCase();
+      if (lower == query) {
+        continue;
+      }
+      if (lower.startsWith(query)) {
+        starts.add(option);
+      } else if (lower.contains(query)) {
+        contains.add(option);
+      }
+    }
+    return [...starts, ...contains].take(8);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RawAutocomplete<String>(
+      textEditingController: widget.controller,
+      focusNode: _focusNode,
+      optionsBuilder: _options,
+      fieldViewBuilder: (context, controller, focusNode, onSubmitted) {
+        return TextFormField(
+          controller: controller,
+          focusNode: focusNode,
+          decoration: InputDecoration(labelText: widget.label),
+          onFieldSubmitted: (_) => onSubmitted(),
+        );
+      },
+      optionsViewBuilder: (context, onSelected, options) {
+        final theme = Theme.of(context);
+        return Align(
+          alignment: Alignment.topLeft,
+          child: Material(
+            elevation: 4,
+            color: theme.colorScheme.surfaceContainerHigh,
+            borderRadius: BorderRadius.circular(12),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 240, maxWidth: 320),
+              child: ListView(
+                padding: EdgeInsets.zero,
+                shrinkWrap: true,
+                children: [
+                  for (final option in options)
+                    ListTile(
+                      dense: true,
+                      title: Text(option),
+                      onTap: () => onSelected(option),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 }

@@ -1,0 +1,2220 @@
+{
+  "id": "tools",
+  "moduleId": "tools",
+  "version": "1.0.0",
+  "displayName": "Tools",
+  "description": "Track power tools, hand tools and gear: brand, model, battery platform, serial number, who borrowed it, and which shelf, drawer or toolbox it's in.",
+  "tagline": "Know where every tool is.",
+  "defaultAssetTypeId": "tools",
+  "assetTypes": [
+    {
+      "id": "tools",
+      "name": "Tools",
+      "moduleId": "tools",
+      "description": "Any tool, accessory or piece of shop gear"
+    },
+    {
+      "id": "power_tool",
+      "name": "Power Tool",
+      "moduleId": "tools",
+      "parentId": "tools",
+      "description": "Any corded, cordless, air or gas powered tool"
+    },
+    {
+      "id": "drill",
+      "name": "Drill",
+      "moduleId": "tools",
+      "parentId": "power_tool",
+      "description": "A drill, hammer drill or drill press"
+    },
+    {
+      "id": "impact_driver",
+      "name": "Impact Driver",
+      "moduleId": "tools",
+      "parentId": "power_tool",
+      "description": "An impact driver, impact wrench or power screwdriver"
+    },
+    {
+      "id": "circular_saw",
+      "name": "Circular Saw",
+      "moduleId": "tools",
+      "parentId": "power_tool",
+      "description": "A circular or track saw"
+    },
+    {
+      "id": "miter_saw",
+      "name": "Miter Saw",
+      "moduleId": "tools",
+      "parentId": "power_tool",
+      "description": "A miter or chop saw"
+    },
+    {
+      "id": "table_saw",
+      "name": "Table Saw",
+      "moduleId": "tools",
+      "parentId": "power_tool",
+      "description": "A table saw"
+    },
+    {
+      "id": "jigsaw",
+      "name": "Jigsaw",
+      "moduleId": "tools",
+      "parentId": "power_tool",
+      "description": "A jigsaw"
+    },
+    {
+      "id": "reciprocating_saw",
+      "name": "Reciprocating Saw",
+      "moduleId": "tools",
+      "parentId": "power_tool",
+      "description": "A reciprocating saw"
+    },
+    {
+      "id": "band_saw",
+      "name": "Band Saw",
+      "moduleId": "tools",
+      "parentId": "power_tool",
+      "description": "A band or scroll saw"
+    },
+    {
+      "id": "grinder",
+      "name": "Grinder",
+      "moduleId": "tools",
+      "parentId": "power_tool",
+      "description": "An angle, bench or die grinder"
+    },
+    {
+      "id": "sander",
+      "name": "Sander",
+      "moduleId": "tools",
+      "parentId": "power_tool",
+      "description": "An orbital, belt, disc or detail sander"
+    },
+    {
+      "id": "router",
+      "name": "Router",
+      "moduleId": "tools",
+      "parentId": "power_tool",
+      "description": "A router or trim router"
+    },
+    {
+      "id": "planer",
+      "name": "Planer",
+      "moduleId": "tools",
+      "parentId": "power_tool",
+      "description": "A planer or jointer"
+    },
+    {
+      "id": "oscillating_tool",
+      "name": "Oscillating Tool",
+      "moduleId": "tools",
+      "parentId": "power_tool",
+      "description": "An oscillating multi-tool or rotary tool"
+    },
+    {
+      "id": "nailer",
+      "name": "Nailer / Stapler",
+      "moduleId": "tools",
+      "parentId": "power_tool",
+      "description": "A nail gun or stapler"
+    },
+    {
+      "id": "heat_gun",
+      "name": "Heat Gun",
+      "moduleId": "tools",
+      "parentId": "power_tool",
+      "description": "A heat gun or hot glue gun"
+    },
+    {
+      "id": "air_compressor",
+      "name": "Air Compressor",
+      "moduleId": "tools",
+      "parentId": "power_tool",
+      "description": "An air compressor or inflator"
+    },
+    {
+      "id": "welder",
+      "name": "Welder",
+      "moduleId": "tools",
+      "parentId": "power_tool",
+      "description": "A welder, plasma cutter or soldering station"
+    },
+    {
+      "id": "shop_vac",
+      "name": "Shop Vac",
+      "moduleId": "tools",
+      "parentId": "power_tool",
+      "description": "A wet/dry vacuum or dust extractor"
+    },
+    {
+      "id": "pressure_washer",
+      "name": "Pressure Washer",
+      "moduleId": "tools",
+      "parentId": "power_tool",
+      "description": "A pressure washer"
+    },
+    {
+      "id": "generator",
+      "name": "Generator",
+      "moduleId": "tools",
+      "parentId": "power_tool",
+      "description": "A generator or portable power station"
+    },
+    {
+      "id": "outdoor_power",
+      "name": "Outdoor Power Equipment",
+      "moduleId": "tools",
+      "parentId": "tools",
+      "description": "Mowers, trimmers, blowers, chainsaws and snow blowers"
+    },
+    {
+      "id": "chainsaw",
+      "name": "Chainsaw",
+      "moduleId": "tools",
+      "parentId": "outdoor_power",
+      "description": "A chainsaw or pole saw"
+    },
+    {
+      "id": "lawn_mower",
+      "name": "Lawn Mower",
+      "moduleId": "tools",
+      "parentId": "outdoor_power",
+      "description": "A lawn mower"
+    },
+    {
+      "id": "string_trimmer",
+      "name": "String Trimmer",
+      "moduleId": "tools",
+      "parentId": "outdoor_power",
+      "description": "A string trimmer or edger"
+    },
+    {
+      "id": "leaf_blower",
+      "name": "Leaf Blower",
+      "moduleId": "tools",
+      "parentId": "outdoor_power",
+      "description": "A leaf blower"
+    },
+    {
+      "id": "hedge_trimmer",
+      "name": "Hedge Trimmer",
+      "moduleId": "tools",
+      "parentId": "outdoor_power",
+      "description": "A hedge trimmer"
+    },
+    {
+      "id": "battery",
+      "name": "Battery",
+      "moduleId": "tools",
+      "parentId": "tools",
+      "description": "A tool battery pack"
+    },
+    {
+      "id": "charger",
+      "name": "Charger",
+      "moduleId": "tools",
+      "parentId": "tools",
+      "description": "A tool battery charger"
+    },
+    {
+      "id": "hand_tool",
+      "name": "Hand Tool",
+      "moduleId": "tools",
+      "parentId": "tools",
+      "description": "Any hand tool"
+    },
+    {
+      "id": "hammer",
+      "name": "Hammer",
+      "moduleId": "tools",
+      "parentId": "hand_tool",
+      "description": "A hammer, mallet or sledge"
+    },
+    {
+      "id": "screwdriver",
+      "name": "Screwdriver",
+      "moduleId": "tools",
+      "parentId": "hand_tool",
+      "description": "A screwdriver or nut driver"
+    },
+    {
+      "id": "wrench",
+      "name": "Wrench",
+      "moduleId": "tools",
+      "parentId": "hand_tool",
+      "description": "An adjustable, combination, pipe or torque wrench"
+    },
+    {
+      "id": "socket_set",
+      "name": "Socket Set",
+      "moduleId": "tools",
+      "parentId": "hand_tool",
+      "description": "Sockets, ratchets and drive tools"
+    },
+    {
+      "id": "pliers",
+      "name": "Pliers",
+      "moduleId": "tools",
+      "parentId": "hand_tool",
+      "description": "Pliers, locking pliers and cutters"
+    },
+    {
+      "id": "clamp",
+      "name": "Clamp",
+      "moduleId": "tools",
+      "parentId": "hand_tool",
+      "description": "Clamps and vises"
+    },
+    {
+      "id": "hand_saw",
+      "name": "Hand Saw",
+      "moduleId": "tools",
+      "parentId": "hand_tool",
+      "description": "A hand saw, hacksaw or coping saw"
+    },
+    {
+      "id": "chisel",
+      "name": "Chisel",
+      "moduleId": "tools",
+      "parentId": "hand_tool",
+      "description": "Chisels, planes, files and rasps"
+    },
+    {
+      "id": "knife",
+      "name": "Knife / Multi-tool",
+      "moduleId": "tools",
+      "parentId": "hand_tool",
+      "description": "Utility knives, pocket knives and multi-tools"
+    },
+    {
+      "id": "pry_bar",
+      "name": "Pry Bar",
+      "moduleId": "tools",
+      "parentId": "hand_tool",
+      "description": "Pry bars, crowbars and punches"
+    },
+    {
+      "id": "tool_set",
+      "name": "Tool Set",
+      "moduleId": "tools",
+      "parentId": "hand_tool",
+      "description": "A mixed tool kit or set"
+    },
+    {
+      "id": "measuring",
+      "name": "Measuring Tool",
+      "moduleId": "tools",
+      "parentId": "tools",
+      "description": "Tape measures, levels, squares, calipers and testers"
+    },
+    {
+      "id": "tape_measure",
+      "name": "Tape Measure",
+      "moduleId": "tools",
+      "parentId": "measuring",
+      "description": "A tape measure"
+    },
+    {
+      "id": "level",
+      "name": "Level",
+      "moduleId": "tools",
+      "parentId": "measuring",
+      "description": "A spirit or laser level"
+    },
+    {
+      "id": "square",
+      "name": "Square",
+      "moduleId": "tools",
+      "parentId": "measuring",
+      "description": "A square or angle finder"
+    },
+    {
+      "id": "caliper",
+      "name": "Caliper",
+      "moduleId": "tools",
+      "parentId": "measuring",
+      "description": "A caliper or micrometer"
+    },
+    {
+      "id": "multimeter",
+      "name": "Multimeter / Tester",
+      "moduleId": "tools",
+      "parentId": "measuring",
+      "description": "A multimeter, voltage tester or clamp meter"
+    },
+    {
+      "id": "stud_finder",
+      "name": "Stud Finder",
+      "moduleId": "tools",
+      "parentId": "measuring",
+      "description": "A stud finder or wall scanner"
+    },
+    {
+      "id": "bits_blades",
+      "name": "Bits & Blades",
+      "moduleId": "tools",
+      "parentId": "tools",
+      "description": "Drill bits, driver bits, saw blades and abrasives"
+    },
+    {
+      "id": "ladder",
+      "name": "Ladder",
+      "moduleId": "tools",
+      "parentId": "tools",
+      "description": "A ladder, step stool or scaffold"
+    },
+    {
+      "id": "tool_storage",
+      "name": "Tool Storage",
+      "moduleId": "tools",
+      "parentId": "tools",
+      "description": "Toolboxes, bags, chests and organizers"
+    },
+    {
+      "id": "work_light",
+      "name": "Work Light",
+      "moduleId": "tools",
+      "parentId": "tools",
+      "description": "Work lights, flashlights and headlamps"
+    },
+    {
+      "id": "safety_gear",
+      "name": "Safety Gear",
+      "moduleId": "tools",
+      "parentId": "tools",
+      "description": "Eye, ear, breathing and hand protection"
+    },
+    {
+      "id": "garden_tool",
+      "name": "Garden Tool",
+      "moduleId": "tools",
+      "parentId": "tools",
+      "description": "Shovels, rakes, pruners and other garden hand tools"
+    },
+    {
+      "id": "automotive",
+      "name": "Automotive Tool",
+      "moduleId": "tools",
+      "parentId": "tools",
+      "description": "Jacks, jack stands, creepers and other car tools"
+    }
+  ],
+  "attributeDefinitions": [
+    {
+      "id": "tools-attr-category",
+      "key": "category",
+      "valueType": "enum",
+      "assetTypeId": "tools",
+      "moduleId": "tools",
+      "displayName": "Category",
+      "vocabularyKey": "tools.category"
+    },
+    {
+      "id": "tools-attr-brand",
+      "key": "brand",
+      "valueType": "string",
+      "assetTypeId": "tools",
+      "moduleId": "tools",
+      "displayName": "Brand",
+      "suggestionsKey": "tools.brand"
+    },
+    {
+      "id": "tools-attr-model",
+      "key": "model",
+      "valueType": "string",
+      "assetTypeId": "tools",
+      "moduleId": "tools",
+      "displayName": "Model"
+    },
+    {
+      "id": "tools-attr-model-number",
+      "key": "modelNumber",
+      "valueType": "string",
+      "assetTypeId": "tools",
+      "moduleId": "tools",
+      "displayName": "Model number"
+    },
+    {
+      "id": "tools-attr-serial-number",
+      "key": "serialNumber",
+      "valueType": "string",
+      "assetTypeId": "tools",
+      "moduleId": "tools",
+      "displayName": "Serial number"
+    },
+    {
+      "id": "tools-attr-power-source",
+      "key": "powerSource",
+      "valueType": "enum",
+      "assetTypeId": "tools",
+      "moduleId": "tools",
+      "displayName": "Power",
+      "vocabularyKey": "tools.powerSource"
+    },
+    {
+      "id": "tools-attr-battery-platform",
+      "key": "batteryPlatform",
+      "valueType": "string",
+      "assetTypeId": "tools",
+      "moduleId": "tools",
+      "displayName": "Battery platform",
+      "suggestionsKey": "tools.batteryPlatform"
+    },
+    {
+      "id": "tools-attr-voltage",
+      "key": "voltage",
+      "valueType": "string",
+      "assetTypeId": "tools",
+      "moduleId": "tools",
+      "displayName": "Voltage",
+      "suggestionsKey": "tools.voltage"
+    },
+    {
+      "id": "tools-attr-battery-capacity",
+      "key": "batteryCapacity",
+      "valueType": "string",
+      "assetTypeId": "tools",
+      "moduleId": "tools",
+      "displayName": "Battery capacity",
+      "suggestionsKey": "tools.batteryCapacity"
+    },
+    {
+      "id": "tools-attr-size",
+      "key": "size",
+      "valueType": "string",
+      "assetTypeId": "tools",
+      "moduleId": "tools",
+      "displayName": "Size / spec"
+    },
+    {
+      "id": "tools-attr-condition",
+      "key": "condition",
+      "valueType": "enum",
+      "assetTypeId": "tools",
+      "moduleId": "tools",
+      "displayName": "Condition",
+      "vocabularyKey": "tools.condition"
+    },
+    {
+      "id": "tools-attr-status",
+      "key": "status",
+      "valueType": "enum",
+      "assetTypeId": "tools",
+      "moduleId": "tools",
+      "displayName": "Status",
+      "vocabularyKey": "tools.status"
+    },
+    {
+      "id": "tools-attr-lent-to",
+      "key": "lentTo",
+      "valueType": "string",
+      "assetTypeId": "tools",
+      "moduleId": "tools",
+      "displayName": "Lent to"
+    },
+    {
+      "id": "tools-attr-purchase-price",
+      "key": "purchasePrice",
+      "valueType": "currency",
+      "assetTypeId": "tools",
+      "moduleId": "tools",
+      "displayName": "Purchase price"
+    },
+    {
+      "id": "tools-attr-purchase-date",
+      "key": "purchaseDate",
+      "valueType": "date",
+      "assetTypeId": "tools",
+      "moduleId": "tools",
+      "displayName": "Purchase date"
+    },
+    {
+      "id": "tools-attr-retailer",
+      "key": "retailer",
+      "valueType": "string",
+      "assetTypeId": "tools",
+      "moduleId": "tools",
+      "displayName": "Bought from"
+    },
+    {
+      "id": "tools-attr-warranty-expires",
+      "key": "warrantyExpires",
+      "valueType": "date",
+      "assetTypeId": "tools",
+      "moduleId": "tools",
+      "displayName": "Warranty until"
+    },
+    {
+      "id": "tools-attr-last-serviced",
+      "key": "lastServiced",
+      "valueType": "date",
+      "assetTypeId": "tools",
+      "moduleId": "tools",
+      "displayName": "Last serviced"
+    }
+  ],
+  "controlledValues": [
+    {
+      "id": "tools-cat-power-tool",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.power_tool",
+      "label": "Power Tool"
+    },
+    {
+      "id": "tools-cat-drill",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.drill",
+      "label": "Drill"
+    },
+    {
+      "id": "tools-cat-impact-driver",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.impact_driver",
+      "label": "Impact Driver"
+    },
+    {
+      "id": "tools-cat-circular-saw",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.circular_saw",
+      "label": "Circular Saw"
+    },
+    {
+      "id": "tools-cat-miter-saw",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.miter_saw",
+      "label": "Miter Saw"
+    },
+    {
+      "id": "tools-cat-table-saw",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.table_saw",
+      "label": "Table Saw"
+    },
+    {
+      "id": "tools-cat-jigsaw",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.jigsaw",
+      "label": "Jigsaw"
+    },
+    {
+      "id": "tools-cat-reciprocating-saw",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.reciprocating_saw",
+      "label": "Reciprocating Saw"
+    },
+    {
+      "id": "tools-cat-band-saw",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.band_saw",
+      "label": "Band Saw"
+    },
+    {
+      "id": "tools-cat-grinder",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.grinder",
+      "label": "Grinder"
+    },
+    {
+      "id": "tools-cat-sander",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.sander",
+      "label": "Sander"
+    },
+    {
+      "id": "tools-cat-router",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.router",
+      "label": "Router"
+    },
+    {
+      "id": "tools-cat-planer",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.planer",
+      "label": "Planer"
+    },
+    {
+      "id": "tools-cat-oscillating-tool",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.oscillating_tool",
+      "label": "Oscillating Tool"
+    },
+    {
+      "id": "tools-cat-nailer",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.nailer",
+      "label": "Nailer / Stapler"
+    },
+    {
+      "id": "tools-cat-heat-gun",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.heat_gun",
+      "label": "Heat Gun"
+    },
+    {
+      "id": "tools-cat-air-compressor",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.air_compressor",
+      "label": "Air Compressor"
+    },
+    {
+      "id": "tools-cat-welder",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.welder",
+      "label": "Welder"
+    },
+    {
+      "id": "tools-cat-shop-vac",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.shop_vac",
+      "label": "Shop Vac"
+    },
+    {
+      "id": "tools-cat-pressure-washer",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.pressure_washer",
+      "label": "Pressure Washer"
+    },
+    {
+      "id": "tools-cat-generator",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.generator",
+      "label": "Generator"
+    },
+    {
+      "id": "tools-cat-outdoor-power",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.outdoor_power",
+      "label": "Outdoor Power Equipment"
+    },
+    {
+      "id": "tools-cat-chainsaw",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.chainsaw",
+      "label": "Chainsaw"
+    },
+    {
+      "id": "tools-cat-lawn-mower",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.lawn_mower",
+      "label": "Lawn Mower"
+    },
+    {
+      "id": "tools-cat-string-trimmer",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.string_trimmer",
+      "label": "String Trimmer"
+    },
+    {
+      "id": "tools-cat-leaf-blower",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.leaf_blower",
+      "label": "Leaf Blower"
+    },
+    {
+      "id": "tools-cat-hedge-trimmer",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.hedge_trimmer",
+      "label": "Hedge Trimmer"
+    },
+    {
+      "id": "tools-cat-battery",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.battery",
+      "label": "Battery"
+    },
+    {
+      "id": "tools-cat-charger",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.charger",
+      "label": "Charger"
+    },
+    {
+      "id": "tools-cat-hand-tool",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.hand_tool",
+      "label": "Hand Tool"
+    },
+    {
+      "id": "tools-cat-hammer",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.hammer",
+      "label": "Hammer"
+    },
+    {
+      "id": "tools-cat-screwdriver",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.screwdriver",
+      "label": "Screwdriver"
+    },
+    {
+      "id": "tools-cat-wrench",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.wrench",
+      "label": "Wrench"
+    },
+    {
+      "id": "tools-cat-socket-set",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.socket_set",
+      "label": "Socket Set"
+    },
+    {
+      "id": "tools-cat-pliers",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.pliers",
+      "label": "Pliers"
+    },
+    {
+      "id": "tools-cat-clamp",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.clamp",
+      "label": "Clamp"
+    },
+    {
+      "id": "tools-cat-hand-saw",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.hand_saw",
+      "label": "Hand Saw"
+    },
+    {
+      "id": "tools-cat-chisel",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.chisel",
+      "label": "Chisel"
+    },
+    {
+      "id": "tools-cat-knife",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.knife",
+      "label": "Knife / Multi-tool"
+    },
+    {
+      "id": "tools-cat-pry-bar",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.pry_bar",
+      "label": "Pry Bar"
+    },
+    {
+      "id": "tools-cat-tool-set",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.tool_set",
+      "label": "Tool Set"
+    },
+    {
+      "id": "tools-cat-measuring",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.measuring",
+      "label": "Measuring Tool"
+    },
+    {
+      "id": "tools-cat-tape-measure",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.tape_measure",
+      "label": "Tape Measure"
+    },
+    {
+      "id": "tools-cat-level",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.level",
+      "label": "Level"
+    },
+    {
+      "id": "tools-cat-square",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.square",
+      "label": "Square"
+    },
+    {
+      "id": "tools-cat-caliper",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.caliper",
+      "label": "Caliper"
+    },
+    {
+      "id": "tools-cat-multimeter",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.multimeter",
+      "label": "Multimeter / Tester"
+    },
+    {
+      "id": "tools-cat-stud-finder",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.stud_finder",
+      "label": "Stud Finder"
+    },
+    {
+      "id": "tools-cat-bits-blades",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.bits_blades",
+      "label": "Bits & Blades"
+    },
+    {
+      "id": "tools-cat-ladder",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.ladder",
+      "label": "Ladder"
+    },
+    {
+      "id": "tools-cat-tool-storage",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.tool_storage",
+      "label": "Tool Storage"
+    },
+    {
+      "id": "tools-cat-work-light",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.work_light",
+      "label": "Work Light"
+    },
+    {
+      "id": "tools-cat-safety-gear",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.safety_gear",
+      "label": "Safety Gear"
+    },
+    {
+      "id": "tools-cat-garden-tool",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.garden_tool",
+      "label": "Garden Tool"
+    },
+    {
+      "id": "tools-cat-automotive",
+      "vocabularyKey": "tools.category",
+      "canonicalKey": "tools.category.automotive",
+      "label": "Automotive Tool"
+    },
+    {
+      "id": "tools-brand-bahco",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.bahco",
+      "label": "Bahco"
+    },
+    {
+      "id": "tools-brand-black-plus-decker",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.black_plus_decker",
+      "label": "Black+Decker"
+    },
+    {
+      "id": "tools-brand-bosch",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.bosch",
+      "label": "Bosch"
+    },
+    {
+      "id": "tools-brand-bostitch",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.bostitch",
+      "label": "Bostitch"
+    },
+    {
+      "id": "tools-brand-campbell-hausfeld",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.campbell_hausfeld",
+      "label": "Campbell Hausfeld"
+    },
+    {
+      "id": "tools-brand-channellock",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.channellock",
+      "label": "Channellock"
+    },
+    {
+      "id": "tools-brand-craftsman",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.craftsman",
+      "label": "Craftsman"
+    },
+    {
+      "id": "tools-brand-dewalt",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.dewalt",
+      "label": "DeWalt"
+    },
+    {
+      "id": "tools-brand-draper",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.draper",
+      "label": "Draper"
+    },
+    {
+      "id": "tools-brand-dremel",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.dremel",
+      "label": "Dremel"
+    },
+    {
+      "id": "tools-brand-echo",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.echo",
+      "label": "Echo"
+    },
+    {
+      "id": "tools-brand-ego",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.ego",
+      "label": "Ego"
+    },
+    {
+      "id": "tools-brand-einhell",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.einhell",
+      "label": "Einhell"
+    },
+    {
+      "id": "tools-brand-empire-level",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.empire_level",
+      "label": "Empire Level"
+    },
+    {
+      "id": "tools-brand-estwing",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.estwing",
+      "label": "Estwing"
+    },
+    {
+      "id": "tools-brand-facom",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.facom",
+      "label": "Facom"
+    },
+    {
+      "id": "tools-brand-fein",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.fein",
+      "label": "Fein"
+    },
+    {
+      "id": "tools-brand-festool",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.festool",
+      "label": "Festool"
+    },
+    {
+      "id": "tools-brand-fiskars",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.fiskars",
+      "label": "Fiskars"
+    },
+    {
+      "id": "tools-brand-flex",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.flex",
+      "label": "Flex"
+    },
+    {
+      "id": "tools-brand-fluke",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.fluke",
+      "label": "Fluke"
+    },
+    {
+      "id": "tools-brand-gearwrench",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.gearwrench",
+      "label": "Gearwrench"
+    },
+    {
+      "id": "tools-brand-gedore",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.gedore",
+      "label": "Gedore"
+    },
+    {
+      "id": "tools-brand-gerber",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.gerber",
+      "label": "Gerber"
+    },
+    {
+      "id": "tools-brand-greenworks",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.greenworks",
+      "label": "Greenworks"
+    },
+    {
+      "id": "tools-brand-grizzly",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.grizzly",
+      "label": "Grizzly"
+    },
+    {
+      "id": "tools-brand-hart",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.hart",
+      "label": "Hart"
+    },
+    {
+      "id": "tools-brand-hazet",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.hazet",
+      "label": "Hazet"
+    },
+    {
+      "id": "tools-brand-hikoki",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.hikoki",
+      "label": "Hikoki"
+    },
+    {
+      "id": "tools-brand-hilti",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.hilti",
+      "label": "Hilti"
+    },
+    {
+      "id": "tools-brand-hobart",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.hobart",
+      "label": "Hobart"
+    },
+    {
+      "id": "tools-brand-husky",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.husky",
+      "label": "Husky"
+    },
+    {
+      "id": "tools-brand-husqvarna",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.husqvarna",
+      "label": "Husqvarna"
+    },
+    {
+      "id": "tools-brand-ingersoll-rand",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.ingersoll_rand",
+      "label": "Ingersoll Rand"
+    },
+    {
+      "id": "tools-brand-irwin",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.irwin",
+      "label": "Irwin"
+    },
+    {
+      "id": "tools-brand-jet",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.jet",
+      "label": "Jet"
+    },
+    {
+      "id": "tools-brand-johnson-level",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.johnson_level",
+      "label": "Johnson Level"
+    },
+    {
+      "id": "tools-brand-klein-tools",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.klein_tools",
+      "label": "Klein Tools"
+    },
+    {
+      "id": "tools-brand-knipex",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.knipex",
+      "label": "Knipex"
+    },
+    {
+      "id": "tools-brand-kobalt",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.kobalt",
+      "label": "Kobalt"
+    },
+    {
+      "id": "tools-brand-kreg",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.kreg",
+      "label": "Kreg"
+    },
+    {
+      "id": "tools-brand-leatherman",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.leatherman",
+      "label": "Leatherman"
+    },
+    {
+      "id": "tools-brand-lincoln-electric",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.lincoln_electric",
+      "label": "Lincoln Electric"
+    },
+    {
+      "id": "tools-brand-lufkin",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.lufkin",
+      "label": "Lufkin"
+    },
+    {
+      "id": "tools-brand-mac-tools",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.mac_tools",
+      "label": "Mac Tools"
+    },
+    {
+      "id": "tools-brand-makita",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.makita",
+      "label": "Makita"
+    },
+    {
+      "id": "tools-brand-matco-tools",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.matco_tools",
+      "label": "Matco Tools"
+    },
+    {
+      "id": "tools-brand-metabo",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.metabo",
+      "label": "Metabo"
+    },
+    {
+      "id": "tools-brand-metabo-hpt",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.metabo_hpt",
+      "label": "Metabo HPT"
+    },
+    {
+      "id": "tools-brand-milwaukee",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.milwaukee",
+      "label": "Milwaukee"
+    },
+    {
+      "id": "tools-brand-miller-electric",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.miller_electric",
+      "label": "Miller Electric"
+    },
+    {
+      "id": "tools-brand-mitutoyo",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.mitutoyo",
+      "label": "Mitutoyo"
+    },
+    {
+      "id": "tools-brand-parkside",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.parkside",
+      "label": "Parkside"
+    },
+    {
+      "id": "tools-brand-paslode",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.paslode",
+      "label": "Paslode"
+    },
+    {
+      "id": "tools-brand-pb-swiss-tools",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.pb_swiss_tools",
+      "label": "PB Swiss Tools"
+    },
+    {
+      "id": "tools-brand-porter-cable",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.porter_cable",
+      "label": "Porter-Cable"
+    },
+    {
+      "id": "tools-brand-powermatic",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.powermatic",
+      "label": "Powermatic"
+    },
+    {
+      "id": "tools-brand-ridgid",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.ridgid",
+      "label": "Ridgid"
+    },
+    {
+      "id": "tools-brand-ryobi",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.ryobi",
+      "label": "Ryobi"
+    },
+    {
+      "id": "tools-brand-sawstop",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.sawstop",
+      "label": "SawStop"
+    },
+    {
+      "id": "tools-brand-senco",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.senco",
+      "label": "Senco"
+    },
+    {
+      "id": "tools-brand-skil",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.skil",
+      "label": "Skil"
+    },
+    {
+      "id": "tools-brand-snap-on",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.snap_on",
+      "label": "Snap-on"
+    },
+    {
+      "id": "tools-brand-stabila",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.stabila",
+      "label": "Stabila"
+    },
+    {
+      "id": "tools-brand-stahlwille",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.stahlwille",
+      "label": "Stahlwille"
+    },
+    {
+      "id": "tools-brand-stanley",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.stanley",
+      "label": "Stanley"
+    },
+    {
+      "id": "tools-brand-starrett",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.starrett",
+      "label": "Starrett"
+    },
+    {
+      "id": "tools-brand-stihl",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.stihl",
+      "label": "Stihl"
+    },
+    {
+      "id": "tools-brand-tekton",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.tekton",
+      "label": "Tekton"
+    },
+    {
+      "id": "tools-brand-victorinox",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.victorinox",
+      "label": "Victorinox"
+    },
+    {
+      "id": "tools-brand-vise-grip",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.vise_grip",
+      "label": "Vise-Grip"
+    },
+    {
+      "id": "tools-brand-wera",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.wera",
+      "label": "Wera"
+    },
+    {
+      "id": "tools-brand-wiha",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.wiha",
+      "label": "Wiha"
+    },
+    {
+      "id": "tools-brand-worx",
+      "vocabularyKey": "tools.brand",
+      "canonicalKey": "tools.brand.worx",
+      "label": "Worx"
+    },
+    {
+      "id": "tools-powersource-cordless-battery",
+      "vocabularyKey": "tools.powerSource",
+      "canonicalKey": "tools.powerSource.cordless_battery",
+      "label": "Cordless (Battery)"
+    },
+    {
+      "id": "tools-powersource-corded-electric",
+      "vocabularyKey": "tools.powerSource",
+      "canonicalKey": "tools.powerSource.corded_electric",
+      "label": "Corded Electric"
+    },
+    {
+      "id": "tools-powersource-pneumatic",
+      "vocabularyKey": "tools.powerSource",
+      "canonicalKey": "tools.powerSource.pneumatic",
+      "label": "Pneumatic"
+    },
+    {
+      "id": "tools-powersource-gas",
+      "vocabularyKey": "tools.powerSource",
+      "canonicalKey": "tools.powerSource.gas",
+      "label": "Gas"
+    },
+    {
+      "id": "tools-powersource-manual",
+      "vocabularyKey": "tools.powerSource",
+      "canonicalKey": "tools.powerSource.manual",
+      "label": "Manual"
+    },
+    {
+      "id": "tools-powersource-hydraulic",
+      "vocabularyKey": "tools.powerSource",
+      "canonicalKey": "tools.powerSource.hydraulic",
+      "label": "Hydraulic"
+    },
+    {
+      "id": "tools-powersource-solar",
+      "vocabularyKey": "tools.powerSource",
+      "canonicalKey": "tools.powerSource.solar",
+      "label": "Solar"
+    },
+    {
+      "id": "tools-batteryplatform-dewalt-12v-max",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.dewalt_12v_max",
+      "label": "DeWalt 12V MAX"
+    },
+    {
+      "id": "tools-batteryplatform-dewalt-20v-max",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.dewalt_20v_max",
+      "label": "DeWalt 20V MAX"
+    },
+    {
+      "id": "tools-batteryplatform-dewalt-flexvolt-60v",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.dewalt_flexvolt_60v",
+      "label": "DeWalt FlexVolt 60V"
+    },
+    {
+      "id": "tools-batteryplatform-milwaukee-m12",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.milwaukee_m12",
+      "label": "Milwaukee M12"
+    },
+    {
+      "id": "tools-batteryplatform-milwaukee-m18",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.milwaukee_m18",
+      "label": "Milwaukee M18"
+    },
+    {
+      "id": "tools-batteryplatform-milwaukee-mx-fuel",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.milwaukee_mx_fuel",
+      "label": "Milwaukee MX Fuel"
+    },
+    {
+      "id": "tools-batteryplatform-makita-12v-cxt",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.makita_12v_cxt",
+      "label": "Makita 12V CXT"
+    },
+    {
+      "id": "tools-batteryplatform-makita-18v-lxt",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.makita_18v_lxt",
+      "label": "Makita 18V LXT"
+    },
+    {
+      "id": "tools-batteryplatform-makita-40v-xgt",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.makita_40v_xgt",
+      "label": "Makita 40V XGT"
+    },
+    {
+      "id": "tools-batteryplatform-ryobi-18v-one-plus",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.ryobi_18v_one_plus",
+      "label": "Ryobi 18V ONE+"
+    },
+    {
+      "id": "tools-batteryplatform-ryobi-40v",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.ryobi_40v",
+      "label": "Ryobi 40V"
+    },
+    {
+      "id": "tools-batteryplatform-ryobi-usb-lithium",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.ryobi_usb_lithium",
+      "label": "Ryobi USB Lithium"
+    },
+    {
+      "id": "tools-batteryplatform-bosch-12v",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.bosch_12v",
+      "label": "Bosch 12V"
+    },
+    {
+      "id": "tools-batteryplatform-bosch-18v",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.bosch_18v",
+      "label": "Bosch 18V"
+    },
+    {
+      "id": "tools-batteryplatform-ridgid-18v",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.ridgid_18v",
+      "label": "Ridgid 18V"
+    },
+    {
+      "id": "tools-batteryplatform-craftsman-v20",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.craftsman_v20",
+      "label": "Craftsman V20"
+    },
+    {
+      "id": "tools-batteryplatform-black-plus-decker-20v-max",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.black_plus_decker_20v_max",
+      "label": "Black+Decker 20V MAX"
+    },
+    {
+      "id": "tools-batteryplatform-hart-20v",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.hart_20v",
+      "label": "Hart 20V"
+    },
+    {
+      "id": "tools-batteryplatform-kobalt-24v",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.kobalt_24v",
+      "label": "Kobalt 24V"
+    },
+    {
+      "id": "tools-batteryplatform-metabo-hpt-multivolt",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.metabo_hpt_multivolt",
+      "label": "Metabo HPT MultiVolt"
+    },
+    {
+      "id": "tools-batteryplatform-metabo-18v-cas",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.metabo_18v_cas",
+      "label": "Metabo 18V CAS"
+    },
+    {
+      "id": "tools-batteryplatform-festool-18v",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.festool_18v",
+      "label": "Festool 18V"
+    },
+    {
+      "id": "tools-batteryplatform-flex-24v",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.flex_24v",
+      "label": "Flex 24V"
+    },
+    {
+      "id": "tools-batteryplatform-hilti-nuron-22v",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.hilti_nuron_22v",
+      "label": "Hilti Nuron 22V"
+    },
+    {
+      "id": "tools-batteryplatform-ego-56v",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.ego_56v",
+      "label": "Ego 56V"
+    },
+    {
+      "id": "tools-batteryplatform-greenworks-40v",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.greenworks_40v",
+      "label": "Greenworks 40V"
+    },
+    {
+      "id": "tools-batteryplatform-greenworks-60v",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.greenworks_60v",
+      "label": "Greenworks 60V"
+    },
+    {
+      "id": "tools-batteryplatform-worx-power-share-20v",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.worx_power_share_20v",
+      "label": "Worx Power Share 20V"
+    },
+    {
+      "id": "tools-batteryplatform-skil-pwrcore-20",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.skil_pwrcore_20",
+      "label": "Skil PWRCore 20"
+    },
+    {
+      "id": "tools-batteryplatform-einhell-power-x-change",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.einhell_power_x_change",
+      "label": "Einhell Power X-Change"
+    },
+    {
+      "id": "tools-batteryplatform-parkside-x-20v",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.parkside_x_20v",
+      "label": "Parkside X 20V"
+    },
+    {
+      "id": "tools-batteryplatform-stihl-ak",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.stihl_ak",
+      "label": "Stihl AK"
+    },
+    {
+      "id": "tools-batteryplatform-husqvarna-40v",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.husqvarna_40v",
+      "label": "Husqvarna 40V"
+    },
+    {
+      "id": "tools-batteryplatform-echo-eforce-56v",
+      "vocabularyKey": "tools.batteryPlatform",
+      "canonicalKey": "tools.batteryPlatform.echo_eforce_56v",
+      "label": "Echo eFORCE 56V"
+    },
+    {
+      "id": "tools-voltage-4v",
+      "vocabularyKey": "tools.voltage",
+      "canonicalKey": "tools.voltage.4v",
+      "label": "4V"
+    },
+    {
+      "id": "tools-voltage-12v",
+      "vocabularyKey": "tools.voltage",
+      "canonicalKey": "tools.voltage.12v",
+      "label": "12V"
+    },
+    {
+      "id": "tools-voltage-18v",
+      "vocabularyKey": "tools.voltage",
+      "canonicalKey": "tools.voltage.18v",
+      "label": "18V"
+    },
+    {
+      "id": "tools-voltage-20v",
+      "vocabularyKey": "tools.voltage",
+      "canonicalKey": "tools.voltage.20v",
+      "label": "20V"
+    },
+    {
+      "id": "tools-voltage-24v",
+      "vocabularyKey": "tools.voltage",
+      "canonicalKey": "tools.voltage.24v",
+      "label": "24V"
+    },
+    {
+      "id": "tools-voltage-36v",
+      "vocabularyKey": "tools.voltage",
+      "canonicalKey": "tools.voltage.36v",
+      "label": "36V"
+    },
+    {
+      "id": "tools-voltage-40v",
+      "vocabularyKey": "tools.voltage",
+      "canonicalKey": "tools.voltage.40v",
+      "label": "40V"
+    },
+    {
+      "id": "tools-voltage-54v",
+      "vocabularyKey": "tools.voltage",
+      "canonicalKey": "tools.voltage.54v",
+      "label": "54V"
+    },
+    {
+      "id": "tools-voltage-56v",
+      "vocabularyKey": "tools.voltage",
+      "canonicalKey": "tools.voltage.56v",
+      "label": "56V"
+    },
+    {
+      "id": "tools-voltage-60v",
+      "vocabularyKey": "tools.voltage",
+      "canonicalKey": "tools.voltage.60v",
+      "label": "60V"
+    },
+    {
+      "id": "tools-voltage-80v",
+      "vocabularyKey": "tools.voltage",
+      "canonicalKey": "tools.voltage.80v",
+      "label": "80V"
+    },
+    {
+      "id": "tools-voltage-120v",
+      "vocabularyKey": "tools.voltage",
+      "canonicalKey": "tools.voltage.120v",
+      "label": "120V"
+    },
+    {
+      "id": "tools-voltage-240v",
+      "vocabularyKey": "tools.voltage",
+      "canonicalKey": "tools.voltage.240v",
+      "label": "240V"
+    },
+    {
+      "id": "tools-batterycapacity-1-5ah",
+      "vocabularyKey": "tools.batteryCapacity",
+      "canonicalKey": "tools.batteryCapacity.1_5ah",
+      "label": "1.5Ah"
+    },
+    {
+      "id": "tools-batterycapacity-2-0ah",
+      "vocabularyKey": "tools.batteryCapacity",
+      "canonicalKey": "tools.batteryCapacity.2_0ah",
+      "label": "2.0Ah"
+    },
+    {
+      "id": "tools-batterycapacity-3-0ah",
+      "vocabularyKey": "tools.batteryCapacity",
+      "canonicalKey": "tools.batteryCapacity.3_0ah",
+      "label": "3.0Ah"
+    },
+    {
+      "id": "tools-batterycapacity-4-0ah",
+      "vocabularyKey": "tools.batteryCapacity",
+      "canonicalKey": "tools.batteryCapacity.4_0ah",
+      "label": "4.0Ah"
+    },
+    {
+      "id": "tools-batterycapacity-5-0ah",
+      "vocabularyKey": "tools.batteryCapacity",
+      "canonicalKey": "tools.batteryCapacity.5_0ah",
+      "label": "5.0Ah"
+    },
+    {
+      "id": "tools-batterycapacity-6-0ah",
+      "vocabularyKey": "tools.batteryCapacity",
+      "canonicalKey": "tools.batteryCapacity.6_0ah",
+      "label": "6.0Ah"
+    },
+    {
+      "id": "tools-batterycapacity-8-0ah",
+      "vocabularyKey": "tools.batteryCapacity",
+      "canonicalKey": "tools.batteryCapacity.8_0ah",
+      "label": "8.0Ah"
+    },
+    {
+      "id": "tools-batterycapacity-9-0ah",
+      "vocabularyKey": "tools.batteryCapacity",
+      "canonicalKey": "tools.batteryCapacity.9_0ah",
+      "label": "9.0Ah"
+    },
+    {
+      "id": "tools-batterycapacity-12-0ah",
+      "vocabularyKey": "tools.batteryCapacity",
+      "canonicalKey": "tools.batteryCapacity.12_0ah",
+      "label": "12.0Ah"
+    },
+    {
+      "id": "tools-condition-new",
+      "vocabularyKey": "tools.condition",
+      "canonicalKey": "tools.condition.new",
+      "label": "New"
+    },
+    {
+      "id": "tools-condition-like-new",
+      "vocabularyKey": "tools.condition",
+      "canonicalKey": "tools.condition.like_new",
+      "label": "Like New"
+    },
+    {
+      "id": "tools-condition-excellent",
+      "vocabularyKey": "tools.condition",
+      "canonicalKey": "tools.condition.excellent",
+      "label": "Excellent"
+    },
+    {
+      "id": "tools-condition-good",
+      "vocabularyKey": "tools.condition",
+      "canonicalKey": "tools.condition.good",
+      "label": "Good"
+    },
+    {
+      "id": "tools-condition-fair",
+      "vocabularyKey": "tools.condition",
+      "canonicalKey": "tools.condition.fair",
+      "label": "Fair"
+    },
+    {
+      "id": "tools-condition-poor",
+      "vocabularyKey": "tools.condition",
+      "canonicalKey": "tools.condition.poor",
+      "label": "Poor"
+    },
+    {
+      "id": "tools-condition-needs-repair",
+      "vocabularyKey": "tools.condition",
+      "canonicalKey": "tools.condition.needs_repair",
+      "label": "Needs Repair"
+    },
+    {
+      "id": "tools-condition-for-parts",
+      "vocabularyKey": "tools.condition",
+      "canonicalKey": "tools.condition.for_parts",
+      "label": "For Parts"
+    },
+    {
+      "id": "tools-status-in-use",
+      "vocabularyKey": "tools.status",
+      "canonicalKey": "tools.status.in_use",
+      "label": "In Use"
+    },
+    {
+      "id": "tools-status-spare",
+      "vocabularyKey": "tools.status",
+      "canonicalKey": "tools.status.spare",
+      "label": "Spare"
+    },
+    {
+      "id": "tools-status-stored",
+      "vocabularyKey": "tools.status",
+      "canonicalKey": "tools.status.stored",
+      "label": "Stored"
+    },
+    {
+      "id": "tools-status-lent-out",
+      "vocabularyKey": "tools.status",
+      "canonicalKey": "tools.status.lent_out",
+      "label": "Lent Out"
+    },
+    {
+      "id": "tools-status-in-repair",
+      "vocabularyKey": "tools.status",
+      "canonicalKey": "tools.status.in_repair",
+      "label": "In Repair"
+    },
+    {
+      "id": "tools-status-for-sale",
+      "vocabularyKey": "tools.status",
+      "canonicalKey": "tools.status.for_sale",
+      "label": "For Sale"
+    },
+    {
+      "id": "tools-status-sold",
+      "vocabularyKey": "tools.status",
+      "canonicalKey": "tools.status.sold",
+      "label": "Sold"
+    },
+    {
+      "id": "tools-status-retired",
+      "vocabularyKey": "tools.status",
+      "canonicalKey": "tools.status.retired",
+      "label": "Retired"
+    }
+  ],
+  "csvImport": {
+    "fields": [
+      {
+        "key": "name",
+        "required": true,
+        "headerAliases": [
+          "name",
+          "item name",
+          "item",
+          "description",
+          "tool",
+          "tool name"
+        ]
+      },
+      {
+        "key": "quantity",
+        "headerAliases": [
+          "count",
+          "quantity",
+          "qty"
+        ]
+      },
+      {
+        "key": "category",
+        "attributeKey": "category",
+        "headerAliases": [
+          "category",
+          "type",
+          "tool type",
+          "item type"
+        ]
+      },
+      {
+        "key": "brand",
+        "attributeKey": "brand",
+        "headerAliases": [
+          "brand",
+          "manufacturer",
+          "make",
+          "maker"
+        ]
+      },
+      {
+        "key": "model",
+        "attributeKey": "model",
+        "headerAliases": [
+          "model",
+          "model name",
+          "product name"
+        ]
+      },
+      {
+        "key": "modelNumber",
+        "attributeKey": "modelNumber",
+        "headerAliases": [
+          "model number",
+          "model no",
+          "model #",
+          "part number",
+          "sku"
+        ]
+      },
+      {
+        "key": "serialNumber",
+        "attributeKey": "serialNumber",
+        "headerAliases": [
+          "serial number",
+          "serial",
+          "serial no",
+          "serial #",
+          "s/n"
+        ]
+      },
+      {
+        "key": "powerSource",
+        "attributeKey": "powerSource",
+        "headerAliases": [
+          "power source",
+          "power",
+          "power type",
+          "corded/cordless"
+        ]
+      },
+      {
+        "key": "batteryPlatform",
+        "attributeKey": "batteryPlatform",
+        "headerAliases": [
+          "battery platform",
+          "battery system",
+          "battery",
+          "platform"
+        ]
+      },
+      {
+        "key": "voltage",
+        "attributeKey": "voltage",
+        "headerAliases": [
+          "voltage",
+          "volts",
+          "v"
+        ]
+      },
+      {
+        "key": "batteryCapacity",
+        "attributeKey": "batteryCapacity",
+        "headerAliases": [
+          "battery capacity",
+          "amp hours",
+          "ah",
+          "capacity"
+        ]
+      },
+      {
+        "key": "size",
+        "attributeKey": "size",
+        "headerAliases": [
+          "size",
+          "spec",
+          "specs",
+          "dimensions",
+          "blade size",
+          "drive size",
+          "length"
+        ]
+      },
+      {
+        "key": "condition",
+        "attributeKey": "condition",
+        "headerAliases": [
+          "condition",
+          "cond"
+        ]
+      },
+      {
+        "key": "status",
+        "attributeKey": "status",
+        "headerAliases": [
+          "status",
+          "state"
+        ]
+      },
+      {
+        "key": "lentTo",
+        "attributeKey": "lentTo",
+        "headerAliases": [
+          "lent to",
+          "borrowed by",
+          "loaned to",
+          "borrower"
+        ]
+      },
+      {
+        "key": "purchasePrice",
+        "attributeKey": "purchasePrice",
+        "headerAliases": [
+          "purchase price",
+          "price paid",
+          "price",
+          "cost",
+          "paid"
+        ]
+      },
+      {
+        "key": "purchaseDate",
+        "attributeKey": "purchaseDate",
+        "headerAliases": [
+          "purchase date",
+          "date purchased",
+          "bought",
+          "date acquired",
+          "acquired"
+        ]
+      },
+      {
+        "key": "retailer",
+        "attributeKey": "retailer",
+        "headerAliases": [
+          "retailer",
+          "store",
+          "bought from",
+          "purchased from",
+          "seller",
+          "vendor"
+        ]
+      },
+      {
+        "key": "warrantyExpires",
+        "attributeKey": "warrantyExpires",
+        "headerAliases": [
+          "warranty",
+          "warranty expires",
+          "warranty expiration",
+          "warranty until",
+          "warranty end"
+        ]
+      },
+      {
+        "key": "lastServiced",
+        "attributeKey": "lastServiced",
+        "headerAliases": [
+          "last serviced",
+          "serviced",
+          "last service",
+          "maintenance date"
+        ]
+      },
+      {
+        "key": "path",
+        "headerAliases": [
+          "path"
+        ]
+      }
+    ],
+    "dialects": [
+      {
+        "id": "compass",
+        "detectHeaders": [
+          "path"
+        ]
+      },
+      {
+        "id": "spreadsheet",
+        "detectHeaders": [
+          "tool name",
+          "brand"
+        ]
+      },
+      {
+        "id": "generic",
+        "detectHeaders": []
+      }
+    ]
+  },
+  "csvExport": {
+    "columns": [
+      {
+        "header": "Name",
+        "source": "asset.name"
+      },
+      {
+        "header": "Quantity",
+        "source": "asset.quantity"
+      },
+      {
+        "header": "Category",
+        "attributeKey": "category"
+      },
+      {
+        "header": "Brand",
+        "attributeKey": "brand"
+      },
+      {
+        "header": "Model",
+        "attributeKey": "model"
+      },
+      {
+        "header": "Model number",
+        "attributeKey": "modelNumber"
+      },
+      {
+        "header": "Serial number",
+        "attributeKey": "serialNumber"
+      },
+      {
+        "header": "Power",
+        "attributeKey": "powerSource"
+      },
+      {
+        "header": "Battery platform",
+        "attributeKey": "batteryPlatform"
+      },
+      {
+        "header": "Voltage",
+        "attributeKey": "voltage"
+      },
+      {
+        "header": "Battery capacity",
+        "attributeKey": "batteryCapacity"
+      },
+      {
+        "header": "Size / spec",
+        "attributeKey": "size"
+      },
+      {
+        "header": "Condition",
+        "attributeKey": "condition"
+      },
+      {
+        "header": "Status",
+        "attributeKey": "status"
+      },
+      {
+        "header": "Lent to",
+        "attributeKey": "lentTo"
+      },
+      {
+        "header": "Purchase price",
+        "attributeKey": "purchasePrice"
+      },
+      {
+        "header": "Purchase date",
+        "attributeKey": "purchaseDate"
+      },
+      {
+        "header": "Bought from",
+        "attributeKey": "retailer"
+      },
+      {
+        "header": "Warranty until",
+        "attributeKey": "warrantyExpires"
+      },
+      {
+        "header": "Last serviced",
+        "attributeKey": "lastServiced"
+      },
+      {
+        "header": "Notes",
+        "source": "asset.notes"
+      },
+      {
+        "header": "Path",
+        "source": "asset.path"
+      }
+    ]
+  },
+  "providers": {},
+  "voice": {
+    "itemNoun": "tool",
+    "itemNounPlural": "tools",
+    "owner": "my",
+    "groupBy": "noun",
+    "exampleItems": [
+      "drill",
+      "tape measure",
+      "socket set",
+      "circular saw",
+      "stud finder"
+    ],
+    "describe": [
+      "category",
+      "brand",
+      "model",
+      "powerSource",
+      "batteryPlatform",
+      "voltage",
+      "size",
+      "condition",
+      "status",
+      "lentTo"
+    ],
+    "edit": [
+      "category",
+      "brand",
+      "model",
+      "batteryPlatform",
+      "size",
+      "condition",
+      "status",
+      "lentTo",
+      "notes"
+    ],
+    "ask": {
+      "category": {
+        "normal": "What kind of tool",
+        "slow": "What kind of tool is it, like a drill, a wrench or a level",
+        "fast": "Kind"
+      },
+      "brand": {
+        "normal": "What brand",
+        "slow": "Who makes it, like DeWalt, Milwaukee or Craftsman",
+        "fast": "Brand"
+      },
+      "model": {
+        "normal": "Which model",
+        "slow": "Which model is it, if you know",
+        "fast": "Model"
+      },
+      "batteryPlatform": {
+        "normal": "Which battery",
+        "slow": "Which battery does it take, like Milwaukee M18 or DeWalt 20 volt",
+        "fast": "Battery"
+      },
+      "size": {
+        "normal": "Size or spec",
+        "slow": "What size is it, like a 10 inch blade or a half inch drive",
+        "fast": "Size"
+      },
+      "condition": {
+        "normal": "Condition",
+        "slow": "What condition is it in, from new to for parts",
+        "fast": "Condition"
+      },
+      "status": {
+        "normal": "In use or spare",
+        "slow": "Is it in use, a spare, lent out or in repair",
+        "fast": "Status"
+      },
+      "lentTo": {
+        "normal": "Lent to anyone",
+        "slow": "Has anyone borrowed it, and who",
+        "fast": "Lent to"
+      },
+      "notes": {
+        "normal": "Any wear, missing parts or story",
+        "slow": "Anything to note, like a missing guard, a dull blade or where it came from",
+        "fast": "Notes"
+      },
+      "more": {
+        "normal": "Anything else",
+        "slow": "Anything else, like the serial number or when you bought it",
+        "fast": "More"
+      }
+    }
+  }
+}

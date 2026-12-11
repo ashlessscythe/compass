@@ -9,6 +9,9 @@ class DomainPackLoader {
   static const bundledPackAssets = {
     'mtg': 'assets/domains/mtg/v1.json',
     'jewelry': 'assets/domains/jewelry/v1.json',
+    'clothing': 'assets/domains/clothing/v1.json',
+    'electronics': 'assets/domains/electronics/v1.json',
+    'tools': 'assets/domains/tools/v1.json',
   };
 
   Future<DomainPack> loadBundled(String packId) async {
@@ -22,7 +25,13 @@ class DomainPackLoader {
     if (assetPath == null) {
       throw StateError('Unknown bundled domain pack: $packId');
     }
-    return rootBundle.loadString(assetPath);
+    // Decoded here rather than with rootBundle.loadString, which hands
+    // strings over 50 KB to a background isolate: packs are small enough to
+    // decode inline, and inline decoding keeps first launch deterministic.
+    final data = await rootBundle.load(assetPath);
+    return utf8.decode(
+      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+    );
   }
 
   String sourceUrlForPackId(String packId) {

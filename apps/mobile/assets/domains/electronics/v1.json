@@ -1,0 +1,2166 @@
+{
+  "id": "electronics",
+  "moduleId": "electronics",
+  "version": "1.0.0",
+  "displayName": "Electronics",
+  "description": "Track phones, laptops, cameras, consoles and every gadget: brand, model, serial number, warranty, and the drawer, shelf or box it's in.",
+  "tagline": "Know where every device is.",
+  "defaultAssetTypeId": "electronics",
+  "assetTypes": [
+    {
+      "id": "electronics",
+      "name": "Electronics",
+      "moduleId": "electronics",
+      "description": "Any electronic device or accessory"
+    },
+    {
+      "id": "phone",
+      "name": "Phone",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "A smartphone or mobile phone"
+    },
+    {
+      "id": "tablet",
+      "name": "Tablet",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "A tablet"
+    },
+    {
+      "id": "ereader",
+      "name": "E-Reader",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "An e-book reader"
+    },
+    {
+      "id": "computer",
+      "name": "Computer",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "Laptops, desktops and all-in-ones"
+    },
+    {
+      "id": "laptop",
+      "name": "Laptop",
+      "moduleId": "electronics",
+      "parentId": "computer",
+      "description": "A laptop or notebook"
+    },
+    {
+      "id": "desktop",
+      "name": "Desktop",
+      "moduleId": "electronics",
+      "parentId": "computer",
+      "description": "A desktop, all-in-one or mini PC"
+    },
+    {
+      "id": "monitor",
+      "name": "Monitor",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "A computer monitor or display"
+    },
+    {
+      "id": "keyboard",
+      "name": "Keyboard",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "A keyboard"
+    },
+    {
+      "id": "mouse",
+      "name": "Mouse",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "A mouse, trackpad or trackball"
+    },
+    {
+      "id": "storage_drive",
+      "name": "Storage Drive",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "Hard drives, SSDs, USB sticks, memory cards and NAS"
+    },
+    {
+      "id": "tv",
+      "name": "TV",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "A television"
+    },
+    {
+      "id": "projector",
+      "name": "Projector",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "A projector"
+    },
+    {
+      "id": "streaming_device",
+      "name": "Streaming Device",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "A streaming stick, box or media player"
+    },
+    {
+      "id": "audio",
+      "name": "Audio",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "Headphones, speakers, microphones and hi-fi gear"
+    },
+    {
+      "id": "headphones",
+      "name": "Headphones",
+      "moduleId": "electronics",
+      "parentId": "audio",
+      "description": "Headphones, earbuds or a headset"
+    },
+    {
+      "id": "speaker",
+      "name": "Speaker",
+      "moduleId": "electronics",
+      "parentId": "audio",
+      "description": "A speaker, soundbar or smart speaker"
+    },
+    {
+      "id": "microphone",
+      "name": "Microphone",
+      "moduleId": "electronics",
+      "parentId": "audio",
+      "description": "A microphone"
+    },
+    {
+      "id": "audio_component",
+      "name": "Audio Component",
+      "moduleId": "electronics",
+      "parentId": "audio",
+      "description": "Receivers, amplifiers, turntables and DACs"
+    },
+    {
+      "id": "wearable",
+      "name": "Wearable",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "Smartwatches, fitness trackers and smart rings"
+    },
+    {
+      "id": "camera",
+      "name": "Camera",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "Digital, film, action and video cameras"
+    },
+    {
+      "id": "lens",
+      "name": "Lens",
+      "moduleId": "electronics",
+      "parentId": "camera",
+      "description": "A camera lens"
+    },
+    {
+      "id": "drone",
+      "name": "Drone",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "A drone"
+    },
+    {
+      "id": "game_console",
+      "name": "Game Console",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "A home or handheld game console"
+    },
+    {
+      "id": "controller",
+      "name": "Controller",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "A game controller or gamepad"
+    },
+    {
+      "id": "vr_headset",
+      "name": "VR Headset",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "A VR or mixed-reality headset"
+    },
+    {
+      "id": "networking",
+      "name": "Networking",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "Routers, modems, mesh nodes and switches"
+    },
+    {
+      "id": "printer",
+      "name": "Printer",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "Printers, scanners and 3D printers"
+    },
+    {
+      "id": "smart_home",
+      "name": "Smart Home",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "Smart plugs, bulbs, cameras, doorbells and hubs"
+    },
+    {
+      "id": "power",
+      "name": "Power",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "Chargers, power banks, batteries and UPS units"
+    },
+    {
+      "id": "cable",
+      "name": "Cable / Adapter",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "Cables, adapters and docks"
+    },
+    {
+      "id": "gps_tracker",
+      "name": "GPS / Tracker",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "GPS units and Bluetooth trackers"
+    },
+    {
+      "id": "radio",
+      "name": "Radio",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "Radios, two-way radios and scanners"
+    },
+    {
+      "id": "dev_board",
+      "name": "Dev Board",
+      "moduleId": "electronics",
+      "parentId": "electronics",
+      "description": "Single-board computers, microcontrollers and components"
+    }
+  ],
+  "attributeDefinitions": [
+    {
+      "id": "electronics-attr-category",
+      "key": "category",
+      "valueType": "enum",
+      "assetTypeId": "electronics",
+      "moduleId": "electronics",
+      "displayName": "Category",
+      "vocabularyKey": "electronics.category"
+    },
+    {
+      "id": "electronics-attr-brand",
+      "key": "brand",
+      "valueType": "string",
+      "assetTypeId": "electronics",
+      "moduleId": "electronics",
+      "displayName": "Brand",
+      "suggestionsKey": "electronics.brand"
+    },
+    {
+      "id": "electronics-attr-model",
+      "key": "model",
+      "valueType": "string",
+      "assetTypeId": "electronics",
+      "moduleId": "electronics",
+      "displayName": "Model"
+    },
+    {
+      "id": "electronics-attr-model-number",
+      "key": "modelNumber",
+      "valueType": "string",
+      "assetTypeId": "electronics",
+      "moduleId": "electronics",
+      "displayName": "Model number"
+    },
+    {
+      "id": "electronics-attr-serial-number",
+      "key": "serialNumber",
+      "valueType": "string",
+      "assetTypeId": "electronics",
+      "moduleId": "electronics",
+      "displayName": "Serial number"
+    },
+    {
+      "id": "electronics-attr-imei",
+      "key": "imei",
+      "valueType": "string",
+      "assetTypeId": "electronics",
+      "moduleId": "electronics",
+      "displayName": "IMEI"
+    },
+    {
+      "id": "electronics-attr-storage",
+      "key": "storage",
+      "valueType": "string",
+      "assetTypeId": "electronics",
+      "moduleId": "electronics",
+      "displayName": "Storage",
+      "suggestionsKey": "electronics.storage"
+    },
+    {
+      "id": "electronics-attr-memory",
+      "key": "memory",
+      "valueType": "string",
+      "assetTypeId": "electronics",
+      "moduleId": "electronics",
+      "displayName": "Memory (RAM)",
+      "suggestionsKey": "electronics.memory"
+    },
+    {
+      "id": "electronics-attr-color",
+      "key": "color",
+      "valueType": "string",
+      "assetTypeId": "electronics",
+      "moduleId": "electronics",
+      "displayName": "Color",
+      "suggestionsKey": "electronics.color"
+    },
+    {
+      "id": "electronics-attr-operating-system",
+      "key": "operatingSystem",
+      "valueType": "string",
+      "assetTypeId": "electronics",
+      "moduleId": "electronics",
+      "displayName": "Operating system",
+      "suggestionsKey": "electronics.operatingSystem"
+    },
+    {
+      "id": "electronics-attr-connectivity",
+      "key": "connectivity",
+      "valueType": "string",
+      "assetTypeId": "electronics",
+      "moduleId": "electronics",
+      "displayName": "Connectivity",
+      "suggestionsKey": "electronics.connectivity"
+    },
+    {
+      "id": "electronics-attr-power-source",
+      "key": "powerSource",
+      "valueType": "enum",
+      "assetTypeId": "electronics",
+      "moduleId": "electronics",
+      "displayName": "Power",
+      "vocabularyKey": "electronics.powerSource"
+    },
+    {
+      "id": "electronics-attr-release-year",
+      "key": "releaseYear",
+      "valueType": "integer",
+      "assetTypeId": "electronics",
+      "moduleId": "electronics",
+      "displayName": "Year"
+    },
+    {
+      "id": "electronics-attr-condition",
+      "key": "condition",
+      "valueType": "enum",
+      "assetTypeId": "electronics",
+      "moduleId": "electronics",
+      "displayName": "Condition",
+      "vocabularyKey": "electronics.condition"
+    },
+    {
+      "id": "electronics-attr-status",
+      "key": "status",
+      "valueType": "enum",
+      "assetTypeId": "electronics",
+      "moduleId": "electronics",
+      "displayName": "Status",
+      "vocabularyKey": "electronics.status"
+    },
+    {
+      "id": "electronics-attr-accessories",
+      "key": "accessories",
+      "valueType": "string",
+      "assetTypeId": "electronics",
+      "moduleId": "electronics",
+      "displayName": "Includes"
+    },
+    {
+      "id": "electronics-attr-purchase-price",
+      "key": "purchasePrice",
+      "valueType": "currency",
+      "assetTypeId": "electronics",
+      "moduleId": "electronics",
+      "displayName": "Purchase price"
+    },
+    {
+      "id": "electronics-attr-purchase-date",
+      "key": "purchaseDate",
+      "valueType": "date",
+      "assetTypeId": "electronics",
+      "moduleId": "electronics",
+      "displayName": "Purchase date"
+    },
+    {
+      "id": "electronics-attr-retailer",
+      "key": "retailer",
+      "valueType": "string",
+      "assetTypeId": "electronics",
+      "moduleId": "electronics",
+      "displayName": "Bought from"
+    },
+    {
+      "id": "electronics-attr-warranty-expires",
+      "key": "warrantyExpires",
+      "valueType": "date",
+      "assetTypeId": "electronics",
+      "moduleId": "electronics",
+      "displayName": "Warranty until"
+    }
+  ],
+  "controlledValues": [
+    {
+      "id": "electronics-cat-phone",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.phone",
+      "label": "Phone"
+    },
+    {
+      "id": "electronics-cat-tablet",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.tablet",
+      "label": "Tablet"
+    },
+    {
+      "id": "electronics-cat-ereader",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.ereader",
+      "label": "E-Reader"
+    },
+    {
+      "id": "electronics-cat-computer",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.computer",
+      "label": "Computer"
+    },
+    {
+      "id": "electronics-cat-laptop",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.laptop",
+      "label": "Laptop"
+    },
+    {
+      "id": "electronics-cat-desktop",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.desktop",
+      "label": "Desktop"
+    },
+    {
+      "id": "electronics-cat-monitor",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.monitor",
+      "label": "Monitor"
+    },
+    {
+      "id": "electronics-cat-keyboard",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.keyboard",
+      "label": "Keyboard"
+    },
+    {
+      "id": "electronics-cat-mouse",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.mouse",
+      "label": "Mouse"
+    },
+    {
+      "id": "electronics-cat-storage-drive",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.storage_drive",
+      "label": "Storage Drive"
+    },
+    {
+      "id": "electronics-cat-tv",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.tv",
+      "label": "TV"
+    },
+    {
+      "id": "electronics-cat-projector",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.projector",
+      "label": "Projector"
+    },
+    {
+      "id": "electronics-cat-streaming-device",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.streaming_device",
+      "label": "Streaming Device"
+    },
+    {
+      "id": "electronics-cat-audio",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.audio",
+      "label": "Audio"
+    },
+    {
+      "id": "electronics-cat-headphones",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.headphones",
+      "label": "Headphones"
+    },
+    {
+      "id": "electronics-cat-speaker",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.speaker",
+      "label": "Speaker"
+    },
+    {
+      "id": "electronics-cat-microphone",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.microphone",
+      "label": "Microphone"
+    },
+    {
+      "id": "electronics-cat-audio-component",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.audio_component",
+      "label": "Audio Component"
+    },
+    {
+      "id": "electronics-cat-wearable",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.wearable",
+      "label": "Wearable"
+    },
+    {
+      "id": "electronics-cat-camera",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.camera",
+      "label": "Camera"
+    },
+    {
+      "id": "electronics-cat-lens",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.lens",
+      "label": "Lens"
+    },
+    {
+      "id": "electronics-cat-drone",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.drone",
+      "label": "Drone"
+    },
+    {
+      "id": "electronics-cat-game-console",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.game_console",
+      "label": "Game Console"
+    },
+    {
+      "id": "electronics-cat-controller",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.controller",
+      "label": "Controller"
+    },
+    {
+      "id": "electronics-cat-vr-headset",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.vr_headset",
+      "label": "VR Headset"
+    },
+    {
+      "id": "electronics-cat-networking",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.networking",
+      "label": "Networking"
+    },
+    {
+      "id": "electronics-cat-printer",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.printer",
+      "label": "Printer"
+    },
+    {
+      "id": "electronics-cat-smart-home",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.smart_home",
+      "label": "Smart Home"
+    },
+    {
+      "id": "electronics-cat-power",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.power",
+      "label": "Power"
+    },
+    {
+      "id": "electronics-cat-cable",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.cable",
+      "label": "Cable / Adapter"
+    },
+    {
+      "id": "electronics-cat-gps-tracker",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.gps_tracker",
+      "label": "GPS / Tracker"
+    },
+    {
+      "id": "electronics-cat-radio",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.radio",
+      "label": "Radio"
+    },
+    {
+      "id": "electronics-cat-dev-board",
+      "vocabularyKey": "electronics.category",
+      "canonicalKey": "electronics.category.dev_board",
+      "label": "Dev Board"
+    },
+    {
+      "id": "electronics-brand-acer",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.acer",
+      "label": "Acer"
+    },
+    {
+      "id": "electronics-brand-amazon",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.amazon",
+      "label": "Amazon"
+    },
+    {
+      "id": "electronics-brand-anker",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.anker",
+      "label": "Anker"
+    },
+    {
+      "id": "electronics-brand-apple",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.apple",
+      "label": "Apple"
+    },
+    {
+      "id": "electronics-brand-asus",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.asus",
+      "label": "Asus"
+    },
+    {
+      "id": "electronics-brand-audio-technica",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.audio_technica",
+      "label": "Audio-Technica"
+    },
+    {
+      "id": "electronics-brand-bang-and-olufsen",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.bang_and_olufsen",
+      "label": "Bang & Olufsen"
+    },
+    {
+      "id": "electronics-brand-beats",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.beats",
+      "label": "Beats"
+    },
+    {
+      "id": "electronics-brand-belkin",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.belkin",
+      "label": "Belkin"
+    },
+    {
+      "id": "electronics-brand-bose",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.bose",
+      "label": "Bose"
+    },
+    {
+      "id": "electronics-brand-brother",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.brother",
+      "label": "Brother"
+    },
+    {
+      "id": "electronics-brand-canon",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.canon",
+      "label": "Canon"
+    },
+    {
+      "id": "electronics-brand-corsair",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.corsair",
+      "label": "Corsair"
+    },
+    {
+      "id": "electronics-brand-crucial",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.crucial",
+      "label": "Crucial"
+    },
+    {
+      "id": "electronics-brand-dell",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.dell",
+      "label": "Dell"
+    },
+    {
+      "id": "electronics-brand-denon",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.denon",
+      "label": "Denon"
+    },
+    {
+      "id": "electronics-brand-dji",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.dji",
+      "label": "DJI"
+    },
+    {
+      "id": "electronics-brand-epson",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.epson",
+      "label": "Epson"
+    },
+    {
+      "id": "electronics-brand-fairphone",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.fairphone",
+      "label": "Fairphone"
+    },
+    {
+      "id": "electronics-brand-fitbit",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.fitbit",
+      "label": "Fitbit"
+    },
+    {
+      "id": "electronics-brand-fujifilm",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.fujifilm",
+      "label": "Fujifilm"
+    },
+    {
+      "id": "electronics-brand-garmin",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.garmin",
+      "label": "Garmin"
+    },
+    {
+      "id": "electronics-brand-google",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.google",
+      "label": "Google"
+    },
+    {
+      "id": "electronics-brand-gopro",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.gopro",
+      "label": "GoPro"
+    },
+    {
+      "id": "electronics-brand-harman-kardon",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.harman_kardon",
+      "label": "Harman Kardon"
+    },
+    {
+      "id": "electronics-brand-hisense",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.hisense",
+      "label": "Hisense"
+    },
+    {
+      "id": "electronics-brand-honor",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.honor",
+      "label": "Honor"
+    },
+    {
+      "id": "electronics-brand-hp",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.hp",
+      "label": "HP"
+    },
+    {
+      "id": "electronics-brand-huawei",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.huawei",
+      "label": "Huawei"
+    },
+    {
+      "id": "electronics-brand-hyperx",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.hyperx",
+      "label": "HyperX"
+    },
+    {
+      "id": "electronics-brand-jbl",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.jbl",
+      "label": "JBL"
+    },
+    {
+      "id": "electronics-brand-kingston",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.kingston",
+      "label": "Kingston"
+    },
+    {
+      "id": "electronics-brand-kobo",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.kobo",
+      "label": "Kobo"
+    },
+    {
+      "id": "electronics-brand-leica",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.leica",
+      "label": "Leica"
+    },
+    {
+      "id": "electronics-brand-lenovo",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.lenovo",
+      "label": "Lenovo"
+    },
+    {
+      "id": "electronics-brand-lg",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.lg",
+      "label": "LG"
+    },
+    {
+      "id": "electronics-brand-linksys",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.linksys",
+      "label": "Linksys"
+    },
+    {
+      "id": "electronics-brand-logitech",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.logitech",
+      "label": "Logitech"
+    },
+    {
+      "id": "electronics-brand-marantz",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.marantz",
+      "label": "Marantz"
+    },
+    {
+      "id": "electronics-brand-meta",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.meta",
+      "label": "Meta"
+    },
+    {
+      "id": "electronics-brand-microsoft",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.microsoft",
+      "label": "Microsoft"
+    },
+    {
+      "id": "electronics-brand-motorola",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.motorola",
+      "label": "Motorola"
+    },
+    {
+      "id": "electronics-brand-msi",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.msi",
+      "label": "MSI"
+    },
+    {
+      "id": "electronics-brand-netgear",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.netgear",
+      "label": "Netgear"
+    },
+    {
+      "id": "electronics-brand-nikon",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.nikon",
+      "label": "Nikon"
+    },
+    {
+      "id": "electronics-brand-nintendo",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.nintendo",
+      "label": "Nintendo"
+    },
+    {
+      "id": "electronics-brand-nokia",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.nokia",
+      "label": "Nokia"
+    },
+    {
+      "id": "electronics-brand-nothing",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.nothing",
+      "label": "Nothing"
+    },
+    {
+      "id": "electronics-brand-om-system",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.om_system",
+      "label": "OM System"
+    },
+    {
+      "id": "electronics-brand-oneplus",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.oneplus",
+      "label": "OnePlus"
+    },
+    {
+      "id": "electronics-brand-onkyo",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.onkyo",
+      "label": "Onkyo"
+    },
+    {
+      "id": "electronics-brand-oppo",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.oppo",
+      "label": "Oppo"
+    },
+    {
+      "id": "electronics-brand-panasonic",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.panasonic",
+      "label": "Panasonic"
+    },
+    {
+      "id": "electronics-brand-philips",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.philips",
+      "label": "Philips"
+    },
+    {
+      "id": "electronics-brand-pioneer",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.pioneer",
+      "label": "Pioneer"
+    },
+    {
+      "id": "electronics-brand-raspberry-pi",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.raspberry_pi",
+      "label": "Raspberry Pi"
+    },
+    {
+      "id": "electronics-brand-razer",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.razer",
+      "label": "Razer"
+    },
+    {
+      "id": "electronics-brand-roku",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.roku",
+      "label": "Roku"
+    },
+    {
+      "id": "electronics-brand-samsung",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.samsung",
+      "label": "Samsung"
+    },
+    {
+      "id": "electronics-brand-sandisk",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.sandisk",
+      "label": "SanDisk"
+    },
+    {
+      "id": "electronics-brand-seagate",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.seagate",
+      "label": "Seagate"
+    },
+    {
+      "id": "electronics-brand-sennheiser",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.sennheiser",
+      "label": "Sennheiser"
+    },
+    {
+      "id": "electronics-brand-sharp",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.sharp",
+      "label": "Sharp"
+    },
+    {
+      "id": "electronics-brand-shure",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.shure",
+      "label": "Shure"
+    },
+    {
+      "id": "electronics-brand-sonos",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.sonos",
+      "label": "Sonos"
+    },
+    {
+      "id": "electronics-brand-sony",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.sony",
+      "label": "Sony"
+    },
+    {
+      "id": "electronics-brand-steelseries",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.steelseries",
+      "label": "SteelSeries"
+    },
+    {
+      "id": "electronics-brand-tcl",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.tcl",
+      "label": "TCL"
+    },
+    {
+      "id": "electronics-brand-toshiba",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.toshiba",
+      "label": "Toshiba"
+    },
+    {
+      "id": "electronics-brand-tp-link",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.tp_link",
+      "label": "TP-Link"
+    },
+    {
+      "id": "electronics-brand-ubiquiti",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.ubiquiti",
+      "label": "Ubiquiti"
+    },
+    {
+      "id": "electronics-brand-valve",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.valve",
+      "label": "Valve"
+    },
+    {
+      "id": "electronics-brand-vivo",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.vivo",
+      "label": "Vivo"
+    },
+    {
+      "id": "electronics-brand-vizio",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.vizio",
+      "label": "Vizio"
+    },
+    {
+      "id": "electronics-brand-western-digital",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.western_digital",
+      "label": "Western Digital"
+    },
+    {
+      "id": "electronics-brand-xiaomi",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.xiaomi",
+      "label": "Xiaomi"
+    },
+    {
+      "id": "electronics-brand-yamaha",
+      "vocabularyKey": "electronics.brand",
+      "canonicalKey": "electronics.brand.yamaha",
+      "label": "Yamaha"
+    },
+    {
+      "id": "electronics-storage-16gb",
+      "vocabularyKey": "electronics.storage",
+      "canonicalKey": "electronics.storage.16gb",
+      "label": "16GB"
+    },
+    {
+      "id": "electronics-storage-32gb",
+      "vocabularyKey": "electronics.storage",
+      "canonicalKey": "electronics.storage.32gb",
+      "label": "32GB"
+    },
+    {
+      "id": "electronics-storage-64gb",
+      "vocabularyKey": "electronics.storage",
+      "canonicalKey": "electronics.storage.64gb",
+      "label": "64GB"
+    },
+    {
+      "id": "electronics-storage-128gb",
+      "vocabularyKey": "electronics.storage",
+      "canonicalKey": "electronics.storage.128gb",
+      "label": "128GB"
+    },
+    {
+      "id": "electronics-storage-256gb",
+      "vocabularyKey": "electronics.storage",
+      "canonicalKey": "electronics.storage.256gb",
+      "label": "256GB"
+    },
+    {
+      "id": "electronics-storage-512gb",
+      "vocabularyKey": "electronics.storage",
+      "canonicalKey": "electronics.storage.512gb",
+      "label": "512GB"
+    },
+    {
+      "id": "electronics-storage-1tb",
+      "vocabularyKey": "electronics.storage",
+      "canonicalKey": "electronics.storage.1tb",
+      "label": "1TB"
+    },
+    {
+      "id": "electronics-storage-2tb",
+      "vocabularyKey": "electronics.storage",
+      "canonicalKey": "electronics.storage.2tb",
+      "label": "2TB"
+    },
+    {
+      "id": "electronics-storage-4tb",
+      "vocabularyKey": "electronics.storage",
+      "canonicalKey": "electronics.storage.4tb",
+      "label": "4TB"
+    },
+    {
+      "id": "electronics-storage-8tb",
+      "vocabularyKey": "electronics.storage",
+      "canonicalKey": "electronics.storage.8tb",
+      "label": "8TB"
+    },
+    {
+      "id": "electronics-storage-12tb",
+      "vocabularyKey": "electronics.storage",
+      "canonicalKey": "electronics.storage.12tb",
+      "label": "12TB"
+    },
+    {
+      "id": "electronics-storage-16tb",
+      "vocabularyKey": "electronics.storage",
+      "canonicalKey": "electronics.storage.16tb",
+      "label": "16TB"
+    },
+    {
+      "id": "electronics-memory-2gb",
+      "vocabularyKey": "electronics.memory",
+      "canonicalKey": "electronics.memory.2gb",
+      "label": "2GB"
+    },
+    {
+      "id": "electronics-memory-4gb",
+      "vocabularyKey": "electronics.memory",
+      "canonicalKey": "electronics.memory.4gb",
+      "label": "4GB"
+    },
+    {
+      "id": "electronics-memory-6gb",
+      "vocabularyKey": "electronics.memory",
+      "canonicalKey": "electronics.memory.6gb",
+      "label": "6GB"
+    },
+    {
+      "id": "electronics-memory-8gb",
+      "vocabularyKey": "electronics.memory",
+      "canonicalKey": "electronics.memory.8gb",
+      "label": "8GB"
+    },
+    {
+      "id": "electronics-memory-12gb",
+      "vocabularyKey": "electronics.memory",
+      "canonicalKey": "electronics.memory.12gb",
+      "label": "12GB"
+    },
+    {
+      "id": "electronics-memory-16gb",
+      "vocabularyKey": "electronics.memory",
+      "canonicalKey": "electronics.memory.16gb",
+      "label": "16GB"
+    },
+    {
+      "id": "electronics-memory-24gb",
+      "vocabularyKey": "electronics.memory",
+      "canonicalKey": "electronics.memory.24gb",
+      "label": "24GB"
+    },
+    {
+      "id": "electronics-memory-32gb",
+      "vocabularyKey": "electronics.memory",
+      "canonicalKey": "electronics.memory.32gb",
+      "label": "32GB"
+    },
+    {
+      "id": "electronics-memory-64gb",
+      "vocabularyKey": "electronics.memory",
+      "canonicalKey": "electronics.memory.64gb",
+      "label": "64GB"
+    },
+    {
+      "id": "electronics-memory-128gb",
+      "vocabularyKey": "electronics.memory",
+      "canonicalKey": "electronics.memory.128gb",
+      "label": "128GB"
+    },
+    {
+      "id": "electronics-color-black",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.black",
+      "label": "Black"
+    },
+    {
+      "id": "electronics-color-white",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.white",
+      "label": "White"
+    },
+    {
+      "id": "electronics-color-gray",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.gray",
+      "label": "Gray"
+    },
+    {
+      "id": "electronics-color-charcoal",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.charcoal",
+      "label": "Charcoal"
+    },
+    {
+      "id": "electronics-color-navy",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.navy",
+      "label": "Navy"
+    },
+    {
+      "id": "electronics-color-blue",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.blue",
+      "label": "Blue"
+    },
+    {
+      "id": "electronics-color-light-blue",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.light_blue",
+      "label": "Light Blue"
+    },
+    {
+      "id": "electronics-color-teal",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.teal",
+      "label": "Teal"
+    },
+    {
+      "id": "electronics-color-green",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.green",
+      "label": "Green"
+    },
+    {
+      "id": "electronics-color-olive",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.olive",
+      "label": "Olive"
+    },
+    {
+      "id": "electronics-color-khaki",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.khaki",
+      "label": "Khaki"
+    },
+    {
+      "id": "electronics-color-beige",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.beige",
+      "label": "Beige"
+    },
+    {
+      "id": "electronics-color-cream",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.cream",
+      "label": "Cream"
+    },
+    {
+      "id": "electronics-color-tan",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.tan",
+      "label": "Tan"
+    },
+    {
+      "id": "electronics-color-brown",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.brown",
+      "label": "Brown"
+    },
+    {
+      "id": "electronics-color-burgundy",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.burgundy",
+      "label": "Burgundy"
+    },
+    {
+      "id": "electronics-color-red",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.red",
+      "label": "Red"
+    },
+    {
+      "id": "electronics-color-pink",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.pink",
+      "label": "Pink"
+    },
+    {
+      "id": "electronics-color-purple",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.purple",
+      "label": "Purple"
+    },
+    {
+      "id": "electronics-color-orange",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.orange",
+      "label": "Orange"
+    },
+    {
+      "id": "electronics-color-yellow",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.yellow",
+      "label": "Yellow"
+    },
+    {
+      "id": "electronics-color-gold",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.gold",
+      "label": "Gold"
+    },
+    {
+      "id": "electronics-color-silver",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.silver",
+      "label": "Silver"
+    },
+    {
+      "id": "electronics-color-rose-gold",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.rose_gold",
+      "label": "Rose Gold"
+    },
+    {
+      "id": "electronics-color-bronze",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.bronze",
+      "label": "Bronze"
+    },
+    {
+      "id": "electronics-color-clear",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.clear",
+      "label": "Clear"
+    },
+    {
+      "id": "electronics-color-multicolor",
+      "vocabularyKey": "electronics.color",
+      "canonicalKey": "electronics.color.multicolor",
+      "label": "Multicolor"
+    },
+    {
+      "id": "electronics-operatingsystem-ios",
+      "vocabularyKey": "electronics.operatingSystem",
+      "canonicalKey": "electronics.operatingSystem.ios",
+      "label": "iOS"
+    },
+    {
+      "id": "electronics-operatingsystem-ipados",
+      "vocabularyKey": "electronics.operatingSystem",
+      "canonicalKey": "electronics.operatingSystem.ipados",
+      "label": "iPadOS"
+    },
+    {
+      "id": "electronics-operatingsystem-macos",
+      "vocabularyKey": "electronics.operatingSystem",
+      "canonicalKey": "electronics.operatingSystem.macos",
+      "label": "macOS"
+    },
+    {
+      "id": "electronics-operatingsystem-watchos",
+      "vocabularyKey": "electronics.operatingSystem",
+      "canonicalKey": "electronics.operatingSystem.watchos",
+      "label": "watchOS"
+    },
+    {
+      "id": "electronics-operatingsystem-android",
+      "vocabularyKey": "electronics.operatingSystem",
+      "canonicalKey": "electronics.operatingSystem.android",
+      "label": "Android"
+    },
+    {
+      "id": "electronics-operatingsystem-windows",
+      "vocabularyKey": "electronics.operatingSystem",
+      "canonicalKey": "electronics.operatingSystem.windows",
+      "label": "Windows"
+    },
+    {
+      "id": "electronics-operatingsystem-chromeos",
+      "vocabularyKey": "electronics.operatingSystem",
+      "canonicalKey": "electronics.operatingSystem.chromeos",
+      "label": "ChromeOS"
+    },
+    {
+      "id": "electronics-operatingsystem-linux",
+      "vocabularyKey": "electronics.operatingSystem",
+      "canonicalKey": "electronics.operatingSystem.linux",
+      "label": "Linux"
+    },
+    {
+      "id": "electronics-operatingsystem-fire-os",
+      "vocabularyKey": "electronics.operatingSystem",
+      "canonicalKey": "electronics.operatingSystem.fire_os",
+      "label": "Fire OS"
+    },
+    {
+      "id": "electronics-operatingsystem-wear-os",
+      "vocabularyKey": "electronics.operatingSystem",
+      "canonicalKey": "electronics.operatingSystem.wear_os",
+      "label": "Wear OS"
+    },
+    {
+      "id": "electronics-operatingsystem-tvos",
+      "vocabularyKey": "electronics.operatingSystem",
+      "canonicalKey": "electronics.operatingSystem.tvos",
+      "label": "tvOS"
+    },
+    {
+      "id": "electronics-operatingsystem-google-tv",
+      "vocabularyKey": "electronics.operatingSystem",
+      "canonicalKey": "electronics.operatingSystem.google_tv",
+      "label": "Google TV"
+    },
+    {
+      "id": "electronics-operatingsystem-webos",
+      "vocabularyKey": "electronics.operatingSystem",
+      "canonicalKey": "electronics.operatingSystem.webos",
+      "label": "webOS"
+    },
+    {
+      "id": "electronics-operatingsystem-tizen",
+      "vocabularyKey": "electronics.operatingSystem",
+      "canonicalKey": "electronics.operatingSystem.tizen",
+      "label": "Tizen"
+    },
+    {
+      "id": "electronics-operatingsystem-roku-os",
+      "vocabularyKey": "electronics.operatingSystem",
+      "canonicalKey": "electronics.operatingSystem.roku_os",
+      "label": "Roku OS"
+    },
+    {
+      "id": "electronics-operatingsystem-harmonyos",
+      "vocabularyKey": "electronics.operatingSystem",
+      "canonicalKey": "electronics.operatingSystem.harmonyos",
+      "label": "HarmonyOS"
+    },
+    {
+      "id": "electronics-operatingsystem-other",
+      "vocabularyKey": "electronics.operatingSystem",
+      "canonicalKey": "electronics.operatingSystem.other",
+      "label": "Other"
+    },
+    {
+      "id": "electronics-connectivity-wi-fi",
+      "vocabularyKey": "electronics.connectivity",
+      "canonicalKey": "electronics.connectivity.wi_fi",
+      "label": "Wi-Fi"
+    },
+    {
+      "id": "electronics-connectivity-bluetooth",
+      "vocabularyKey": "electronics.connectivity",
+      "canonicalKey": "electronics.connectivity.bluetooth",
+      "label": "Bluetooth"
+    },
+    {
+      "id": "electronics-connectivity-cellular",
+      "vocabularyKey": "electronics.connectivity",
+      "canonicalKey": "electronics.connectivity.cellular",
+      "label": "Cellular"
+    },
+    {
+      "id": "electronics-connectivity-5g",
+      "vocabularyKey": "electronics.connectivity",
+      "canonicalKey": "electronics.connectivity.5g",
+      "label": "5G"
+    },
+    {
+      "id": "electronics-connectivity-lte",
+      "vocabularyKey": "electronics.connectivity",
+      "canonicalKey": "electronics.connectivity.lte",
+      "label": "LTE"
+    },
+    {
+      "id": "electronics-connectivity-ethernet",
+      "vocabularyKey": "electronics.connectivity",
+      "canonicalKey": "electronics.connectivity.ethernet",
+      "label": "Ethernet"
+    },
+    {
+      "id": "electronics-connectivity-usb-c",
+      "vocabularyKey": "electronics.connectivity",
+      "canonicalKey": "electronics.connectivity.usb_c",
+      "label": "USB-C"
+    },
+    {
+      "id": "electronics-connectivity-usb-a",
+      "vocabularyKey": "electronics.connectivity",
+      "canonicalKey": "electronics.connectivity.usb_a",
+      "label": "USB-A"
+    },
+    {
+      "id": "electronics-connectivity-lightning",
+      "vocabularyKey": "electronics.connectivity",
+      "canonicalKey": "electronics.connectivity.lightning",
+      "label": "Lightning"
+    },
+    {
+      "id": "electronics-connectivity-hdmi",
+      "vocabularyKey": "electronics.connectivity",
+      "canonicalKey": "electronics.connectivity.hdmi",
+      "label": "HDMI"
+    },
+    {
+      "id": "electronics-connectivity-displayport",
+      "vocabularyKey": "electronics.connectivity",
+      "canonicalKey": "electronics.connectivity.displayport",
+      "label": "DisplayPort"
+    },
+    {
+      "id": "electronics-connectivity-thunderbolt",
+      "vocabularyKey": "electronics.connectivity",
+      "canonicalKey": "electronics.connectivity.thunderbolt",
+      "label": "Thunderbolt"
+    },
+    {
+      "id": "electronics-connectivity-nfc",
+      "vocabularyKey": "electronics.connectivity",
+      "canonicalKey": "electronics.connectivity.nfc",
+      "label": "NFC"
+    },
+    {
+      "id": "electronics-connectivity-zigbee",
+      "vocabularyKey": "electronics.connectivity",
+      "canonicalKey": "electronics.connectivity.zigbee",
+      "label": "Zigbee"
+    },
+    {
+      "id": "electronics-connectivity-z-wave",
+      "vocabularyKey": "electronics.connectivity",
+      "canonicalKey": "electronics.connectivity.z_wave",
+      "label": "Z-Wave"
+    },
+    {
+      "id": "electronics-connectivity-thread",
+      "vocabularyKey": "electronics.connectivity",
+      "canonicalKey": "electronics.connectivity.thread",
+      "label": "Thread"
+    },
+    {
+      "id": "electronics-connectivity-matter",
+      "vocabularyKey": "electronics.connectivity",
+      "canonicalKey": "electronics.connectivity.matter",
+      "label": "Matter"
+    },
+    {
+      "id": "electronics-connectivity-wired",
+      "vocabularyKey": "electronics.connectivity",
+      "canonicalKey": "electronics.connectivity.wired",
+      "label": "Wired"
+    },
+    {
+      "id": "electronics-connectivity-wireless",
+      "vocabularyKey": "electronics.connectivity",
+      "canonicalKey": "electronics.connectivity.wireless",
+      "label": "Wireless"
+    },
+    {
+      "id": "electronics-powersource-built-in-battery",
+      "vocabularyKey": "electronics.powerSource",
+      "canonicalKey": "electronics.powerSource.built_in_battery",
+      "label": "Built-in Battery"
+    },
+    {
+      "id": "electronics-powersource-replaceable-batteries",
+      "vocabularyKey": "electronics.powerSource",
+      "canonicalKey": "electronics.powerSource.replaceable_batteries",
+      "label": "Replaceable Batteries"
+    },
+    {
+      "id": "electronics-powersource-ac-adapter",
+      "vocabularyKey": "electronics.powerSource",
+      "canonicalKey": "electronics.powerSource.ac_adapter",
+      "label": "AC Adapter"
+    },
+    {
+      "id": "electronics-powersource-plug-in",
+      "vocabularyKey": "electronics.powerSource",
+      "canonicalKey": "electronics.powerSource.plug_in",
+      "label": "Plug-in"
+    },
+    {
+      "id": "electronics-powersource-usb",
+      "vocabularyKey": "electronics.powerSource",
+      "canonicalKey": "electronics.powerSource.usb",
+      "label": "USB"
+    },
+    {
+      "id": "electronics-powersource-solar",
+      "vocabularyKey": "electronics.powerSource",
+      "canonicalKey": "electronics.powerSource.solar",
+      "label": "Solar"
+    },
+    {
+      "id": "electronics-powersource-other",
+      "vocabularyKey": "electronics.powerSource",
+      "canonicalKey": "electronics.powerSource.other",
+      "label": "Other"
+    },
+    {
+      "id": "electronics-condition-new",
+      "vocabularyKey": "electronics.condition",
+      "canonicalKey": "electronics.condition.new",
+      "label": "New"
+    },
+    {
+      "id": "electronics-condition-like-new",
+      "vocabularyKey": "electronics.condition",
+      "canonicalKey": "electronics.condition.like_new",
+      "label": "Like New"
+    },
+    {
+      "id": "electronics-condition-excellent",
+      "vocabularyKey": "electronics.condition",
+      "canonicalKey": "electronics.condition.excellent",
+      "label": "Excellent"
+    },
+    {
+      "id": "electronics-condition-good",
+      "vocabularyKey": "electronics.condition",
+      "canonicalKey": "electronics.condition.good",
+      "label": "Good"
+    },
+    {
+      "id": "electronics-condition-fair",
+      "vocabularyKey": "electronics.condition",
+      "canonicalKey": "electronics.condition.fair",
+      "label": "Fair"
+    },
+    {
+      "id": "electronics-condition-poor",
+      "vocabularyKey": "electronics.condition",
+      "canonicalKey": "electronics.condition.poor",
+      "label": "Poor"
+    },
+    {
+      "id": "electronics-condition-needs-repair",
+      "vocabularyKey": "electronics.condition",
+      "canonicalKey": "electronics.condition.needs_repair",
+      "label": "Needs Repair"
+    },
+    {
+      "id": "electronics-condition-for-parts",
+      "vocabularyKey": "electronics.condition",
+      "canonicalKey": "electronics.condition.for_parts",
+      "label": "For Parts"
+    },
+    {
+      "id": "electronics-status-in-use",
+      "vocabularyKey": "electronics.status",
+      "canonicalKey": "electronics.status.in_use",
+      "label": "In Use"
+    },
+    {
+      "id": "electronics-status-spare",
+      "vocabularyKey": "electronics.status",
+      "canonicalKey": "electronics.status.spare",
+      "label": "Spare"
+    },
+    {
+      "id": "electronics-status-stored",
+      "vocabularyKey": "electronics.status",
+      "canonicalKey": "electronics.status.stored",
+      "label": "Stored"
+    },
+    {
+      "id": "electronics-status-lent-out",
+      "vocabularyKey": "electronics.status",
+      "canonicalKey": "electronics.status.lent_out",
+      "label": "Lent Out"
+    },
+    {
+      "id": "electronics-status-in-repair",
+      "vocabularyKey": "electronics.status",
+      "canonicalKey": "electronics.status.in_repair",
+      "label": "In Repair"
+    },
+    {
+      "id": "electronics-status-for-sale",
+      "vocabularyKey": "electronics.status",
+      "canonicalKey": "electronics.status.for_sale",
+      "label": "For Sale"
+    },
+    {
+      "id": "electronics-status-sold",
+      "vocabularyKey": "electronics.status",
+      "canonicalKey": "electronics.status.sold",
+      "label": "Sold"
+    },
+    {
+      "id": "electronics-status-retired",
+      "vocabularyKey": "electronics.status",
+      "canonicalKey": "electronics.status.retired",
+      "label": "Retired"
+    }
+  ],
+  "csvImport": {
+    "fields": [
+      {
+        "key": "name",
+        "required": true,
+        "headerAliases": [
+          "name",
+          "item name",
+          "item",
+          "description",
+          "device",
+          "product"
+        ]
+      },
+      {
+        "key": "quantity",
+        "headerAliases": [
+          "count",
+          "quantity",
+          "qty"
+        ]
+      },
+      {
+        "key": "category",
+        "attributeKey": "category",
+        "headerAliases": [
+          "category",
+          "type",
+          "item type",
+          "device type"
+        ]
+      },
+      {
+        "key": "brand",
+        "attributeKey": "brand",
+        "headerAliases": [
+          "brand",
+          "manufacturer",
+          "make",
+          "maker"
+        ]
+      },
+      {
+        "key": "model",
+        "attributeKey": "model",
+        "headerAliases": [
+          "model",
+          "model name",
+          "product name"
+        ]
+      },
+      {
+        "key": "modelNumber",
+        "attributeKey": "modelNumber",
+        "headerAliases": [
+          "model number",
+          "model no",
+          "model #",
+          "part number",
+          "mpn"
+        ]
+      },
+      {
+        "key": "serialNumber",
+        "attributeKey": "serialNumber",
+        "headerAliases": [
+          "serial number",
+          "serial",
+          "serial no",
+          "serial #",
+          "s/n",
+          "sn"
+        ]
+      },
+      {
+        "key": "imei",
+        "attributeKey": "imei",
+        "headerAliases": [
+          "imei",
+          "meid"
+        ]
+      },
+      {
+        "key": "storage",
+        "attributeKey": "storage",
+        "headerAliases": [
+          "storage",
+          "capacity",
+          "storage capacity",
+          "disk"
+        ]
+      },
+      {
+        "key": "memory",
+        "attributeKey": "memory",
+        "headerAliases": [
+          "memory",
+          "ram"
+        ]
+      },
+      {
+        "key": "color",
+        "attributeKey": "color",
+        "headerAliases": [
+          "color",
+          "colour",
+          "finish"
+        ]
+      },
+      {
+        "key": "operatingSystem",
+        "attributeKey": "operatingSystem",
+        "headerAliases": [
+          "operating system",
+          "os",
+          "platform"
+        ]
+      },
+      {
+        "key": "connectivity",
+        "attributeKey": "connectivity",
+        "headerAliases": [
+          "connectivity",
+          "connection",
+          "connections",
+          "ports"
+        ]
+      },
+      {
+        "key": "powerSource",
+        "attributeKey": "powerSource",
+        "headerAliases": [
+          "power source",
+          "power",
+          "power type"
+        ]
+      },
+      {
+        "key": "releaseYear",
+        "attributeKey": "releaseYear",
+        "headerAliases": [
+          "year",
+          "release year",
+          "model year"
+        ]
+      },
+      {
+        "key": "condition",
+        "attributeKey": "condition",
+        "headerAliases": [
+          "condition",
+          "cond"
+        ]
+      },
+      {
+        "key": "status",
+        "attributeKey": "status",
+        "headerAliases": [
+          "status",
+          "state",
+          "in use"
+        ]
+      },
+      {
+        "key": "accessories",
+        "attributeKey": "accessories",
+        "headerAliases": [
+          "accessories",
+          "includes",
+          "included",
+          "in the box",
+          "comes with"
+        ]
+      },
+      {
+        "key": "purchasePrice",
+        "attributeKey": "purchasePrice",
+        "headerAliases": [
+          "purchase price",
+          "price paid",
+          "price",
+          "cost",
+          "paid"
+        ]
+      },
+      {
+        "key": "purchaseDate",
+        "attributeKey": "purchaseDate",
+        "headerAliases": [
+          "purchase date",
+          "date purchased",
+          "bought",
+          "date acquired",
+          "acquired"
+        ]
+      },
+      {
+        "key": "retailer",
+        "attributeKey": "retailer",
+        "headerAliases": [
+          "retailer",
+          "store",
+          "bought from",
+          "purchased from",
+          "seller",
+          "vendor"
+        ]
+      },
+      {
+        "key": "warrantyExpires",
+        "attributeKey": "warrantyExpires",
+        "headerAliases": [
+          "warranty",
+          "warranty expires",
+          "warranty expiration",
+          "warranty until",
+          "warranty end"
+        ]
+      },
+      {
+        "key": "path",
+        "headerAliases": [
+          "path"
+        ]
+      }
+    ],
+    "dialects": [
+      {
+        "id": "compass",
+        "detectHeaders": [
+          "path"
+        ]
+      },
+      {
+        "id": "spreadsheet",
+        "detectHeaders": [
+          "item name",
+          "serial number"
+        ]
+      },
+      {
+        "id": "generic",
+        "detectHeaders": []
+      }
+    ]
+  },
+  "csvExport": {
+    "columns": [
+      {
+        "header": "Name",
+        "source": "asset.name"
+      },
+      {
+        "header": "Quantity",
+        "source": "asset.quantity"
+      },
+      {
+        "header": "Category",
+        "attributeKey": "category"
+      },
+      {
+        "header": "Brand",
+        "attributeKey": "brand"
+      },
+      {
+        "header": "Model",
+        "attributeKey": "model"
+      },
+      {
+        "header": "Model number",
+        "attributeKey": "modelNumber"
+      },
+      {
+        "header": "Serial number",
+        "attributeKey": "serialNumber"
+      },
+      {
+        "header": "IMEI",
+        "attributeKey": "imei"
+      },
+      {
+        "header": "Storage",
+        "attributeKey": "storage"
+      },
+      {
+        "header": "Memory (RAM)",
+        "attributeKey": "memory"
+      },
+      {
+        "header": "Color",
+        "attributeKey": "color"
+      },
+      {
+        "header": "Operating system",
+        "attributeKey": "operatingSystem"
+      },
+      {
+        "header": "Connectivity",
+        "attributeKey": "connectivity"
+      },
+      {
+        "header": "Power",
+        "attributeKey": "powerSource"
+      },
+      {
+        "header": "Year",
+        "attributeKey": "releaseYear"
+      },
+      {
+        "header": "Condition",
+        "attributeKey": "condition"
+      },
+      {
+        "header": "Status",
+        "attributeKey": "status"
+      },
+      {
+        "header": "Includes",
+        "attributeKey": "accessories"
+      },
+      {
+        "header": "Purchase price",
+        "attributeKey": "purchasePrice"
+      },
+      {
+        "header": "Purchase date",
+        "attributeKey": "purchaseDate"
+      },
+      {
+        "header": "Bought from",
+        "attributeKey": "retailer"
+      },
+      {
+        "header": "Warranty until",
+        "attributeKey": "warrantyExpires"
+      },
+      {
+        "header": "Notes",
+        "source": "asset.notes"
+      },
+      {
+        "header": "Path",
+        "source": "asset.path"
+      }
+    ]
+  },
+  "providers": {},
+  "voice": {
+    "itemNoun": "device",
+    "itemNounPlural": "devices",
+    "owner": "my",
+    "groupBy": "noun",
+    "exampleItems": [
+      "laptop",
+      "headphones",
+      "camera",
+      "phone charger",
+      "Switch"
+    ],
+    "describe": [
+      "category",
+      "brand",
+      "model",
+      "storage",
+      "memory",
+      "color",
+      "operatingSystem",
+      "condition",
+      "status",
+      "warrantyExpires",
+      "purchasePrice"
+    ],
+    "edit": [
+      "category",
+      "brand",
+      "model",
+      "serialNumber",
+      "storage",
+      "color",
+      "condition",
+      "status",
+      "notes"
+    ],
+    "ask": {
+      "category": {
+        "normal": "What kind of device",
+        "slow": "What kind of device is it, like a laptop, headphones or a camera",
+        "fast": "Kind"
+      },
+      "brand": {
+        "normal": "What brand",
+        "slow": "Who makes it, like Apple, Samsung or Sony",
+        "fast": "Brand"
+      },
+      "model": {
+        "normal": "Which model",
+        "slow": "Which model is it, like iPhone 15 or WH-1000XM5",
+        "fast": "Model"
+      },
+      "serialNumber": {
+        "normal": "Serial number",
+        "slow": "What's the serial number, if you have it handy",
+        "fast": "Serial"
+      },
+      "storage": {
+        "normal": "How much storage",
+        "slow": "How much storage does it have, like 256 gigabytes",
+        "fast": "Storage"
+      },
+      "color": {
+        "normal": "What color",
+        "slow": "What color is it",
+        "fast": "Color"
+      },
+      "condition": {
+        "normal": "Condition",
+        "slow": "What condition is it in, from new to for parts",
+        "fast": "Condition"
+      },
+      "status": {
+        "normal": "In use or spare",
+        "slow": "Is it in use, a spare, lent out or retired",
+        "fast": "Status"
+      },
+      "notes": {
+        "normal": "Any damage, quirks or story",
+        "slow": "Anything to note, like a cracked screen, a weak battery or who gave it to you",
+        "fast": "Notes"
+      },
+      "more": {
+        "normal": "Anything else",
+        "slow": "Anything else, like what came with it or when the warranty ends",
+        "fast": "More"
+      }
+    }
+  }
+}

@@ -150,6 +150,8 @@ class GraphTile extends StatelessWidget {
 /// The icon that stands for an item in a domain, e.g. a gem for jewelry.
 IconData assetIconForModule(String? moduleId) => switch (moduleId) {
   'jewelry' => Icons.diamond_outlined,
+  'clothing' => Icons.checkroom_outlined,
+  'electronics' => Icons.devices_other_outlined,
   'mtg' => Icons.style_outlined,
   'tools' => Icons.build_outlined,
   _ => Icons.inventory_2_outlined,

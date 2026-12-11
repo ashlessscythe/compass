@@ -184,6 +184,7 @@ class DomainPackAttributeDefinition {
     this.displayName,
     this.unit,
     this.vocabularyKey,
+    this.suggestionsKey,
     this.required = false,
   });
 
@@ -197,6 +198,7 @@ class DomainPackAttributeDefinition {
       displayName: json['displayName'] as String?,
       unit: json['unit'] as String?,
       vocabularyKey: json['vocabularyKey'] as String?,
+      suggestionsKey: json['suggestionsKey'] as String?,
       required: json['required'] as bool? ?? false,
     );
   }
@@ -209,6 +211,10 @@ class DomainPackAttributeDefinition {
   final String? displayName;
   final String? unit;
   final String? vocabularyKey;
+
+  /// Free-text field with type-ahead options from this vocabulary (brands,
+  /// sizes): the stored value is the text, not a canonical key.
+  final String? suggestionsKey;
   final bool required;
 }
 
