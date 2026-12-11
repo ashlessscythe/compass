@@ -19,7 +19,9 @@ import 'package:compass/features/domains/application/module_scope.dart';
 import 'package:compass/features/domains/presentation/pack_attribute_form.dart';
 import 'package:compass/features/containers/application/container_service.dart';
 import 'package:compass/features/locations/application/location_service.dart';
+import 'package:compass/features/quick_add/domain/quick_add_resolver.dart';
 import 'package:compass/features/search/application/search_service.dart';
+import 'package:compass/features/voice/presentation/voice_mode_page.dart';
 import 'package:compass/theme/app_spacing.dart';
 import 'package:compass/theme/app_typography.dart';
 import 'package:compass/widgets/card_zoom_viewer.dart';
@@ -35,6 +37,9 @@ import 'package:compass/widgets/path_breadcrumbs.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+
+/// The mic in an item's top bar: fills in its details by voice.
+const assetVoiceEditKey = Key('asset_voice_edit');
 
 class AssetDetailPage extends ConsumerWidget {
   const AssetDetailPage({required this.assetId, super.key});
@@ -91,6 +96,21 @@ class AssetDetailPage extends ConsumerWidget {
     return CompassScaffold(
       title: currentAsset.name,
       actions: [
+        IconButton(
+          key: assetVoiceEditKey,
+          tooltip: 'Edit details by voice',
+          onPressed: () => openVoiceMode(
+            context,
+            scope: QuickAddScope(
+              containerId: currentAsset.containerId,
+              locationId: currentAsset.containerId == null
+                  ? currentAsset.locationId
+                  : null,
+            ),
+            editAssetId: currentAsset.id,
+          ),
+          icon: const Icon(Icons.mic_none),
+        ),
         IconButton(
           tooltip: 'Rename',
           onPressed: () => _rename(context, ref, currentAsset),

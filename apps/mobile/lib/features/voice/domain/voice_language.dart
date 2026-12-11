@@ -409,7 +409,7 @@ final _editDetails = RegExp(
   r's|can we|can you|could you|i want to|i'
   "'"
   r'd like to)\s+)?'
-  r'(?:update|edit|change|fill in|fill out|add|set|enter|put in|record|'
+  r'(?:update[sd]?|edit|change|fill in|fill out|add|set|enter|put in|record|'
   r'do|write)\s+'
   r'(?:the\s+|its\s+|some\s+|more\s+|a\s+)?'
   r'(?:description|descriptors?|details?|info|information|specs|'
@@ -417,7 +417,13 @@ final _editDetails = RegExp(
   r'(?:\s+(?:of|for|on|to|about)\s+(.+))?$',
 );
 
-final _editThing = RegExp(r'^(?:edit|update)\s+(.+)$');
+final _editThing = RegExp(r'^(?:edit|update[sd]?)\s+(.+)$');
+
+/// "the necklace's description", "necklace details" → "necklace".
+final _trailingDetails = RegExp(
+  r"(?:'s|’s|s')?\s+(?:description|descriptors?|details?|info|information|"
+  r'specs|attributes)$',
+);
 
 /// The thing an edit request names: "" for "update the description",
 /// "it" for "edit it", "red nikes" for "update the description of the red
@@ -432,7 +438,11 @@ String? parseEditRequest(String lower) {
     // "Update its details": the thing we were just talking about.
     return RegExp(r'\b(?:its|their)\s').hasMatch(lower) ? 'it' : '';
   }
-  final subject = _stripArticles(raw.replaceAll(RegExp(r'[,;:.!?]+$'), ''));
+  final subject = _stripArticles(
+    raw
+        .replaceAll(RegExp(r'[,;:.!?]+$'), '')
+        .replaceFirst(_trailingDetails, ''),
+  );
   if (subject.isEmpty) {
     return '';
   }

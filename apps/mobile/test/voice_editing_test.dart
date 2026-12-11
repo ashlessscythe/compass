@@ -212,6 +212,21 @@ void main() {
       },
     );
 
+    test('opened on an item, it starts on that item', () async {
+      final home = _shoes();
+      final a = VoiceAssistant(
+        world: home.world,
+        add: (_) async => const Result<QuickAddOutcome>.failure(
+          Failure.unexpected(message: 'not in these tests'),
+        ),
+        update: home.update,
+        editing: home.get('Loafers'),
+      );
+      expect(a.greeting(), 'Starting the details. Size?');
+      expect((await a.hear('10')).text, 'Got it, style or name?');
+      expect(home.get('Loafers').metadata['size'], '10');
+    });
+
     test('side-talk mid-walk is ignored and the question stays', () async {
       final home = _shoes();
       final a = home.assistant();
@@ -452,6 +467,18 @@ void main() {
         'necklace',
       );
       expect(parseVoiceIntent('edit it').subject, 'it');
+      expect(
+        parseVoiceIntent('Update the necklace’s description').subject,
+        'necklace',
+      );
+      expect(
+        parseVoiceIntent('update necklace details').subject,
+        'necklace',
+      );
+      expect(
+        parseVoiceIntent('Updated description').kind,
+        VoiceIntentKind.editDetails,
+      );
       expect(
         parseVoiceIntent('add a ring to the black case').kind,
         VoiceIntentKind.add,

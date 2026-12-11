@@ -1,3 +1,4 @@
+import 'package:compass/features/assets/presentation/asset_detail_page.dart';
 import 'package:compass/features/voice/application/voice_io.dart';
 import 'package:compass/features/voice/presentation/voice_mode_page.dart';
 import 'package:flutter/material.dart';
@@ -12,7 +13,23 @@ class _FakeVoiceIO implements VoiceIO {
   final bool available;
   final spoken = <String>[];
   void Function(VoiceHeard heard)? _onHeard;
+  void Function()? _onEnd;
   bool listening = false;
+  int listens = 0;
+
+  /// Words so far, not final yet.
+  void hearSoFar(String words) =>
+      _onHeard?.call(VoiceHeard(words, isFinal: false));
+
+  /// The recogniser stops on its own (iOS after a pause), maybe with no
+  /// final transcript.
+  void end() {
+    final onEnd = _onEnd;
+    _onEnd = null;
+    _onHeard = null;
+    listening = false;
+    onEnd?.call();
+  }
 
   void hear(String words) {
     final onHeard = _onHeard;
@@ -23,6 +40,9 @@ class _FakeVoiceIO implements VoiceIO {
 
   @override
   bool get onDeviceOnly => true;
+
+  @override
+  bool get isListening => listening;
 
   @override
   String? get unavailableReason =>
@@ -37,11 +57,16 @@ class _FakeVoiceIO implements VoiceIO {
     required void Function() onEnd,
   }) async {
     listening = true;
+    listens++;
     _onHeard = onHeard;
+    _onEnd = onEnd;
   }
 
   @override
-  Future<void> stopListening() async => listening = false;
+  Future<void> stopListening() async {
+    listening = false;
+    _onEnd = null;
+  }
 
   @override
   Future<void> speak(String text) async => spoken.add(text);
@@ -129,6 +154,96 @@ void main() {
     expect(find.text('Black case'), findsWidgets);
     expect(find.text('Diamond ring'), findsOneWidget);
 
+    await disposeCompassApp(tester, database);
+  });
+
+  testWidgets('words heard before listening stops are acted on', (
+    tester,
+  ) async {
+    final io = _FakeVoiceIO();
+    final database = await pumpCompassAtDomainHome(
+      tester,
+      overrides: [voiceIOProvider.overrideWith((ref) => io)],
+    );
+    await tester.tap(find.byKey(voiceModeButtonKey));
+    await _settle(tester);
+    io
+      ..hearSoFar('what do you')
+      ..hearSoFar('what do you see')
+      ..end();
+    await _settle(tester);
+    expect(io.spoken.last, contains('Nothing here yet'));
+    expect(io.listening, isTrue);
+    await disposeCompassApp(tester, database);
+  });
+
+  testWidgets('listening that keeps failing stops, and Listen again restarts', (
+    tester,
+  ) async {
+    final io = _FakeVoiceIO();
+    final database = await pumpCompassAtDomainHome(
+      tester,
+      overrides: [voiceIOProvider.overrideWith((ref) => io)],
+    );
+    await tester.tap(find.byKey(voiceModeButtonKey));
+    await _settle(tester);
+    // The recogniser gives up straight away, again and again.
+    for (var i = 0; i < 3; i++) {
+      io.end();
+      await _settle(tester);
+    }
+    expect(io.listening, isFalse);
+    expect(find.byKey(voiceListenAgainKey), findsOneWidget);
+    final before = io.listens;
+    await tester.tap(find.byKey(voiceListenAgainKey));
+    await _settle(tester);
+    expect(io.listening, isTrue);
+    expect(io.listens, before + 1);
+    expect(find.byKey(voiceListenAgainKey), findsNothing);
+
+    // Tapping the mic pauses; Listen again comes back.
+    await tester.tap(find.byKey(voiceMicKey));
+    await _settle(tester);
+    expect(io.listening, isFalse);
+    expect(find.byKey(voiceListenAgainKey), findsOneWidget);
+    await disposeCompassApp(tester, database);
+  });
+
+  testWidgets('the mic on an item page starts on its details', (
+    tester,
+  ) async {
+    final io = _FakeVoiceIO();
+    final database = await pumpCompassAtDomainHome(
+      tester,
+      overrides: [voiceIOProvider.overrideWith((ref) => io)],
+      displayName: CompassTestDomains.jewelryDisplayName,
+      homeTitle: CompassTestDomains.jewelryDisplayName,
+      homeTagline: 'Know where every piece is.',
+    );
+    await tester.tap(find.byKey(voiceModeButtonKey));
+    await _settle(tester);
+    io.hear('make a black case in the bedroom');
+    await _settle(tester);
+    io.hear('yes');
+    await _settle(tester);
+    io.hear('add a gold ring to the black case');
+    await _settle(tester);
+    io.hear('go to the black case');
+    await _settle(tester);
+    io.hear('stop');
+    await _settle(tester);
+
+    await tester.tap(find.text('Gold ring'));
+    await _settle(tester);
+    await tester.tap(find.byKey(assetVoiceEditKey));
+    await _settle(tester);
+    expect(io.spoken.last, 'Starting the details. Category?');
+    io.hear('ring');
+    await _settle(tester);
+    expect(io.spoken.last, 'Got it, material?');
+    io.hear('done');
+    await _settle(tester);
+    expect(io.spoken.last, 'Saved.');
     await disposeCompassApp(tester, database);
   });
 
