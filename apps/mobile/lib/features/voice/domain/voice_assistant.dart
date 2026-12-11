@@ -98,11 +98,30 @@ class VoiceAssistant {
 
   /// Handles one finished utterance, which may hold several sentences.
   Future<VoiceReply> hear(String heard) async {
-    final sentences = splitVoiceSentences(heard);
+    var sentences = splitVoiceSentences(heard);
     if (sentences.isEmpty) {
       return const VoiceReply.ignored();
     }
     final said = <String>[];
+
+    // "Reset" wins wherever it's said: everything before it is dropped,
+    // anything after it is a fresh start.
+    final resetAt = sentences.lastIndexWhere(isVoiceReset);
+    if (resetAt >= 0) {
+      said.add(_reset());
+      sentences = sentences.sublist(resetAt + 1);
+      if (sentences.isEmpty) {
+        _misses = 0;
+        return VoiceReply(_remember(said.join(' ')));
+      }
+    }
+
+    final tooMuch = _tooMuch(heard, sentences);
+    if (tooMuch != null) {
+      _misses = 0;
+      return VoiceReply(_remember([...said, tooMuch].join(' ')));
+    }
+
     var end = false;
     var acted = false;
     for (final s in sentences) {
@@ -248,6 +267,77 @@ class VoiceAssistant {
       case VoiceIntentKind.unknown:
         return const VoiceReply.ignored();
     }
+  }
+
+  /// Clears any open question, walk or choice. Details already saved
+  /// stay saved.
+  String _reset() {
+    final wasEditing = _pending is _EditPending;
+    _pending = null;
+    _misses = 0;
+    if (wasEditing) {
+      return style.pick(
+        'Okay, starting over. What’s saved stays saved.',
+        slow:
+            'Okay, let’s start over. Anything I already saved stays saved. '
+            'What would you like to do?',
+        fast: 'Reset. Saved details kept.',
+      );
+    }
+    return style.pick(
+      'Okay, starting over.',
+      slow: 'Okay, let’s start over. What would you like to do?',
+      fast: 'Reset.',
+    );
+  }
+
+  /// Most things that can be added in one go by voice.
+  static const maxItemsAtOnce = 8;
+
+  /// Most words in one turn before it's more than can be followed
+  /// reliably (a description can run longer).
+  static const maxWords = 40;
+
+  /// "That's a lot at once" when a turn is more than can be done
+  /// reliably: too many commands, too many things to add, or just too
+  /// long. Nothing is done; null when it's fine.
+  String? _tooMuch(String heard, List<String> sentences) {
+    // A description in the middle of filling in details may be long.
+    if (_pending is _EditPending) {
+      return null;
+    }
+    final words = heard.trim().split(RegExp(r'\s+')).length;
+    final commands = sentences
+        .where((s) => parseVoiceIntent(s).isCommand)
+        .length;
+    if (words > maxWords || commands > 2) {
+      return style.pick(
+        'That’s a lot at once. Try one thing at a time.',
+        slow:
+            'That’s a lot for me to follow at once, so I didn’t do any of '
+            'it. Could you tell me one thing at a time?',
+        fast: 'Too much. One at a time.',
+      );
+    }
+    for (final s in sentences) {
+      final intent = parseVoiceIntent(s);
+      if (intent.kind != VoiceIntentKind.add) {
+        continue;
+      }
+      final count = parseQuickAdd(intent.text)?.entries.length ?? 0;
+      if (count > maxItemsAtOnce) {
+        return style.pick(
+          'That’s a lot of things at once. Try up to $maxItemsAtOnce at a '
+          'time.',
+          slow:
+              'That’s $count different things, which is more than I can '
+              'keep straight at once, so I didn’t add any. Could you give '
+              'me up to $maxItemsAtOnce at a time?',
+          fast: 'Too many. Up to $maxItemsAtOnce at a time.',
+        );
+      }
+    }
+    return null;
   }
 
   static const Set<VoiceIntentKind> _asides = {
