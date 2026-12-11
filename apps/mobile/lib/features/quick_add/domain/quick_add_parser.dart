@@ -181,7 +181,73 @@ const _linkingWords = {'of', 'for', 'with', 'like', 'from', 'as'};
 /// "a/my/2 …" (or anywhere once commas show it is a list), and on a fresh
 /// "a/an/my" mid-name. Plain "and" stays in a name, so "Sword of Fire and
 /// Ice" is one card; quotes always stay whole.
+///
+/// A shared noun spreads over a list of kinds: "3 pendants: jasper, onyx
+/// and carbuncle" and "jasper, onyx and carbuncle pendants" both give Jasper
+/// pendant, Onyx pendant and Carbuncle pendant. A count before the colon
+/// just names how many are listed.
 List<QuickAddEntry> _splitEntries(
+  List<_Token> tokens, {
+  required bool counted,
+}) {
+  final colon = tokens.indexWhere((t) => t.colon);
+  if (colon >= 0 && colon < tokens.length - 1) {
+    final head = tokens.sublist(0, colon + 1);
+    var start = _skipDeterminers(head, 0);
+    if (start < head.length && _isCount(head[start].lower)) {
+      start++;
+    }
+    final noun = head.sublist(start).map((t) => t.text).toList();
+    final kinds = _splitList(tokens.sublist(colon + 1), counted: false);
+    if (noun.isEmpty) {
+      return kinds;
+    }
+    noun.last = _singularKeepCase(noun.last);
+    final shared = noun.join(' ').toLowerCase();
+    return [
+      for (final kind in kinds)
+        QuickAddEntry(_sentenceCase('${kind.name.toLowerCase()} $shared')),
+    ];
+  }
+
+  final entries = _splitList(tokens, counted: counted);
+  // "jasper, onyx and carbuncle pendants": one-word kinds, then a plural
+  // noun on the last one, which they all share.
+  if (entries.length > 1) {
+    final last = entries.last.name.split(' ');
+    final plural = last.last;
+    final singular = _singularKeepCase(plural);
+    final kindsOnly = entries
+        .take(entries.length - 1)
+        .every((e) => !e.name.contains(' ') && e.quantity == 1);
+    if (kindsOnly && last.length > 1 && singular != plural) {
+      final noun = singular.toLowerCase();
+      return [
+        for (final e in entries.take(entries.length - 1))
+          QuickAddEntry('${e.name} $noun'),
+        QuickAddEntry(
+          [...last.take(last.length - 1), noun].join(' '),
+        ),
+      ];
+    }
+  }
+  return entries;
+}
+
+/// [_singular] for a word as typed, keeping its capitals.
+String _singularKeepCase(String word) {
+  final lower = word.toLowerCase();
+  final singular = _singular(lower);
+  if (singular == lower) {
+    return word;
+  }
+  if (lower.endsWith('ies') && singular.endsWith('y')) {
+    return '${word.substring(0, word.length - 3)}y';
+  }
+  return word.substring(0, singular.length);
+}
+
+List<QuickAddEntry> _splitList(
   List<_Token> tokens, {
   required bool counted,
 }) {
@@ -254,10 +320,13 @@ List<_Token> _tokenize(String input) {
     final raw = match.group(2)!;
     final word = raw.replaceAll(RegExp(r'^[,.;:!?]+|[,.;:!?]+$'), '');
     final comma = raw.endsWith(',') || raw.endsWith(';');
+    final colon = raw.endsWith(':');
     if (word.isNotEmpty) {
-      tokens.add(_Token(word, comma: comma));
-    } else if (comma && tokens.isNotEmpty) {
-      tokens.last.comma = true;
+      tokens.add(_Token(word, comma: comma, colon: colon));
+    } else if (tokens.isNotEmpty) {
+      tokens.last
+        ..comma = tokens.last.comma || comma
+        ..colon = tokens.last.colon || colon;
     }
   }
   return tokens;
@@ -287,8 +356,12 @@ String _sentenceCase(String value) {
 }
 
 class _Token {
-  _Token(this.text, {this.quoted = false, this.comma = false})
-    : lower = text.toLowerCase();
+  _Token(
+    this.text, {
+    this.quoted = false,
+    this.comma = false,
+    this.colon = false,
+  }) : lower = text.toLowerCase();
 
   final String text;
   final String lower;
@@ -296,6 +369,9 @@ class _Token {
 
   /// Followed by a comma, which ends a list entry.
   bool comma;
+
+  /// Followed by a colon: "3 pendants: jasper, onyx…".
+  bool colon;
 }
 
 /// Lowercase, punctuation-free, filler-free, roughly singular form used to

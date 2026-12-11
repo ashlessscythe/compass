@@ -82,6 +82,27 @@ void main() {
       ]);
     });
 
+    test('a shared noun spreads over a list of kinds', () {
+      List<String> names(String text) =>
+          parseQuickAdd(text)!.entries.map((e) => e.name).toList();
+      const want = ['Jasper pendant', 'Onyx pendant', 'Carbuncle pendant'];
+      expect(names('add 3 pendants: jasper, onyx and carbuncle'), want);
+      expect(names('add pendants: jasper, onyx, carbuncle'), want);
+      expect(names('add jasper, onyx and carbuncle pendants'), want);
+      final c = parseQuickAdd(
+        'add 3 pendants: jasper, onyx and carbuncle to the drawer',
+      )!;
+      expect(c.entries.every((e) => e.quantity == 1), isTrue);
+      expect(c.targets, ['Drawer']);
+      // Ordinary lists are left alone.
+      expect(names('add keys, wallet and phone'), ['Keys', 'Wallet', 'Phone']);
+      expect(names('add a bracelet, a ring and 2 pendants'), [
+        'Bracelet',
+        'Ring',
+        'Pendants',
+      ]);
+    });
+
     test('names with "and" or "of a" stay whole', () {
       expect(parseQuickAdd('add sword of fire and ice')!.entries, hasLength(1));
       expect(parseQuickAdd('add ring of a king')!.entries, hasLength(1));

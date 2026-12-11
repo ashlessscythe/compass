@@ -532,6 +532,11 @@ class _HelpPanel extends StatelessWidget {
                 '“add a bracelet, a ring and a pendant” makes three at once.',
               ),
               line(
+                'Same kind: ',
+                '“add pendants: jasper, onyx and carbuncle” or “jasper, onyx '
+                    'and carbuncle pendants” makes Jasper pendant, Onyx pendant…',
+              ),
+              line(
                 'in / to … ',
                 'says where. Chain them: “in the shelf in my kitchen”.',
               ),
