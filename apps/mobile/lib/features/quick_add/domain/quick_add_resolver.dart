@@ -94,6 +94,10 @@ class QuickAddPlan {
 
   bool get canRun => problem == null;
 
+  /// Nothing says where, and there is no page to fall back on.
+  bool get needsWhere =>
+      steps.isEmpty && anchor == null && command.kind != QuickAddKind.place;
+
   /// Where the new thing ends up: the innermost step, else the anchor.
   QuickAddStepTarget get target {
     if (steps.isNotEmpty) {
@@ -362,6 +366,16 @@ class QuickAddResolver {
       }
     }
     return null;
+  }
+
+  /// Every place and container, containers most recently touched first.
+  List<QuickAddNode> get allNodes {
+    final boxes = [..._containers.values]
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    return [
+      ...boxes.map(_containerNode),
+      ..._locations.values.map(_locationNode),
+    ];
   }
 
   Iterable<QuickAddNode> _allNodes() sync* {

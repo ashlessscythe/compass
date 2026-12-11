@@ -82,6 +82,27 @@ void main() {
       ]);
     });
 
+    test('a shared noun spreads over a list of kinds', () {
+      List<String> names(String text) =>
+          parseQuickAdd(text)!.entries.map((e) => e.name).toList();
+      const want = ['Jasper pendant', 'Onyx pendant', 'Carbuncle pendant'];
+      expect(names('add 3 pendants: jasper, onyx and carbuncle'), want);
+      expect(names('add pendants: jasper, onyx, carbuncle'), want);
+      expect(names('add jasper, onyx and carbuncle pendants'), want);
+      final c = parseQuickAdd(
+        'add 3 pendants: jasper, onyx and carbuncle to the drawer',
+      )!;
+      expect(c.entries.every((e) => e.quantity == 1), isTrue);
+      expect(c.targets, ['Drawer']);
+      // Ordinary lists are left alone.
+      expect(names('add keys, wallet and phone'), ['Keys', 'Wallet', 'Phone']);
+      expect(names('add a bracelet, a ring and 2 pendants'), [
+        'Bracelet',
+        'Ring',
+        'Pendants',
+      ]);
+    });
+
     test('names with "and" or "of a" stay whole', () {
       expect(parseQuickAdd('add sword of fire and ice')!.entries, hasLength(1));
       expect(parseQuickAdd('add ring of a king')!.entries, hasLength(1));
@@ -170,6 +191,35 @@ void main() {
       );
       expect(pinned.needsChoice, isFalse);
       expect(pinned.target.node!.id, 'c2');
+    });
+
+    test('three drawers: ask, unless the sentence says which', () {
+      final garage = _place('g', 'Garage');
+      final drawers = [
+        _box('d1', 'Drawer', place: 'b'),
+        _box('dr', 'Dresser', place: 'b'),
+        _box('d2', 'Drawer', parent: 'dr'),
+        _box('d3', 'Drawer', place: 'g'),
+      ];
+      final ask = plan(
+        'add a ring to the drawer',
+        places: [bedroom, garage],
+        boxes: drawers,
+      );
+      expect(ask.steps.single.candidates, hasLength(3));
+      final direct = plan(
+        'add a ring to the drawer in the garage',
+        places: [bedroom, garage],
+        boxes: drawers,
+      );
+      expect(direct.needsChoice, isFalse);
+      expect(direct.target.node!.id, 'd3');
+      final dresser = plan(
+        'add a ring to the drawer in the dresser',
+        places: [bedroom, garage],
+        boxes: drawers,
+      );
+      expect(dresser.target.node!.id, 'd2');
     });
 
     test('the current page breaks a tie', () {
