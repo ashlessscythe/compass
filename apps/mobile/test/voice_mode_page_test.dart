@@ -22,7 +22,8 @@ class _FakeVoiceIO implements VoiceIO {
   }
 
   @override
-  bool get onDevice => true;
+  String? get unavailableReason =>
+      available ? null : 'No on-device speech here.';
 
   @override
   Future<bool> init() async => available;
@@ -80,13 +81,19 @@ void main() {
 
     io.hear('make a black case in the bedroom');
     await _settle(tester);
-    expect(find.text('I’ll make a bedroom, then a black case in it. Okay?'), findsOneWidget);
+    expect(
+      find.text('I’ll make a bedroom, then a black case in it. Okay?'),
+      findsOneWidget,
+    );
 
     // Side-talk is captioned but ignored, and the question stays open.
     io.hear("yeah I'll be right there");
     await _settle(tester);
     expect(find.text('Not for me, so I let it go'), findsOneWidget);
-    expect(io.spoken.last, 'I’ll make a bedroom, then a black case in it. Okay?');
+    expect(
+      io.spoken.last,
+      'I’ll make a bedroom, then a black case in it. Okay?',
+    );
 
     io.hear('yes');
     await _settle(tester);
@@ -122,9 +129,10 @@ void main() {
     await tester.tap(find.byKey(voiceModeButtonKey));
     await _settle(tester);
     expect(
-      find.text('Speech isn’t available here, so type instead'),
+      find.text('Speech is off, so type instead'),
       findsOneWidget,
     );
+    expect(find.text('No on-device speech here.'), findsOneWidget);
     await tester.enterText(find.byKey(voiceTypeFieldKey), 'what do you see');
     await tester.testTextInput.receiveAction(TextInputAction.send);
     await _settle(tester);

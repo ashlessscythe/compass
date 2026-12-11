@@ -224,7 +224,11 @@ void main() {
         'Okay, in the bedroom. I see a black case, a closet and a shelf.',
       );
 
+      // More than three things: just the count, then the breakdown.
       r = await voice.hear("What's in the black case?");
+      expect(r.text, 'The black case has 7 pieces.');
+      expect((await voice.hear('hang on, babe')).ignored, isTrue);
+      r = await voice.hear('More details.');
       expect(r.text, 'You have 3 pendants, 3 rings and a necklace.');
 
       r = await voice.hear("What's the necklace?");
@@ -290,6 +294,20 @@ void main() {
   });
 
   group('looking things up', () {
+    test('three or fewer are named outright', () async {
+      final home = _Home(pack: _pack('jewelry'));
+      final den = home.place('Den');
+      final tray = home.box('Tray', place: den);
+      home
+        ..item('Gold ring', box: tray)
+        ..item('Silver ring', box: tray)
+        ..item('Watch', box: tray);
+      final voice = home.assistant();
+      final r = await voice.hear("what's in the tray");
+      expect(r.text, 'You have 2 rings and a watch.');
+      expect(voice.isAsking, isFalse);
+    });
+
     test('where is, go back, MTG lists by name', () async {
       final home = _Home(pack: _pack('mtg'));
       final office = home.place('Office');
@@ -301,6 +319,8 @@ void main() {
       final voice = home.assistant();
 
       var r = await voice.hear("what's in the binder");
+      expect(r.text, 'The binder has 6 cards.');
+      r = await voice.hear('break it down');
       expect(r.text, 'You have 4 Lightning Bolts, Sol Ring and Counterspell.');
       r = await voice.hear("where's my sol ring");
       expect(r.text, 'Sol Ring is in the binder in the office.');

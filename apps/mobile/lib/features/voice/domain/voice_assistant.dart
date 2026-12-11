@@ -99,9 +99,9 @@ class VoiceAssistant {
       return const VoiceReply.ignored();
     }
     _misses = 0;
-    final pending = _pending;
-    if (pending != null) {
-      return VoiceReply(_remember(pending.reminder));
+    final reminder = _pending?.reminder;
+    if (reminder != null) {
+      return VoiceReply(_remember(reminder));
     }
     return VoiceReply(
       _remember('Sorry, I didn’t catch that. Say “help” for ideas.'),
@@ -480,7 +480,7 @@ class VoiceAssistant {
     }
     final parts = <String>[
       if (contents.nodes.isNotEmpty) summarizeNodes(contents.nodes),
-      if (contents.items.isNotEmpty) summarizeItems(contents.items, w.voice),
+      if (contents.items.isNotEmpty) _itemsOrCount(contents.items),
     ];
     return 'I see ${parts.join(', and ')}.';
   }
@@ -516,11 +516,39 @@ class VoiceAssistant {
     if (contents.nodes.isEmpty && contents.items.isEmpty) {
       return 'The ${spokenName(node.name)} is empty.';
     }
+    if (_totalOf(contents.items) > maxListed) {
+      final also = contents.nodes.isEmpty
+          ? ''
+          : ', plus ${summarizeNodes(contents.nodes)}';
+      return 'The ${spokenName(node.name)} has '
+          '${_itemsOrCount(contents.items)}$also.';
+    }
     final parts = <String>[
       if (contents.items.isNotEmpty) summarizeItems(contents.items, w.voice),
       if (contents.nodes.isNotEmpty) summarizeNodes(contents.nodes),
     ];
     return 'You have ${parts.join(', and ')}.';
+  }
+
+  /// Up to this many things are named outright; more are only counted
+  /// until "more details" asks for the breakdown (Tony, 2026-12-11).
+  static const maxListed = 3;
+
+  int _totalOf(List<Asset> items) =>
+      items.fold(0, (sum, a) => sum + a.quantity);
+
+  /// "3 rings and a necklace", or past [maxListed] just "7 pieces", with
+  /// the breakdown ready for "more details".
+  String _itemsOrCount(List<Asset> items) {
+    final voice = world().voice;
+    final total = _totalOf(items);
+    if (total <= maxListed) {
+      return summarizeItems(items, voice);
+    }
+    _pending = _DetailsPending(
+      onDetails: () => 'You have ${summarizeItems(items, voice, maxParts: 8)}.',
+    );
+    return '$total ${voice.itemNounPlural}';
   }
 
   // ------------------------------------------------------------ describing
@@ -628,8 +656,8 @@ sealed class _Pending {
 
   final String question;
 
-  /// Said again after a few misses.
-  String get reminder => question;
+  /// Said again after a few misses; null to just say "didn't catch that".
+  String? get reminder => question;
 
   /// The reply when [heard] answers this question, else null (side-talk or
   /// a new command, which the caller sorts out).
@@ -723,6 +751,33 @@ class _ChoicePending extends _Pending {
       }
     }
     return hits.length == 1 ? hits.single : null;
+  }
+}
+
+/// After a count ("The black case has 7 pieces"), "more details" breaks it
+/// down. Anything else just moves on.
+class _DetailsPending extends _Pending {
+  _DetailsPending({required this.onDetails}) : super('');
+
+  final String Function() onDetails;
+
+  static final _asks = RegExp(
+    r"^(?:more|more details?|details|what are they|what are those|"
+    r"what'?s in it|what is in it|break it down|break them down|"
+    r"break that down|list them|list them all|name them|read them|"
+    r"read them out|tell me more|which ones|what kinds?|like what|"
+    r"such as|go on|and|show me|yes|yeah|yep|sure|ok|okay)$",
+  );
+
+  @override
+  String? get reminder => null;
+
+  @override
+  Future<String?> answer(String heard, VoiceIntent intent) async {
+    final said = cleanVoiceText(
+      heard,
+    ).toLowerCase().replaceAll(RegExp(r'[,.!?;:]'), '').trim();
+    return _asks.hasMatch(said) ? onDetails() : null;
   }
 }
 

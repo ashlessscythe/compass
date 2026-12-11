@@ -437,8 +437,11 @@ class _MicDock extends HookWidget {
       VoicePhase.thinking => 'Thinking…',
       VoicePhase.speaking => 'Speaking… tap to interrupt',
       VoicePhase.paused => 'Paused. Tap the mic to talk',
-      VoicePhase.typing => 'Speech isn’t available here, so type instead',
+      VoicePhase.typing => 'Speech is off, so type instead',
     };
+    final reason = phase == VoicePhase.typing
+        ? session.io.unavailableReason
+        : null;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -524,6 +527,17 @@ class _MicDock extends HookWidget {
               color: scheme.onSurfaceVariant,
             ),
           ),
+          if (reason != null) ...[
+            const SizedBox(height: AppSpacing.xxs),
+            Text(
+              reason,
+              key: const Key('voice_unavailable_reason'),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.xxs),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -535,9 +549,7 @@ class _MicDock extends HookWidget {
               ),
               const SizedBox(width: 4),
               Text(
-                session.io.onDevice
-                    ? 'Speech stays on this phone'
-                    : 'Speech uses your phone’s speech service',
+                'Your voice never leaves this phone',
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
