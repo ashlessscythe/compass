@@ -480,8 +480,8 @@ void main() {
         'Got it, foil or nonfoil?',
       );
       expect((await a.hear('foil')).text, 'Noted. Which set?');
-      expect((await a.hear('C21')).text, 'Got it, language?');
-      expect((await a.hear('English')).text, 'Noted. Description?');
+      expect((await a.hear('C21')).text, 'Got it, what language?');
+      expect((await a.hear('English')).text, 'Noted. Any wear on the card?');
       expect(
         (await a.hear('There’s a little scuff on the top left corner')).text,
         'Okay, anything else?',
@@ -519,7 +519,10 @@ void main() {
       ]) {
         await a.hear(said);
       }
-      expect((await a.hear('Moderate')).text, 'Noted. Description?');
+      expect(
+        (await a.hear('Moderate')).text,
+        'Noted. Any wear, engraving or story?',
+      );
       expect(
         (await a.hear('The stone is a little cloudy')).text,
         'Okay, anything else?',
@@ -533,6 +536,32 @@ void main() {
       expect(ring.metadata['style'], 'Graduation');
       expect(ring.metadata['maker'], 'High school');
       expect(ring.notes, 'The stone is a little cloudy.');
+    });
+
+    test('MTG words every question its own way, in every style', () async {
+      final home = _Closet(_pack('mtg'));
+      home.item('Sol Ring', box: home.box('Binder'));
+      final slow = home.assistant(style: VoiceStyle.slow);
+      expect(
+        (await slow.hear('update sol ring')).text,
+        'Okay, let’s fill in the details for the Sol Ring. '
+        'What condition is it in, from near mint to damaged?',
+      );
+      for (final said in ['near mint', 'foil', 'C21']) {
+        await slow.hear(said);
+      }
+      expect(
+        (await slow.hear('English')).text,
+        'Okay, the language is English. '
+        'Any wear on the card, like whitening, scratches or a crease?',
+      );
+      expect(
+        (await slow.hear('a little whitening on the back')).text,
+        'Okay, I added that to the description. '
+        'Anything else, like a signature or an alter?',
+      );
+      final fast = home.assistant(style: VoiceStyle.fast);
+      expect((await fast.hear('update sol ring')).text, 'Condition?');
     });
 
     test('jewelry edit list and prompts come from its manifest', () {

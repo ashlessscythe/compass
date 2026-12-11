@@ -237,10 +237,10 @@ void main() {
     await _settle(tester);
     await tester.tap(find.byKey(assetVoiceEditKey));
     await _settle(tester);
-    expect(io.spoken.last, 'Starting the details. Category?');
+    expect(io.spoken.last, 'Starting the details. What kind of piece?');
     io.hear('ring');
     await _settle(tester);
-    expect(io.spoken.last, 'Got it, material?');
+    expect(io.spoken.last, 'Got it, what metal?');
     io.hear('done');
     await _settle(tester);
     expect(io.spoken.last, 'Saved.');

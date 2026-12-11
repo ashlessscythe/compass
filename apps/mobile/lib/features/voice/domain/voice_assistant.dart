@@ -1219,10 +1219,21 @@ class _EditPending extends _Pending {
   @override
   String get question => current?.question(_style) ?? _anythingElse;
 
-  String get _anythingElse => _style.pick(
-    'Anything else?',
-    slow: 'Anything else you’d like to add?',
-  );
+  /// "Anything else?", worded by the pack when it says how (`ask.more`).
+  String get _anythingElse {
+    final more = owner.world().pack?.voice.askPrompts[moreKey];
+    if (more == null) {
+      return _style.pick(
+        'Anything else?',
+        slow: 'Anything else you’d like to add?',
+      );
+    }
+    final text = _style.pick(more.normal, slow: more.slow, fast: more.fast);
+    return '${sentence(text)}?';
+  }
+
+  /// The pack's `voice.ask` key for the closing "Anything else?".
+  static const moreKey = 'more';
 
   @override
   String finish() {
