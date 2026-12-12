@@ -28,7 +28,7 @@ export const siteCopy = {
     {
       id: "universal",
       title: "Universal",
-      description: "Cards today. Everything tomorrow.",
+      description: "Cards, tools, jewelry, clothing and electronics today. More to come.",
     },
     {
       id: "import",
@@ -37,16 +37,16 @@ export const siteCopy = {
     },
   ],
   vision: {
-    title: "Future Vision",
-    subtitle: "Cards today. Everything tomorrow.",
+    title: "One app for everything you own",
+    subtitle: "Five packs ready today. More on the way.",
     items: [
-      { id: "cards", label: "Cards" },
-      { id: "tools", label: "Tools" },
-      { id: "jewelry", label: "Jewelry" },
+      { id: "cards", packId: "mtg", label: "Cards" },
+      { id: "tools", packId: "tools", label: "Tools" },
+      { id: "jewelry", packId: "jewelry", label: "Jewelry" },
+      { id: "clothing", packId: "clothing", label: "Clothing" },
+      { id: "electronics", packId: "electronics", label: "Electronics" },
       { id: "watches", label: "Watches" },
-      { id: "clothing", label: "Clothing" },
       { id: "lego", label: "LEGO" },
-      { id: "electronics", label: "Electronics" },
       { id: "home", label: "Home Inventory" },
       { id: "documents", label: "Documents" },
       { id: "camera", label: "Camera Equipment" },
