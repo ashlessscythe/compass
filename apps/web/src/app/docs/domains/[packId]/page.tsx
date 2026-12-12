@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDomainPack } from "@compass/domains";
 import type {
+  DomainPack,
   DomainPackAssetType,
   DomainPackAttributeDefinition,
   DomainPackCsvExportColumn,
@@ -24,6 +25,47 @@ function columnSource(column: DomainPackCsvExportColumn): string {
     return `attribute:${column.attributeKey}`;
   }
   return "—";
+}
+
+/** Asset types in tree order, with their depth under the pack root. */
+function assetTypeTree(
+  assetTypes: DomainPackAssetType[],
+): { type: DomainPackAssetType; depth: number }[] {
+  const ids = new Set(assetTypes.map((t) => t.id));
+  const children = new Map<string | null, DomainPackAssetType[]>();
+  for (const type of assetTypes) {
+    const parent = type.parentId && ids.has(type.parentId) ? type.parentId : null;
+    children.set(parent, [...(children.get(parent) ?? []), type]);
+  }
+  const out: { type: DomainPackAssetType; depth: number }[] = [];
+  const walk = (parent: string | null, depth: number) => {
+    for (const type of children.get(parent) ?? []) {
+      out.push({ type, depth });
+      walk(type.id, depth + 1);
+    }
+  };
+  walk(null, 0);
+  return out;
+}
+
+const OPTION_PREVIEW = 6;
+
+/** Dropdown choices or type-ahead suggestions for one attribute. */
+function attributeOptions(
+  pack: DomainPack,
+  attr: DomainPackAttributeDefinition,
+): { kind: "choice" | "suggestions"; labels: string[] } | null {
+  const key = attr.vocabularyKey ?? attr.suggestionsKey;
+  if (!key) {
+    return null;
+  }
+  const labels = pack.controlledValues
+    .filter((value) => value.vocabularyKey === key)
+    .map((value) => value.label);
+  if (labels.length === 0) {
+    return null;
+  }
+  return { kind: attr.vocabularyKey ? "choice" : "suggestions", labels };
 }
 
 export default async function DomainPackDocsPage({ params }: PageProps) {
@@ -59,9 +101,9 @@ export default async function DomainPackDocsPage({ params }: PageProps) {
         <section className="mt-12">
           <h2 className="font-display text-xl font-medium">Asset types</h2>
           <ul className="mt-4 space-y-2 text-sm">
-            {pack.assetTypes.map((assetType: DomainPackAssetType) => (
-              <li key={assetType.id}>
-                <code>{assetType.id}</code> — {assetType.name}
+            {assetTypeTree(pack.assetTypes).map(({ type, depth }) => (
+              <li key={type.id} style={{ paddingLeft: `${depth * 1.25}rem` }}>
+                <code>{type.id}</code> — {type.name}
               </li>
             ))}
           </ul>
@@ -76,6 +118,7 @@ export default async function DomainPackDocsPage({ params }: PageProps) {
                   <th className="px-4 py-3 font-medium">Key</th>
                   <th className="px-4 py-3 font-medium">Type</th>
                   <th className="px-4 py-3 font-medium">Label</th>
+                  <th className="px-4 py-3 font-medium">Options</th>
                 </tr>
               </thead>
               <tbody>
@@ -87,6 +130,9 @@ export default async function DomainPackDocsPage({ params }: PageProps) {
                     <td className="px-4 py-3 font-mono text-xs">{attr.key}</td>
                     <td className="px-4 py-3">{attr.valueType}</td>
                     <td className="px-4 py-3">{attr.displayName ?? "—"}</td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground">
+                      <AttributeOptionsCell options={attributeOptions(pack, attr)} />
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -170,6 +216,31 @@ export default async function DomainPackDocsPage({ params }: PageProps) {
         </p>
       </main>
       <SiteFooter />
+    </>
+  );
+}
+
+function AttributeOptionsCell({
+  options,
+}: {
+  options: ReturnType<typeof attributeOptions>;
+}) {
+  if (!options) {
+    return <>—</>;
+  }
+  const shown = options.labels.slice(0, OPTION_PREVIEW);
+  const more = options.labels.length - shown.length;
+  return (
+    <>
+      <span className="text-foreground">
+        {options.kind === "choice"
+          ? `Pick one of ${options.labels.length}`
+          : `${options.labels.length} suggestions, any text`}
+      </span>
+      <div className="mt-1">
+        {shown.join(", ")}
+        {more > 0 ? `, +${more} more` : ""}
+      </div>
     </>
   );
 }

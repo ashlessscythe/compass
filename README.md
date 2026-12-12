@@ -6,7 +6,7 @@ Compass is an offline-first asset management platform that maps your digital inv
 
 Unlike traditional inventory software that answers *“Do I own this?”*, Compass answers *“Where is it?”*
 
-The first vertical is **Magic: The Gathering** collections. The architecture is built for future modules — tools, jewelry, electronics, home inventory, collectibles, and more.
+Compass ships domain packs for **Magic: The Gathering**, jewelry, clothing, electronics and tools. The architecture is built for more modules: watches, LEGO, home inventory, collectibles, and others.
 
 ---
 
