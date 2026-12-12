@@ -13,6 +13,8 @@ import 'package:compass/features/entitlements/domain/compass_feature.dart';
 import 'package:compass/features/entitlements/presentation/unlock_sheet.dart';
 import 'package:compass/features/locations/application/location_service.dart';
 import 'package:compass/features/nfc/application/nfc_service.dart';
+import 'package:compass/features/quick_add/domain/quick_add_resolver.dart';
+import 'package:compass/features/quick_add/presentation/quick_add_sheet.dart';
 import 'package:compass/features/search/application/search_service.dart';
 import 'package:compass/routing/routes.dart';
 import 'package:compass/theme/app_spacing.dart';
@@ -61,9 +63,9 @@ class ContainerDetailPage extends ConsumerWidget {
     final pack = activeModuleId == null
         ? null
         : ref
-            .watch(domainPackRegistryProvider)
-            .valueOrNull
-            ?.packForModule(activeModuleId);
+              .watch(domainPackRegistryProvider)
+              .valueOrNull
+              ?.packForModule(activeModuleId);
     final nested = containers
         .where((item) => item.parentContainerId == containerId)
         .toList(growable: false);
@@ -78,12 +80,16 @@ class ContainerDetailPage extends ConsumerWidget {
 
     return CompassScaffold(
       title: container.name,
+      floatingActionButton: QuickAddButton(
+        scope: QuickAddScope(containerId: containerId),
+      ),
       actions: [
         if (heldAssets.isNotEmpty && pack?.moduleId == 'mtg')
           IconButton(
-            tooltip: ref.watch(
-              canUseFeatureProvider(CompassFeature.bulkRefresh),
-            )
+            tooltip:
+                ref.watch(
+                  canUseFeatureProvider(CompassFeature.bulkRefresh),
+                )
                 ? 'Refetch all'
                 : 'Refetch all · Pro',
             onPressed: () async {
@@ -155,7 +161,7 @@ class ContainerDetailPage extends ConsumerWidget {
               currentContainerId: containerId,
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs),
           _NfcStatusRow(
             paired: nfcPaired,
             tagId: container.nfcTagId,
@@ -163,6 +169,8 @@ class ContainerDetailPage extends ConsumerWidget {
           const SizedBox(height: AppSpacing.lg),
           if (nested.isEmpty && heldAssets.isEmpty)
             EmptyState(
+              icon: Icons.inventory_2_outlined,
+              title: 'Nothing inside yet',
               body: 'Add a nested container or an asset.',
               primaryLabel: 'Add container',
               onPrimary: () => _addContainer(context, ref, container!),
@@ -198,6 +206,8 @@ class ContainerDetailPage extends ConsumerWidget {
               onAdd: () => _addAsset(context, ref),
             ),
           ],
+          // Room for the quick add button.
+          const SizedBox(height: AppSpacing.xxxl + AppSpacing.md),
         ],
       ),
     );
@@ -216,7 +226,9 @@ class ContainerDetailPage extends ConsumerWidget {
     if (name == null) {
       return;
     }
-    final result = await ref.read(containerServiceProvider).createContainer(
+    final result = await ref
+        .read(containerServiceProvider)
+        .createContainer(
           name: name,
           locationId: parent.locationId,
           parentContainerId: parent.id,
@@ -239,13 +251,15 @@ class ContainerDetailPage extends ConsumerWidget {
     final pack = moduleId == null
         ? null
         : ref
-            .read(domainPackRegistryProvider)
-            .valueOrNull
-            ?.packForModule(moduleId);
+              .read(domainPackRegistryProvider)
+              .valueOrNull
+              ?.packForModule(moduleId);
     final metadata = moduleId == null
         ? Metadata.empty
         : Metadata(values: {kCompassModuleIdMetadataKey: moduleId});
-    final result = await ref.read(assetServiceProvider).createAsset(
+    final result = await ref
+        .read(assetServiceProvider)
+        .createAsset(
           name: name,
           containerId: containerId,
           assetTypeId: pack?.defaultAssetTypeId,
@@ -265,15 +279,17 @@ class ContainerDetailPage extends ConsumerWidget {
       final confirmed = await confirmDelete(
         context,
         title: 'Unpair NFC tag?',
-        body: 'This sticker will no longer open ${container.name}. '
+        body:
+            'This sticker will no longer open ${container.name}. '
             'You can pair it again later.',
         confirmLabel: 'Unpair',
       );
       if (!confirmed || !context.mounted) {
         return;
       }
-      final result =
-          await ref.read(nfcServiceProvider).unpairContainer(container.id);
+      final result = await ref
+          .read(nfcServiceProvider)
+          .unpairContainer(container.id);
       if (!context.mounted) {
         return;
       }
@@ -287,21 +303,24 @@ class ContainerDetailPage extends ConsumerWidget {
       return;
     }
 
-    final result = await ref.read(nfcServiceProvider).pairContainer(
-      container.id,
-      confirmReassign: (ownerPath) {
-        if (!context.mounted) {
-          return Future.value(false);
-        }
-        return confirmDelete(
-          context,
-          title: 'Move this NFC tag?',
-          body: 'Already opens $ownerPath. '
-              'Use it for ${container.name} instead?',
-          confirmLabel: 'Move tag',
+    final result = await ref
+        .read(nfcServiceProvider)
+        .pairContainer(
+          container.id,
+          confirmReassign: (ownerPath) {
+            if (!context.mounted) {
+              return Future.value(false);
+            }
+            return confirmDelete(
+              context,
+              title: 'Move this NFC tag?',
+              body:
+                  'Already opens $ownerPath. '
+                  'Use it for ${container.name} instead?',
+              confirmLabel: 'Move tag',
+            );
+          },
         );
-      },
-    );
     if (!context.mounted) {
       return;
     }
@@ -334,7 +353,9 @@ class ContainerDetailPage extends ConsumerWidget {
     if (name == null) {
       return;
     }
-    final result = await ref.read(containerServiceProvider).renameContainer(
+    final result = await ref
+        .read(containerServiceProvider)
+        .renameContainer(
           id: container.id,
           name: name,
         );
@@ -385,12 +406,16 @@ class ContainerDetailPage extends ConsumerWidget {
 
     final Result<graph.Container> result;
     if (picked.key.startsWith('location:')) {
-      result = await ref.read(containerServiceProvider).moveContainer(
+      result = await ref
+          .read(containerServiceProvider)
+          .moveContainer(
             id: container.id,
             locationId: picked.key.substring('location:'.length),
           );
     } else {
-      result = await ref.read(containerServiceProvider).moveContainer(
+      result = await ref
+          .read(containerServiceProvider)
+          .moveContainer(
             id: container.id,
             parentContainerId: picked.key.substring('container:'.length),
           );
@@ -426,8 +451,9 @@ class ContainerDetailPage extends ConsumerWidget {
     if (!confirmed || !context.mounted) {
       return;
     }
-    final result =
-        await ref.read(containerServiceProvider).deleteContainer(containerId);
+    final result = await ref
+        .read(containerServiceProvider)
+        .deleteContainer(containerId);
     if (!context.mounted) {
       return;
     }
@@ -449,26 +475,38 @@ class _NfcStatusRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final style = Theme.of(context).textTheme.bodySmall;
-    if (!paired) {
-      return Text(
-        'No NFC tag paired',
-        style: style?.copyWith(color: scheme.onSurfaceVariant),
-      );
-    }
-    return Row(
-      children: [
-        Icon(Icons.nfc, size: 16, color: scheme.primary),
-        const SizedBox(width: AppSpacing.xs),
-        Expanded(
-          child: Text(
-            'NFC paired · $tagId',
-            style: style?.copyWith(
-              color: scheme.primary,
-              fontWeight: FontWeight.w600,
-            ),
+    final color = paired ? scheme.tertiary : scheme.onSurfaceVariant;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: paired
+              ? scheme.tertiaryContainer
+              : scheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.nfc, size: 14, color: color),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  paired ? 'NFC paired · $tagId' : 'No NFC tag paired',
+                  overflow: TextOverflow.ellipsis,
+                  style: style?.copyWith(
+                    color: paired ? scheme.onTertiaryContainer : color,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }

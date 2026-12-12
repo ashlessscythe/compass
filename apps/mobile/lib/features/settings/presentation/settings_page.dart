@@ -5,9 +5,12 @@ import 'package:compass/features/entitlements/application/entitlement_providers.
 import 'package:compass/features/entitlements/domain/compass_feature.dart';
 import 'package:compass/features/entitlements/presentation/unlock_sheet.dart';
 import 'package:compass/features/sync/application/sync_providers.dart';
+import 'package:compass/features/voice/application/voice_prefs.dart';
+import 'package:compass/features/voice/domain/voice_style.dart';
 import 'package:compass/routing/routes.dart';
 import 'package:compass/theme/app_spacing.dart';
 import 'package:compass/widgets/compass_scaffold.dart';
+import 'package:compass/widgets/section_header.dart';
 import 'package:compass/widgets/confirm_delete.dart';
 import 'package:compass/widgets/name_prompt.dart';
 import 'package:flutter/foundation.dart';
@@ -21,7 +24,6 @@ class SettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final canSync = ref.watch(canUseFeatureProvider(CompassFeature.cloudSync));
     final syncSession = ref.watch(syncSessionProvider);
 
@@ -29,57 +31,97 @@ class SettingsPage extends ConsumerWidget {
       title: 'Settings',
       body: ListView(
         children: [
-          Text(
-            'Appearance',
-            style: theme.textTheme.titleMedium,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.palette_outlined),
-            title: const Text('Themes'),
-            subtitle: const Text('Dark, Light, Gray — and ambience skins'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push(AppRoutes.themes),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          Text(
-            'Domain packs',
-            style: theme.textTheme.titleMedium,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.category_outlined),
-            title: const Text('Domain packs'),
-            subtitle: const Text(
-              'Install or update verticals from getcompass.space',
-            ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push(AppRoutes.domainPacks),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          Text(
-            'Sync',
-            style: theme.textTheme.titleMedium,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          if (isDevSyncBuild) ...[
-            Text(
-              'Dev-sync test build: Sync unlocked via dev secret. '
-              'Do not submit this build for App Review.',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+          GroupedSection(
+            title: 'Appearance',
+            children: [
+              ListTile(
+                leading: const Icon(Icons.palette_outlined),
+                title: const Text('Themes'),
+                subtitle: const Text('Dark, Light, Gray — and ambience skins'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(AppRoutes.themes),
               ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-          ..._syncTiles(
-            context,
-            ref,
-            canSync: canSync,
-            syncSession: syncSession,
+            ],
           ),
+          GroupedSection(
+            title: 'Domain packs',
+            children: [
+              ListTile(
+                leading: const Icon(Icons.category_outlined),
+                title: const Text('Domain packs'),
+                subtitle: const Text(
+                  'Install or update verticals from getcompass.space',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(AppRoutes.domainPacks),
+              ),
+            ],
+          ),
+          GroupedSection(
+            title: 'Voice',
+            footer: ref.watch(voiceOnDeviceOnlyProvider)
+                ? 'Speech is recognised on this phone only. Phones without '
+                      'an on-device model for their language, and Android, '
+                      'type instead.'
+                : 'Your phone’s speech service may send your audio to Apple '
+                      '(or Google on Android) to turn it into text. What you '
+                      'ask is still understood on the phone.',
+            children: [
+              SwitchListTile(
+                key: const Key('voice_on_device_only'),
+                secondary: const Icon(Icons.mic_none),
+                title: const Text('Keep voice on this phone'),
+                subtitle: const Text('On-device speech recognition only'),
+                value: ref.watch(voiceOnDeviceOnlyProvider),
+                onChanged: (value) => ref
+                    .read(voiceOnDeviceOnlyProvider.notifier)
+                    .setOnDeviceOnly(value),
+              ),
+              ListTile(
+                key: const Key('voice_style'),
+                leading: const Icon(Icons.record_voice_over_outlined),
+                title: const Text('Speaking style'),
+                subtitle: Text(ref.watch(voiceStyleProvider).blurb),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  0,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                ),
+                child: SegmentedButton<VoiceStyle>(
+                  key: const Key('voice_style_picker'),
+                  showSelectedIcon: false,
+                  segments: [
+                    for (final style in VoiceStyle.values)
+                      ButtonSegment(
+                        value: style,
+                        label: Text(style.label),
+                      ),
+                  ],
+                  selected: {ref.watch(voiceStyleProvider)},
+                  onSelectionChanged: (picked) => ref
+                      .read(voiceStyleProvider.notifier)
+                      .setStyle(picked.single),
+                ),
+              ),
+            ],
+          ),
+          GroupedSection(
+            title: 'Sync',
+            footer: isDevSyncBuild
+                ? 'Dev-sync test build: Sync unlocked via dev secret. '
+                      'Do not submit this build for App Review.'
+                : null,
+            children: _syncTiles(
+              context,
+              ref,
+              canSync: canSync,
+              syncSession: syncSession,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xl),
         ],
       ),
     );
@@ -97,7 +139,6 @@ class SettingsPage extends ConsumerWidget {
       final signedIn = syncSession.valueOrNull?.signedIn ?? false;
       return [
         ListTile(
-          contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.cloud_outlined),
           title: const Text('Compass Sync'),
           subtitle: const Text(
@@ -114,7 +155,6 @@ class SettingsPage extends ConsumerWidget {
       data: (session) {
         final tiles = <Widget>[
           ListTile(
-            contentPadding: EdgeInsets.zero,
             leading: Icon(
               session.signedIn
                   ? Icons.cloud_done_outlined
@@ -134,7 +174,6 @@ class SettingsPage extends ConsumerWidget {
         if (!session.signedIn) {
           tiles.add(
             ListTile(
-              contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.apple),
               title: const Text('Sign in with Apple'),
               enabled: session.apiConfigured,
@@ -147,7 +186,6 @@ class SettingsPage extends ConsumerWidget {
           if (auth.canUseDevAuth) {
             tiles.add(
               ListTile(
-                contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.bug_report_outlined),
                 title: const Text('Dev sign-in'),
                 subtitle: Text(
@@ -160,13 +198,11 @@ class SettingsPage extends ConsumerWidget {
         } else {
           tiles.addAll([
             ListTile(
-              contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.sync),
               title: const Text('Sync now'),
               onTap: () => _syncNow(context, ref),
             ),
             ListTile(
-              contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.logout),
               title: const Text('Sign out of Sync'),
               onTap: () => _signOut(context, ref),
@@ -178,13 +214,11 @@ class SettingsPage extends ConsumerWidget {
       },
       loading: () => [
         const ListTile(
-          contentPadding: EdgeInsets.zero,
           title: Text('Checking sync…'),
         ),
       ],
       error: (error, _) => [
         ListTile(
-          contentPadding: EdgeInsets.zero,
           title: Text('Sync status unavailable: $error'),
         ),
       ],
@@ -194,7 +228,6 @@ class SettingsPage extends ConsumerWidget {
   Widget _deleteAccountTile(BuildContext context, WidgetRef ref) {
     final error = Theme.of(context).colorScheme.error;
     return ListTile(
-      contentPadding: EdgeInsets.zero,
       leading: Icon(Icons.delete_forever_outlined, color: error),
       title: Text('Delete Sync account', style: TextStyle(color: error)),
       subtitle: const Text(

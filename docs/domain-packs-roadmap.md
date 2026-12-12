@@ -101,7 +101,16 @@ Shipped in `0.5.2+20` (`56e8a2b`). Flutter unit tests cover catalog gating and a
 
 Shipped in `0.5.3+21` (`a40bd6e`). Unit tests cover URL accept/reject, semver, and cached-over-bundled merge; no mocked HTTP install/update E2E in CI.
 
-**After DP-5.2:** tools pack, schema-driven create forms (DP-6).
+**After DP-5.2:** schema-driven create forms (DP-6).
+
+---
+
+## DP-5.3 — Clothing, Electronics and Tools packs (0.9.0)
+
+- [x] Three bundled packs, each a JSON drop-in (manifest + loader map + pubspec asset + site registry)
+- [x] Category vocabularies cover every asset subtype; content tests run over every bundled pack
+- [x] `suggestionsKey` on string attributes: type-ahead options without forcing a dropdown (brands, sizes)
+- [x] Seed data sources and licences recorded in `packages/domains/packs/SOURCES.md`
 
 ---
 

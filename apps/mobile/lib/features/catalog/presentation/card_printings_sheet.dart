@@ -9,6 +9,7 @@ import 'package:compass/features/catalog/infrastructure/card_image_cache.dart';
 import 'package:compass/features/catalog/presentation/card_details_sheet.dart';
 import 'package:compass/features/catalog/presentation/catalog_match_actions.dart';
 import 'package:compass/theme/app_spacing.dart';
+import 'package:compass/widgets/card_zoom_viewer.dart';
 import 'package:compass/widgets/name_prompt.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -19,11 +20,12 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 typedef ApplyPrinting = Future<String?> Function(CardPrinting printing);
 
 /// Loads an image for one face of [printing]. Null means "show a placeholder".
-typedef PrintingImageLoader = Future<File?> Function(
-  CardPrinting printing,
-  CardImageSize size,
-  int faceIndex,
-);
+typedef PrintingImageLoader =
+    Future<File?> Function(
+      CardPrinting printing,
+      CardImageSize size,
+      int faceIndex,
+    );
 
 Future<void> showCardPrintingsSheet(
   BuildContext context,
@@ -174,10 +176,7 @@ class _CardPrintingsSheetState extends ConsumerState<CardPrintingsSheet> {
       scryfallId: printing.id,
       size: size,
       faceIndex: faceIndex,
-      urlOverride: printing.imageUrlForFace(
-        faceIndex,
-        normal: size == CardImageSize.normal,
-      ),
+      urlOverride: cardImageUrl(printing, faceIndex, size),
     );
   }
 
@@ -372,12 +371,12 @@ class _PrintingTile extends StatelessWidget {
       trailing: selected
           ? Icon(Icons.check, color: theme.colorScheme.primary)
           : promo
-              ? const Chip(
-                  label: Text('Promo'),
-                  visualDensity: VisualDensity.compact,
-                  padding: EdgeInsets.zero,
-                )
-              : const Icon(Icons.chevron_right),
+          ? const Chip(
+              label: Text('Promo'),
+              visualDensity: VisualDensity.compact,
+              padding: EdgeInsets.zero,
+            )
+          : const Icon(Icons.chevron_right),
     );
   }
 }
@@ -407,6 +406,27 @@ class _PrintingPreview extends StatefulWidget {
 
 class _PrintingPreviewState extends State<_PrintingPreview> {
   var _face = 0;
+
+  void _openZoom() {
+    final printing = widget.printing;
+    final count = printing.isMultiFace ? printing.faces.length : 1;
+    showCardZoomViewer(
+      context,
+      title: _setLabel(printing),
+      initialFace: _face,
+      faces: [
+        for (var i = 0; i < count; i++)
+          CardZoomFace(
+            preview: cardZoomImageFromFile(
+              widget.loadImage(printing, CardImageSize.normal, i),
+            ),
+            hd: cardZoomImageFromFile(
+              widget.loadImage(printing, CardImageSize.large, i),
+            ),
+          ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -453,15 +473,32 @@ class _PrintingPreviewState extends State<_PrintingPreview> {
             ),
             children: [
               Center(
-                child: _PrintingImage(
-                  key: ValueKey('${printing.id}-$_face'),
-                  printing: printing,
-                  size: CardImageSize.normal,
-                  faceIndex: _face,
-                  loadImage: widget.loadImage,
-                  width: 244,
-                  height: 340,
-                  radius: 12,
+                child: Semantics(
+                  button: true,
+                  label: 'Zoom card art',
+                  child: GestureDetector(
+                    key: const ValueKey('printing-preview-art'),
+                    onTap: _openZoom,
+                    child: Stack(
+                      children: [
+                        _PrintingImage(
+                          key: ValueKey('${printing.id}-$_face'),
+                          printing: printing,
+                          size: CardImageSize.normal,
+                          faceIndex: _face,
+                          loadImage: widget.loadImage,
+                          width: 244,
+                          height: 340,
+                          radius: 12,
+                        ),
+                        const Positioned(
+                          right: 8,
+                          bottom: 8,
+                          child: CardZoomHint(),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
               if (printing.isMultiFace)
@@ -548,8 +585,11 @@ class _PrintingImage extends StatefulWidget {
 }
 
 class _PrintingImageState extends State<_PrintingImage> {
-  late final Future<File?> _file =
-      widget.loadImage(widget.printing, widget.size, widget.faceIndex);
+  late final Future<File?> _file = widget.loadImage(
+    widget.printing,
+    widget.size,
+    widget.faceIndex,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -564,8 +604,9 @@ class _PrintingImageState extends State<_PrintingImage> {
             height: widget.height,
             child: file == null
                 ? ColoredBox(
-                    color:
-                        Theme.of(context).colorScheme.surfaceContainerHighest,
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.surfaceContainerHighest,
                     child: const Icon(Icons.style_outlined, size: 20),
                   )
                 : Image.file(file, fit: BoxFit.cover),

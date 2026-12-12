@@ -1,109 +1,110 @@
 import 'package:compass/theme/app_colors.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Typography tokens for Compass.
 ///
-/// Display: Space Grotesk · Body/UI: Inter
+/// Display: Space Grotesk · Body/UI: Inter. Both are bundled in
+/// `assets/fonts` and declared in `pubspec.yaml`, so every weight resolves to
+/// a real font file offline (no runtime download, no synthesized bold).
 abstract final class AppTypography {
+  static const String displayFamily = 'Space Grotesk';
+  static const String bodyFamily = 'Inter';
+
   static TextTheme darkTextTheme() => _build(Brightness.dark);
 
   static TextTheme lightTextTheme() => _build(Brightness.light);
 
+  /// Tabular figures for counts and quantities, so digits line up.
+  static const List<FontFeature> tabular = [FontFeature.tabularFigures()];
+
   static TextTheme _build(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
     final primary = isDark ? AppColors.foreground : AppColors.foregroundOnLight;
-    final muted =
-        isDark ? AppColors.foregroundMuted : AppColors.foregroundMutedOnLight;
+    final muted = isDark
+        ? AppColors.foregroundMuted
+        : AppColors.foregroundMutedOnLight;
 
-    final display = GoogleFonts.spaceGroteskTextTheme();
-    final body = GoogleFonts.interTextTheme();
+    TextStyle display(
+      double size,
+      FontWeight weight, {
+      double letterSpacing = 0,
+      double height = 1.2,
+    }) => TextStyle(
+      fontFamily: displayFamily,
+      fontSize: size,
+      fontWeight: weight,
+      letterSpacing: letterSpacing,
+      height: height,
+      color: primary,
+    );
 
-    return body.copyWith(
-      displayLarge: display.displayLarge?.copyWith(
-        color: primary,
-        fontWeight: FontWeight.w600,
+    TextStyle body(
+      double size,
+      FontWeight weight, {
+      Color? color,
+      double letterSpacing = 0,
+      double height = 1.4,
+    }) => TextStyle(
+      fontFamily: bodyFamily,
+      fontSize: size,
+      fontWeight: weight,
+      letterSpacing: letterSpacing,
+      height: height,
+      color: color ?? primary,
+    );
+
+    return TextTheme(
+      displayLarge: display(
+        48,
+        FontWeight.w600,
         letterSpacing: -1.5,
-        fontSize: 48,
         height: 1.1,
       ),
-      displayMedium: display.displayMedium?.copyWith(
-        color: primary,
-        fontWeight: FontWeight.w600,
+      displayMedium: display(
+        36,
+        FontWeight.w600,
         letterSpacing: -1,
-        fontSize: 36,
         height: 1.15,
       ),
-      displaySmall: display.displaySmall?.copyWith(
-        color: primary,
-        fontWeight: FontWeight.w600,
-        letterSpacing: -0.5,
-        fontSize: 28,
-        height: 1.2,
+      displaySmall: display(
+        30,
+        FontWeight.w600,
+        letterSpacing: -0.6,
+        height: 1.15,
       ),
-      headlineLarge: display.headlineLarge?.copyWith(
-        color: primary,
-        fontWeight: FontWeight.w600,
-        fontSize: 24,
+      headlineLarge: display(
+        24,
+        FontWeight.w600,
+        letterSpacing: -0.3,
         height: 1.25,
       ),
-      headlineMedium: display.headlineMedium?.copyWith(
-        color: primary,
-        fontWeight: FontWeight.w600,
-        fontSize: 20,
+      headlineMedium: display(
+        20,
+        FontWeight.w600,
+        letterSpacing: -0.2,
         height: 1.3,
       ),
-      headlineSmall: display.headlineSmall?.copyWith(
-        color: primary,
-        fontWeight: FontWeight.w500,
-        fontSize: 18,
+      headlineSmall: display(
+        18,
+        FontWeight.w600,
+        letterSpacing: -0.1,
         height: 1.3,
       ),
-      titleLarge: body.titleLarge?.copyWith(
-        color: primary,
-        fontWeight: FontWeight.w600,
-        fontSize: 18,
-      ),
-      titleMedium: body.titleMedium?.copyWith(
-        color: primary,
-        fontWeight: FontWeight.w500,
-        fontSize: 16,
-      ),
-      titleSmall: body.titleSmall?.copyWith(
+      titleLarge: body(18, FontWeight.w600, letterSpacing: -0.2, height: 1.3),
+      titleMedium: body(16, FontWeight.w500, letterSpacing: -0.1, height: 1.35),
+      titleSmall: body(14, FontWeight.w600, color: muted, height: 1.35),
+      bodyLarge: body(16, FontWeight.w400, height: 1.5),
+      bodyMedium: body(14, FontWeight.w400, color: muted, height: 1.45),
+      bodySmall: body(12.5, FontWeight.w400, color: muted, height: 1.4),
+      labelLarge: body(14, FontWeight.w500, letterSpacing: 0.1, height: 1.3),
+      labelMedium: body(12, FontWeight.w500, color: muted, height: 1.3),
+      // Section overlines ("PLACES"), badges and metric captions.
+      labelSmall: body(
+        11,
+        FontWeight.w600,
         color: muted,
-        fontWeight: FontWeight.w500,
-        fontSize: 14,
-      ),
-      bodyLarge: body.bodyLarge?.copyWith(
-        color: primary,
-        fontSize: 16,
-        height: 1.5,
-      ),
-      bodyMedium: body.bodyMedium?.copyWith(
-        color: muted,
-        fontSize: 14,
-        height: 1.5,
-      ),
-      bodySmall: body.bodySmall?.copyWith(
-        color: muted,
-        fontSize: 12,
-        height: 1.4,
-      ),
-      labelLarge: body.labelLarge?.copyWith(
-        color: primary,
-        fontWeight: FontWeight.w500,
-        fontSize: 14,
-        letterSpacing: 0.1,
-      ),
-      labelMedium: body.labelMedium?.copyWith(
-        color: muted,
-        fontWeight: FontWeight.w500,
-        fontSize: 12,
-      ),
-      labelSmall: body.labelSmall?.copyWith(
-        color: muted,
-        fontWeight: FontWeight.w500,
-        fontSize: 11,
+        letterSpacing: 0.8,
+        height: 1.3,
       ),
     );
   }

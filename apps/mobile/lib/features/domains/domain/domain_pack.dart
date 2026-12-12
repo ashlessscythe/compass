@@ -14,6 +14,7 @@ class DomainPack {
     required this.csvImport,
     required this.csvExport,
     required this.providers,
+    this.voice = DomainPackVoice.fallback,
   });
 
   factory DomainPack.fromJson(Map<String, dynamic> json) {
@@ -37,7 +38,8 @@ class DomainPack {
           .toList(),
       controlledValues: (json['controlledValues'] as List<dynamic>)
           .map(
-            (e) => DomainPackControlledValue.fromJson(e as Map<String, dynamic>),
+            (e) =>
+                DomainPackControlledValue.fromJson(e as Map<String, dynamic>),
           )
           .toList(),
       csvImport: DomainPackCsvImport.fromJson(
@@ -49,6 +51,9 @@ class DomainPack {
       providers: DomainPackProviders.fromJson(
         json['providers'] as Map<String, dynamic>,
       ),
+      voice: json['voice'] == null
+          ? DomainPackVoice.fallback
+          : DomainPackVoice.fromJson(json['voice'] as Map<String, dynamic>),
     );
   }
 
@@ -65,6 +70,9 @@ class DomainPack {
   final DomainPackCsvImport csvImport;
   final DomainPackCsvExport csvExport;
   final DomainPackProviders providers;
+
+  /// How quick add and voice mode talk about this pack's things.
+  final DomainPackVoice voice;
 
   String? attributeKeyForCsvField(String fieldKey) {
     for (final field in csvImport.fields) {
@@ -176,6 +184,7 @@ class DomainPackAttributeDefinition {
     this.displayName,
     this.unit,
     this.vocabularyKey,
+    this.suggestionsKey,
     this.required = false,
   });
 
@@ -189,6 +198,7 @@ class DomainPackAttributeDefinition {
       displayName: json['displayName'] as String?,
       unit: json['unit'] as String?,
       vocabularyKey: json['vocabularyKey'] as String?,
+      suggestionsKey: json['suggestionsKey'] as String?,
       required: json['required'] as bool? ?? false,
     );
   }
@@ -201,6 +211,10 @@ class DomainPackAttributeDefinition {
   final String? displayName;
   final String? unit;
   final String? vocabularyKey;
+
+  /// Free-text field with type-ahead options from this vocabulary (brands,
+  /// sizes): the stored value is the text, not a canonical key.
+  final String? suggestionsKey;
   final bool required;
 }
 
@@ -311,7 +325,8 @@ class DomainPackCsvExport {
     return DomainPackCsvExport(
       columns: (json['columns'] as List<dynamic>)
           .map(
-            (e) => DomainPackCsvExportColumn.fromJson(e as Map<String, dynamic>),
+            (e) =>
+                DomainPackCsvExportColumn.fromJson(e as Map<String, dynamic>),
           )
           .toList(),
     );
@@ -374,4 +389,109 @@ class DomainPackCatalogProvider {
 
   final String id;
   final List<String> matchKeys;
+}
+
+/// Words and reading rules for quick add and voice mode, so a new pack
+/// (tools, baseball cards…) needs only its manifest, not code.
+class DomainPackVoice {
+  const DomainPackVoice({
+    this.itemNoun = 'thing',
+    this.itemNounPlural = 'things',
+    this.owner = 'my',
+    this.groupBy = DomainPackVoiceGrouping.noun,
+    this.exampleItems = const [
+      'keys',
+      'passport',
+      'charger',
+      'headphones',
+      'manual',
+    ],
+    this.describeKeys,
+    this.editKeys,
+    this.askPrompts = const {},
+  });
+
+  factory DomainPackVoice.fromJson(Map<String, dynamic> json) {
+    const fallback = DomainPackVoice.fallback;
+    final noun = json['itemNoun'] as String? ?? fallback.itemNoun;
+    return DomainPackVoice(
+      itemNoun: noun,
+      itemNounPlural:
+          json['itemNounPlural'] as String? ??
+          (json['itemNoun'] == null ? fallback.itemNounPlural : '${noun}s'),
+      owner: json['owner'] as String? ?? fallback.owner,
+      groupBy: json['groupBy'] == 'name'
+          ? DomainPackVoiceGrouping.name
+          : DomainPackVoiceGrouping.noun,
+      exampleItems:
+          (json['exampleItems'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          fallback.exampleItems,
+      describeKeys: (json['describe'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
+      editKeys: (json['edit'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
+      askPrompts: {
+        for (final MapEntry(:key, :value)
+            in (json['ask'] as Map<String, dynamic>? ?? const {}).entries)
+          key: DomainPackVoicePrompt.fromJson(value),
+      },
+    );
+  }
+
+  /// Used when a pack has no voice section, and outside any pack.
+  static const fallback = DomainPackVoice();
+
+  /// What one of the pack's things is called aloud: "card", "piece".
+  final String itemNoun;
+  final String itemNounPlural;
+
+  /// "my ring" vs "this Sol Ring" in quick add starters.
+  final String owner;
+
+  /// How a spoken list sums things up: by the last word ("3 rings, a
+  /// necklace") or by full name ("Sol Ring and 2 Lightning Bolts").
+  final DomainPackVoiceGrouping groupBy;
+
+  /// Sample names for quick add tiles.
+  final List<String> exampleItems;
+
+  /// Attribute keys read aloud when describing a thing, in order. Null reads
+  /// every attribute that has a value.
+  final List<String>? describeKeys;
+
+  /// Attribute keys voice mode asks for, in order, when filling in a
+  /// thing's details. Null asks for every attribute but identifiers.
+  final List<String>? editKeys;
+
+  /// How to ask for a detail aloud, by attribute key ("style" → "Style or
+  /// name"). A detail without one is asked as its name.
+  final Map<String, DomainPackVoicePrompt> askPrompts;
+}
+
+enum DomainPackVoiceGrouping { noun, name }
+
+/// One way of asking for a detail, with optional wordier and shorter takes
+/// for the Slow and Fast voice settings. Written as a plain string, or as
+/// `{"normal": …, "slow": …, "fast": …}`. No trailing question mark.
+class DomainPackVoicePrompt {
+  const DomainPackVoicePrompt(this.normal, {this.slow, this.fast});
+
+  factory DomainPackVoicePrompt.fromJson(Object? json) {
+    if (json is Map<String, dynamic>) {
+      return DomainPackVoicePrompt(
+        json['normal'] as String? ?? '',
+        slow: json['slow'] as String?,
+        fast: json['fast'] as String?,
+      );
+    }
+    return DomainPackVoicePrompt(json as String? ?? '');
+  }
+
+  final String normal;
+  final String? slow;
+  final String? fast;
 }

@@ -15,6 +15,9 @@ The Flutter client (`apps/mobile`) ships Clean Architecture layers, domain entit
 
 iOS UI craft for the location graph is through UX-6 (stills). Store products are Pro lifetime + Sync monthly/yearly (legacy `compass_monthly` still grants Pro). Offline catalog art hardened. Feature entitlements (Free / Pro / Sync) are in place. Offline-first sync protocol (v0) ships structured Postgres replica + client outbox. Sequence and exit criteria: [mobile-ux.md](./mobile-ux.md). Monetization model: [monetization.md](./monetization.md). Sync protocol: [sync-protocol.md](./sync-protocol.md).
 
+Visual polish pass (Dec 2026): one design system across screens. Theme tokens now cover buttons, inputs, sheets, dialogs, menus, snackbars and the Material 3 container colors (which had fallen back to the purple baseline). Inter and Space Grotesk ship in `assets/fonts`, so text never waits on a download and every weight is a real font file. Shared row cards, counted section headers, dashed add rows, empty states with an icon, a single metrics card on the domain home, and a grouped details card that folds empty fields away.
+- [ ] Recapture App Store screenshots with the polished UI (`tool/capture_store_screenshots.sh`)
+
 ## Next — MTG MVP
 
 - [x] Local asset + location data model (on-device SQLite; see architecture)
@@ -28,9 +31,17 @@ iOS UI craft for the location graph is through UX-6 (stills). Store products are
 - [x] Themes + transitional subscription (Dark/Light/Gray free; ambience + accent + bulk refetch via RevenueCat `compass` → Pro features)
 - [x] Offline catalog art (match prefetches small+normal; soft-fail + small fallback when airplane)
 - [x] Other printings: tap a printing to preview art, set, number, rarity, finishes, frame and prices; apply only from the preview (back/dismiss changes nothing)
+- [x] Zoom on card art: tap the art on the item page or a printing preview to open a full-screen viewer with pinch, pan and double-tap zoom (flip for multi-face cards). Loads Scryfall large (HD) art for everyone, keeping normal art until it arrives; swipe any direction or tap outside the art to close
 - [x] Monetization architecture + feature entitlements (Free / Pro / Sync; mock tier provider; see [monetization.md](./monetization.md))
 - [x] Remap Themes / bulk refetch gates from binary `compass` monthly checks → Pro `canUse(Feature)`
 - [x] Offline-first sync protocol (v0) — local graph remains source of truth; Postgres replica + push/pull; Sync-gated (see [sync-protocol.md](./sync-protocol.md))
+- [x] Quick add: type plain English ("make a blue box in the shelf in my kitchen", "add my ring to the red crate") from a Quick add button on home, place and container pages. An on-device parser (verbs, in/to chains, typo-tolerant name matching) shows a live preview of what is found and what will be created, one tap creates it, a picker settles names that match twice, and a bare "add …" lands on the current page. Tap tiles build the sentence; an (i) explains the grammar. Items open on their page for details; places now list items set down loose in them. Lists ("a bracelet, a ring and a pendant") make several items in one tap and stay on the page; a shared noun spreads over a list ("pendants: jasper, onyx and carbuncle"); with no "to …" and no page to land on it asks "Where?" with recent containers and a search, and "Here" can be changed; same-named matches ("You have 3 drawers. Which one?") show their paths and item counts; in MTG new cards match Scryfall in the background
+- [x] Voice mode (0.7.0): a mic above Quick add opens a hands-free assistant. Each turn is spoken and captioned, entirely on the phone (0.7.1): iOS on-device recognition is required (never Apple's servers) and replies use the built-in voice; a phone without an on-device model for its language gets typing and a note on why, and Android types only. Settings › Voice › "Keep voice on this phone" (on by default, 0.7.2) can be turned off to let the phone's speech service use its servers, which also turns listening on for Android. A turn ends after 1.8 seconds of silence unless the sentence is left hanging ("add a ring and…", "put it in the…"), in which case it keeps listening and adds the rest; a transcript that iOS restarts after a pause is joined back together, and the voice takes the audio session back from the recogniser before each reply so replies are heard. It adds with the quick add parser ("add three rings, a diamond a gemstone and a pearl" → "Where do they go?" → "You have two black cases: garage and bedroom. Which one?"), navigates ("go to the bedroom", "go back", "where am I"), lists ("what do you see", "what's in the black case"; more than 3 things are only counted, "The black case has 7 pieces", until "more details" breaks them down: "3 rings, 3 pendants and a necklace"), describes ("what's the necklace" reads the pack fields, where it is and notes) and finds ("where's my watch"). New places and containers need a spoken yes; items into existing containers just say "Added". Side-talk ("yeah, I'll be right there") is ignored quietly and an open question stays open; a short "didn't catch that" only after three misses; low-confidence results are ignored. Hands-free can be switched to tap-to-talk, and typing works where speech isn't available. Pack manifests (1.2.0) gained a `voice` section (item noun, owner word, group by noun or name, example items, fields to read aloud), which quick add tiles now use too, so new packs need no code
+- [x] Voice details and speaking styles (0.8.0): "update the description" asks "Of what?", finds the thing (by name or by type: "the shoes" → "You have seven shoes. Which one?", "list them" names them), then walks through the pack's details one question at a time ("Size?" → "9 and a half" → "Got it, style or name?"), saving each answer straight away. Enum answers match the pack's options ("brand new" → New, "near mint" → Near Mint). "Anything else?" takes details of your own ("trim color" → "What's the trim color?"), kept as "Trim color: white" lines in the notes. "Trim color black, sorry" corrects any detail at any point; "skip" moves on; "done" ends it; "where are we" is answered without losing the question; side-talk is still ignored. Which details are asked, in what order and how they're worded come from the pack's `voice.edit` and `voice.ask` (manifests 1.3.0; `ask` can give Slow and Fast wordings). Settings › Voice › Speaking style: Slow (full sentences, slower voice, 2.5 s pause), Normal, or Fast (just the question, quicker voice); Normal and Fast keep the 1.8 s pause
+- [x] Voice fixes (0.8.1): words heard before the recogniser stops on its own (iOS after a pause, with no final transcript) are now acted on instead of dropped; a recogniser that dies quietly is restarted, and one that keeps failing stops with a "Listen again" button under the mic (tapping the mic also always starts listening again, even mid-reply). A mic in an item's top bar opens voice mode already filling in that item's details. "Update the necklace's description" and "updated description" are understood
+- [x] Voice fixes (0.8.2): words iOS was still revising are no longer doubled ("Un Unk Unknown", "Bra Bras Brass", "10 and a 10 1/2"); every pack's walk ends with "Description?" (pack can place or reword it as `notes` in `voice.edit`/`voice.ask`), and a sentence at "Anything else?" ("there's a little scuff on the top left corner") is added to the description instead of dropped as side-talk; spoken options match by word stem ("moderate" → Moderately Played, "non-foil" → Nonfoil); "10 1/2", "10½" and "ten and a half" save as 10.5. Card pages (MTG) now show the description, with an edit button, and the pack details (condition, finish, language…)
+- [x] Voice reset and "too much" (0.8.3): "reset" / "start over" (also "no no, start over") clears any open question, choice or details walk at any point, is never taken as a value, and says that saved details stay saved; anything said after it runs fresh. A turn with more than two commands, more than 8 things to add, or over 40 words gets "That's a lot at once. Try one thing at a time." (wording per speaking style) and nothing is done; a long description while filling in details is still fine
+- [x] Pack-worded detail questions (0.8.4, manifests 1.4.0): every question in "update the description" comes from the pack, in all three speaking styles: each field ("What kind of piece?", "What metal?", "Any stones?"; MTG "What language?"), the description step (jewelry "Any wear, engraving or story?", MTG "Any wear on the card?", placed with `notes` in `voice.edit`) and the closing question (`ask.more`: jewelry "Anything else, like a hallmark or an appraisal?", MTG "…like a signature or an alter?" in Slow). Packs without wording fall back to the field name
 
 Pricing model: **Free** = complete local app; **Pro** = lifetime advanced software; **Sync** = cloud subscription. See [monetization.md](./monetization.md) and [apps/mobile/docs/entitlements.md](../apps/mobile/docs/entitlements.md). Legacy `compass_monthly` remains mapped to Pro for existing TestFlight subscribers; it is not in the current offering.
 
@@ -87,6 +98,52 @@ Pro and Sync stay sold through the App Store by default; web checkout is an addi
 - [ ] US storefront external purchase link — in-app link to the web checkout, allowed for US App Store users since the 2025 ruling; IAP stays the default elsewhere
 - [ ] Entitlement reconciliation — one account can hold IAP and Polar purchases; restore and support flows cover both
 
+### Web app
+
+A web version of Compass on getcompass.space, built in the existing Next.js site (`apps/web`). It reads and writes the same synced data as the app, so it is a Sync subscriber perk rather than a separate product. It ships in steps so demand is tested before committing to full parity.
+
+What exists today: `SyncUser` / `SyncSession` with hashed 30-day bearer tokens (`lib/sync-auth.ts`), Sign in with Apple token verification against a single `APPLE_CLIENT_ID` audience (`lib/apple-auth.ts`), and the `/api/sync/{pull,push,status,account}` routes over locations, containers, assets and asset types. There is no email on `SyncUser`, no server-side entitlement record, and no synced photos.
+
+Step 0 — Web sign-in and entitlements
+
+- [ ] Sign in with Apple on the web — register an Apple Services ID with a return URL on getcompass.space; accept both the iOS bundle id and the Services ID as token audiences
+- [ ] Web session — HTTP-only, secure cookie backed by the existing `SyncSession` table (no bearer token in browser storage); sign out and session expiry
+- [ ] Server-side entitlements — store Free / Pro / Sync per `SyncUser`, fed by RevenueCat webhooks and Polar (ties into [Monetization channels](#monetization-channels)); web access requires Sync
+- [ ] Optional: email magic link or Google sign-in for non-Apple users, linked to the same `SyncUser` (needs an email or identity table)
+
+Step 1 — Read-only collection browser
+
+- [ ] Browse locations, containers and items as a tree, with item counts
+- [ ] Search across items (name, type, notes) with results showing the full item path (location › box › item)
+- [ ] Item detail page with attributes, quantity and Scryfall images for MTG cards (images stay free for all, per Scryfall terms)
+- [ ] Gated by the server-side Sync entitlement; non-subscribers see an upsell to the Polar web checkout
+
+Exit: a Sync subscriber can sign in on the web and find any item and where it lives.
+
+Step 2 — Editing
+
+- [ ] Create, rename and delete locations, containers and items through the existing push path (same tombstones and last-write-wins rules as the app)
+- [ ] Move items and boxes between locations
+- [ ] CSV import and export on the web
+- [ ] Bulk operations on the web, gated like Pro `bulkOperations`
+
+Exit: routine collection management can be done from a desktop browser.
+
+Stays app-only: NFC tag scanning and writing, full offline use, and camera features (card scanning, photo capture).
+
+### Voice mode — next
+
+- [ ] Moves by voice ("move the ring to the garage"), confirmed like new containers; deletes stay out of voice
+- [ ] One-line details without the walk ("the necklace is 14k gold")
+- [ ] Spoken dates and money for detail fields (appraisal date, purchase price)
+- [ ] "Undo that" for the last voice add
+- [ ] Catalog-backed descriptions for cards (type line, rules text, price from the local Scryfall store)
+- [ ] Bias the recogniser toward your own place and container names (iOS contextual strings; needs plugin support)
+- [ ] Optional wake word ("Hey Compass") instead of always listening while the screen is open
+- [ ] Follow along in the app: move the page underneath as you say "go to …"
+- [ ] Languages beyond English
+- [ ] Android listening that is guaranteed on-device (the current plugin can fall back to Google's servers, so Android listens only with "Keep voice on this phone" off)
+
 ### Phase 2 — Make Pro worth the price
 
 Pro (lifetime) currently unlocks only themes, custom accent and bulk refetch. These `CompassFeature` ids are defined in `compass_feature.dart` but have no UI behind them yet. Each item ships behind `canUse(...)`.
@@ -112,14 +169,17 @@ Exit: a Sync subscriber can set up a second device and restore from nothing.
 
 - [ ] Pricing provider (TCGplayer / Cardmarket) behind `PricingProvider` (currently a no-op stub)
 - [ ] GPS / location capture — tag items with captured location
-- [ ] Web collection browser
+- [ ] Web app — see [Web app](#web-app) below
 - [ ] Sharing / household spaces (`sharedCollections`) and Sync Plus tier — only when needed
 - [ ] Cross-module search
 
 ### Phase 5 — Platform
 
 - [ ] Taxonomy model, versioning, external taxonomy import, reference entities (after MTG pack gate)
-- [ ] Domain packs expansion (tools, clothing, collectibles, …)
+- [x] Domain packs: Clothing, Electronics and Tools (0.9.0, manifests 1.0.0). Each has a type tree (clothing 48 types, from tops and jeans to sneakers and bags; electronics 33, from phones and laptops to lenses and dev boards; tools 55, from drills and miter saws to multimeters and battery packs), domain fields (clothing: brand, size, fit for, color, fabric, pattern, fit, season, style/SKU, care, last worn; electronics: brand, model, model number, serial, IMEI, storage, RAM, OS, connectivity, power, year, status, includes, warranty; tools: brand, model, serial, power, battery platform, voltage, Ah, size/spec, status, lent to, warranty, last serviced; all three: condition, price, date and store), spreadsheet CSV import aliases, and `voice` wording for every question in all three speaking styles. Categories and option lists are adapted from the Shopify Standard Product Taxonomy (MIT; see `packages/domains/packs/SOURCES.md`). New manifest key `suggestionsKey`: a free-text field with type-ahead options (brands, sizes, battery platforms, storage); the edit form suggests as you type and voice snaps "dewalt" to DeWalt, but any text is kept
+- [x] Site parity for the new packs: getcompass.space lists all five packs under Domains (each with its install URL, type tree, fields with their dropdown choices or type-ahead suggestions, and CSV columns), the home page marks Cards, Tools, Jewelry, Clothing and Electronics as available and links each to its pack page, and the pack pages are in the sitemap
+- [ ] Brand lists from Wikidata (CC0) with a scripted refresh, once query.wikidata.org is reachable from the build environment
+- [ ] Domain packs expansion (collectibles, …)
 - [ ] Public API for power users
 - [ ] Hardware partnerships (NFC labels, storage kits)
 

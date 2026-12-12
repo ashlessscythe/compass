@@ -1,7 +1,7 @@
 {
   "id": "mtg",
   "moduleId": "mtg",
-  "version": "1.1.0",
+  "version": "1.4.0",
   "displayName": "Magic: The Gathering",
   "description": "Track Magic cards by printing, with Scryfall lookups, Deckbox and Moxfield import, and the exact box or binder each copy lives in.",
   "tagline": "Know where every card is.",
@@ -283,6 +283,62 @@
     "catalog": {
       "id": "scryfall",
       "matchKeys": ["scryfall.card_id", "set+collectorNumber", "name"]
+    }
+  },
+  "voice": {
+    "itemNoun": "card",
+    "itemNounPlural": "cards",
+    "owner": "this",
+    "groupBy": "name",
+    "exampleItems": [
+      "Sol Ring",
+      "Lightning Bolt",
+      "Counterspell",
+      "Tarmogoyf",
+      "Llanowar Elves"
+    ],
+    "describe": [
+      "set",
+      "collectorNumber",
+      "finish",
+      "condition",
+      "language",
+      "signed",
+      "altered",
+      "proxy"
+    ],
+    "edit": ["condition", "finish", "set", "language", "notes"],
+    "ask": {
+      "condition": {
+        "normal": "Condition",
+        "slow": "What condition is it in, from near mint to damaged",
+        "fast": "Condition"
+      },
+      "finish": {
+        "normal": "Foil or nonfoil",
+        "slow": "Is it foil or nonfoil",
+        "fast": "Foil"
+      },
+      "set": {
+        "normal": "Which set",
+        "slow": "Which set is it from",
+        "fast": "Set"
+      },
+      "language": {
+        "normal": "What language",
+        "slow": "What language is it printed in",
+        "fast": "Language"
+      },
+      "notes": {
+        "normal": "Any wear on the card",
+        "slow": "Any wear on the card, like whitening, scratches or a crease",
+        "fast": "Wear"
+      },
+      "more": {
+        "normal": "Anything else",
+        "slow": "Anything else, like a signature or an alter",
+        "fast": "More"
+      }
     }
   }
 }
