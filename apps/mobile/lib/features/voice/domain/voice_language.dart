@@ -457,6 +457,11 @@ final _trailingDetails = RegExp(
 /// "it" for "edit it", "red nikes" for "update the description of the red
 /// Nikes" or "edit the red nikes"; null when it isn't an edit request.
 String? parseEditRequest(String lower) {
+  // A bare "update" or "edit (it)": the walk starts by asking what.
+  final bare = _bareEdit.firstMatch(lower);
+  if (bare != null) {
+    return bare.group(1) == null ? '' : 'it';
+  }
   final match = _editDetails.firstMatch(lower) ?? _editThing.firstMatch(lower);
   if (match == null) {
     return null;
@@ -476,6 +481,12 @@ String? parseEditRequest(String lower) {
   }
   return _isPointing(subject) ? 'it' : subject;
 }
+
+final _bareEdit = RegExp(
+  r'^(?:update|edit|update details|edit details|update the details|'
+  r'change details|update description|edit description)'
+  r'(\s+(?:it|that|this|them))?$',
+);
 
 final _reset = RegExp(
   r'^(?:(?:no|okay|ok|wait|hold on|just|please|let'

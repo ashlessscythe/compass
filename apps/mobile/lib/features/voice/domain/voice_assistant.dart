@@ -699,12 +699,20 @@ class VoiceAssistant {
       }
     }
     if (subject == null || subject == 'it') {
+      // One obvious candidate (the last thing talked about, or the only
+      // thing where we are): offer it, so "yes" is enough.
+      final guess = _freshLastItem() ?? _onlyItemHere();
+      final name = guess == null ? null : spokenName(guess.name);
       _pending = _SubjectPending(
-        question: style.pick(
-          'Of what?',
-          slow: 'Sure. Which one should I update?',
-        ),
+        question: name == null
+            ? style.pick('Of what?', slow: 'Sure. Which one should I update?')
+            : style.pick(
+                'Of what? The $name?',
+                slow: 'Sure. Should I update the $name?',
+                fast: 'The $name?',
+              ),
         onAnswer: _editSubject,
+        onYes: guess == null ? null : () => _beginEdit(guess),
       );
       return _pending!.question;
     }
@@ -722,9 +730,59 @@ class VoiceAssistant {
 
   /// The answer to "Of what?": starts the walk, asks which one, or says
   /// it can't find it (null when there's nothing by that name).
-  Future<String?> _editSubject(String subject) async {
+  /// The single item in the place or container we're in, if there's
+  /// exactly one.
+  Asset? _onlyItemHere() {
     final w = world();
-    final items = w.findItems(subject, focus: w.refresh(focus));
+    final here = w.refresh(focus);
+    if (here == null) {
+      return null;
+    }
+    final items = w.contentsOf(here).items;
+    return items.length == 1 ? items.single : null;
+  }
+
+  /// Items called [subject], forgiving a misheard start: "call earring
+  /// gold earrings" (for "of the gold earrings") still finds the gold
+  /// earrings, by trying the words from the end.
+  List<Asset> _findItemsLoosely(String subject) {
+    final w = world();
+    final here = w.refresh(focus);
+    final words = subject.split(RegExp(r'\s+'));
+    for (var start = 0; start < words.length; start++) {
+      final tail = words.sublist(start).join(' ');
+      final items = w.findItems(tail, focus: here);
+      if (items.isNotEmpty) {
+        return items;
+      }
+    }
+    return const [];
+  }
+
+  Future<String?> _editSubject(String subject) async {
+    var items = _findItemsLoosely(subject);
+    if (items.isEmpty) {
+      // Last try: the smart fallback, told what was asked.
+      final f = fallback;
+      if (f != null) {
+        final w = world();
+        final result = await f.interpret(
+          AssistRequest.fromWorld(
+            w,
+            subject,
+            focus: focus,
+            question: 'Which item should I update the details of?',
+          ),
+        );
+        final id = result.command.subjectId;
+        final found = id == null
+            ? null
+            : w.assets.where((a) => a.id == id).firstOrNull;
+        if (found != null) {
+          items = [found];
+        }
+      }
+    }
     if (items.isEmpty) {
       return null;
     }
@@ -1494,18 +1552,29 @@ class _ConfirmPending extends _Pending {
 
 /// "Of what?" after "update the description".
 class _SubjectPending extends _Pending {
-  _SubjectPending({required String question, required this.onAnswer})
-    : super(question);
+  _SubjectPending({
+    required String question,
+    required this.onAnswer,
+    this.onYes,
+  }) : super(question);
 
   final Future<String?> Function(String subject) onAnswer;
+
+  /// When the question offered a guess ("Of what? The gold earrings?").
+  final Future<String> Function()? onYes;
 
   @override
   Future<String?> answer(String heard, VoiceIntent intent) async {
     if (intent.isCommand) {
       return null;
     }
+    if (onYes != null && parseYesNo(heard) == true) {
+      return onYes!();
+    }
+    // "Of the gold earrings", "for my watch": the answer to "Of what?".
     final subject = cleanAnswer(heard)
         .toLowerCase()
+        .replaceFirst(RegExp(r'^(?:of|for|on|about|to)\s+'), '')
         .replaceFirst(RegExp(r'^(?:the|my|a|an|our|that|this)\s+'), '')
         .trim();
     if (subject.isEmpty || looksLikeChatter(subject, maxWords: 5)) {

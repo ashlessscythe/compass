@@ -18,6 +18,7 @@ import 'package:compass/features/quick_add/domain/quick_add_parser.dart';
 import 'package:compass/features/quick_add/domain/quick_add_resolver.dart';
 import 'package:compass/features/voice/domain/voice_assistant.dart';
 import 'package:compass/features/voice/domain/voice_language.dart';
+import 'package:compass/features/voice/domain/voice_phrasing.dart';
 import 'package:compass/features/voice/domain/voice_world.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -517,6 +518,58 @@ void main() {
       await _settle();
       expect((await s.metrics.totals()).total['cloud.limited'], 1);
     });
+  });
+
+  group('Tony’s 0.9.2 test (gold earrings in the black box)', () {
+    late _Home home;
+    late VoiceAssistant voice;
+
+    setUp(() {
+      home = _Home(pack: _pack('jewelry'));
+      final garage = home.place('Garage');
+      final blackBox = home.box('Black box', place: garage);
+      home.item('Gold earrings', box: blackBox);
+      voice = VoiceAssistant(
+        world: home.world,
+        add: home.run,
+        update: home.update,
+        focus: home.world().nodeFor(QuickAddNodeKind.container, blackBox.id),
+      );
+    });
+
+    test('"I see gold earrings", not "a gold earrings"', () async {
+      final r = await voice.hear('What do you see?');
+      expect(r.text, 'I see gold earrings.');
+    });
+
+    test('a bare "update" asks, offering the only thing here', () async {
+      var r = await voice.hear('Update');
+      expect(r.text, 'Of what? The gold earrings?');
+      r = await voice.hear('Yes.');
+      expect(r.text, startsWith('Starting the details.'));
+    });
+
+    test('a misheard "of the gold earrings" still finds them', () async {
+      final r1 = await voice.hear('Update description');
+      expect(r1.text, startsWith('Of what?'));
+      final r2 = await voice.hear('Call Earring Gold earrings');
+      expect(r2.text, startsWith('Starting the details.'));
+    });
+
+    test('"of the gold earrings" answers "Of what?"', () async {
+      await voice.hear('update the details');
+      final r = await voice.hear('of the gold earrings');
+      expect(r.text, startsWith('Starting the details.'));
+    });
+  });
+
+  test('articles: plural-looking names take none', () {
+    expect(withArticle('gold earrings'), 'gold earrings');
+    expect(withArticle('jeans'), 'jeans');
+    expect(withArticle('lens'), 'a lens');
+    expect(withArticle('glass'), 'a glass');
+    expect(withArticle('cactus'), 'a cactus');
+    expect(withArticle('earring'), 'an earring');
   });
 
   test('metrics report nests per-backend counts', () async {

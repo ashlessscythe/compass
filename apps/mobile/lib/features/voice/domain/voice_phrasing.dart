@@ -17,7 +17,29 @@ String spokenName(String name) {
   return name[0].toLowerCase() + rest;
 }
 
+/// Whether a name reads as plural ("gold earrings", "jeans"), so it takes
+/// no "a": "I see gold earrings", not "a gold earrings".
+bool looksPlural(String phrase) {
+  final last = phrase.trim().split(RegExp(r'\s+')).last.toLowerCase();
+  if (last.length < 3 || !last.endsWith('s')) {
+    return false;
+  }
+  if (RegExp(r'(?:ss|us|is|ous)$').hasMatch(last)) {
+    return false;
+  }
+  return !_singularS.contains(last);
+}
+
+/// Singular words that end in a lone "s".
+const _singularS = {
+  'lens', 'gas', 'canvas', 'atlas', 'chaos', 'bias', 'alias', 'yes',
+  'series', 'species', 'news', 'mathematics', 'physics', 'dvds',
+};
+
 String withArticle(String phrase) {
+  if (looksPlural(phrase)) {
+    return phrase;
+  }
   final startsWithVowel = RegExp(
     '^[aeiou]',
     caseSensitive: false,
