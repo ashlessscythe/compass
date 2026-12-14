@@ -9,6 +9,7 @@ import 'package:compass/features/sync/application/sync_providers.dart';
 import 'package:compass/features/voice/application/apple_speech_analyzer.dart';
 import 'package:compass/features/voice/application/voice_prefs.dart';
 import 'package:compass/features/voice/application/voice_voices.dart';
+import 'package:compass/features/voice/domain/cloud_voices.dart';
 import 'package:compass/features/voice/domain/voice_style.dart';
 import 'package:compass/routing/routes.dart';
 import 'package:compass/theme/app_spacing.dart';
@@ -71,7 +72,9 @@ class SettingsPage extends ConsumerWidget {
                       '(or Google on Android) to turn it into text. When the '
                       'rules can’t follow a sentence and this phone has no '
                       'Apple Intelligence, the sentence and the names of your '
-                      'places and things go to Compass’s cloud model.',
+                      'places and things go to Compass’s cloud model. With a '
+                      'cloud voice picked, the text of each reply goes to '
+                      'Compass’s voice service.',
             children: [
               SwitchListTile(
                 key: const Key('voice_on_device_only'),
@@ -162,6 +165,19 @@ class SettingsPage extends ConsumerWidget {
 
   /// "Ava (Premium)", or what "Best installed" resolves to.
   String _voiceSummary(WidgetRef ref) {
+    final cloud = cloudVoiceById(ref.watch(voiceCloudVoiceProvider));
+    final phone = _phoneVoiceSummary(ref);
+    if (cloud == null || kIsWeb) {
+      return phone;
+    }
+    if (ref.watch(voiceOnDeviceOnlyProvider)) {
+      return '$phone. ${cloud.name} (cloud) is off while voice stays on '
+          'this phone.';
+    }
+    return '${cloud.name} (cloud voice)';
+  }
+
+  String _phoneVoiceSummary(WidgetRef ref) {
     final voices = ref.watch(systemVoicesProvider).valueOrNull;
     if (voices == null) {
       return 'Best installed';

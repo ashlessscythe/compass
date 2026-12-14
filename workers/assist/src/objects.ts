@@ -1,16 +1,16 @@
 import { DurableObject } from "cloudflare:workers";
 
 import { checkWindows, peekWindows, type CheckResult, type Window, type WindowState } from "./limits.ts";
-import { addCall, addLimited, addReport, emptyDay, type CallEvent, type DayStats } from "./stats.ts";
+import { addCall, addLimited, addReport, addSpeech, emptyDay, type CallEvent, type DayStats } from "./stats.ts";
 
 /**
  * One per person ("u:<hash>") or per IP ("ip:<addr>"): fixed-window
  * counters. A Durable Object is single-threaded, so counts are exact.
  */
 export class Limiter extends DurableObject {
-  async hit(windows: Window[]): Promise<CheckResult> {
+  async hit(windows: Window[], cost = 1): Promise<CheckResult> {
     const state = await this.load();
-    const result = checkWindows(windows, state, Date.now());
+    const result = checkWindows(windows, state, Date.now(), cost);
     if (result.ok) await this.ctx.storage.put("windows", Object.fromEntries(state));
     return result;
   }
@@ -46,6 +46,24 @@ export class Global extends DurableObject {
     }
     await this.ctx.storage.put(`calls:${day}`, used + 1);
     return { ok: true, retryAfterSeconds: 0 };
+  }
+
+  /** Spends [chars] from today's global speech allowance. */
+  async admitSpeech(chars: number, limit: number): Promise<{ ok: boolean; retryAfterSeconds: number }> {
+    const day = today();
+    const used = (await this.ctx.storage.get<number>(`speech:${day}`)) ?? 0;
+    if (used + chars > limit) {
+      const d = new Date();
+      const midnight = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1);
+      await this.limited("speech-global");
+      return { ok: false, retryAfterSeconds: Math.ceil((midnight - Date.now()) / 1000) };
+    }
+    await this.ctx.storage.put(`speech:${day}`, used + chars);
+    return { ok: true, retryAfterSeconds: 0 };
+  }
+
+  async speech(event: { chars: number; cached: boolean; error: boolean; latencyMs: number; tier: string }): Promise<void> {
+    await this.update(async (s) => addSpeech(s, event));
   }
 
   async call(event: CallEvent & { sub: string }): Promise<void> {

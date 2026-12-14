@@ -26,6 +26,15 @@ export interface LimitConfig {
   globalPerDay: number;
   /** Stats reports per person per day. */
   reportsPerDay: number;
+  /** Cloud voice: characters spoken per person per day and per minute. */
+  freeSpeechCharsPerDay: number;
+  proSpeechCharsPerDay: number;
+  freeSpeechCharsPerMinute: number;
+  proSpeechCharsPerMinute: number;
+  /** Cloud voice characters per IP per day. */
+  speechCharsPerIpPerDay: number;
+  /** Cloud voice characters across everyone per UTC day: the bill guard. */
+  globalSpeechCharsPerDay: number;
 }
 
 export const DEFAULT_LIMITS: LimitConfig = {
@@ -37,6 +46,14 @@ export const DEFAULT_LIMITS: LimitConfig = {
   sessionsPerIpPerHour: 20,
   globalPerDay: 20_000,
   reportsPerDay: 12,
+  // About 60 characters a reply: free ~40 replies a day, Pro ~400.
+  freeSpeechCharsPerDay: 2_500,
+  proSpeechCharsPerDay: 25_000,
+  freeSpeechCharsPerMinute: 1_200,
+  proSpeechCharsPerMinute: 3_000,
+  speechCharsPerIpPerDay: 75_000,
+  // Aura-2 is $0.030 per 1,000 characters: at most about $9 a day.
+  globalSpeechCharsPerDay: 300_000,
 };
 
 export function readLimits(env: Record<string, unknown>): LimitConfig {
@@ -58,6 +75,18 @@ export function userWindows(tier: Tier, limits: LimitConfig): Window[] {
     : [
         { name: "minute", limit: limits.freePerMinute, seconds: 60 },
         { name: "day", limit: limits.freePerDay, seconds: 86_400 },
+      ];
+}
+
+export function speechWindows(tier: Tier, limits: LimitConfig): Window[] {
+  return tier === "pro"
+    ? [
+        { name: "speech-minute", limit: limits.proSpeechCharsPerMinute, seconds: 60 },
+        { name: "speech-day", limit: limits.proSpeechCharsPerDay, seconds: 86_400 },
+      ]
+    : [
+        { name: "speech-minute", limit: limits.freeSpeechCharsPerMinute, seconds: 60 },
+        { name: "speech-day", limit: limits.freeSpeechCharsPerDay, seconds: 86_400 },
       ];
 }
 
@@ -85,6 +114,8 @@ export function checkWindows(
   windows: Window[],
   state: Map<string, WindowState>,
   now: number,
+  /** How much this call spends: 1 for a model call, characters for speech. */
+  cost = 1,
 ): CheckResult {
   const current = windows.map((w) => {
     let s = state.get(w.name);
@@ -94,7 +125,7 @@ export function checkWindows(
     return { w, s };
   });
   for (const { w, s } of current) {
-    if (s.count >= w.limit) {
+    if (s.count + cost > w.limit) {
       const longest = current[current.length - 1];
       return {
         ok: false,
@@ -106,7 +137,7 @@ export function checkWindows(
     }
   }
   for (const { w, s } of current) {
-    s.count += 1;
+    s.count += cost;
     state.set(w.name, s);
   }
   const longest = current[current.length - 1];

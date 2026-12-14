@@ -195,6 +195,9 @@ class CloudAssist {
   String _tier = 'free';
   AssistQuota? quota;
 
+  /// Cloud speech allowance today, in characters.
+  AssistQuota? speechQuota;
+
   Uri _uri(String path) =>
       Uri.parse('${baseUrl.replaceAll(RegExp(r'/$'), '')}$path');
 
@@ -239,6 +242,8 @@ class CloudAssist {
     _expires =
         DateTime.tryParse(body['expiresAt'] as String? ?? '') ?? DateTime.now();
     quota = AssistQuota.fromJson(_tier, body['quota']);
+    speechQuota =
+        AssistQuota.fromJson(_tier, body['speechQuota']) ?? speechQuota;
     return _token;
   }
 
@@ -256,6 +261,8 @@ class CloudAssist {
         final body = jsonDecode(response.body) as Map<String, dynamic>;
         _tier = body['tier'] as String? ?? _tier;
         quota = AssistQuota.fromJson(_tier, body['quota']);
+        speechQuota =
+            AssistQuota.fromJson(_tier, body['speechQuota']) ?? speechQuota;
       }
     } on Object {
       // Offline: Settings shows the limits without "left today".
@@ -305,6 +312,63 @@ class CloudAssist {
     }
   }
 
+  /// Says [text] in the cloud [voice]: MP3 bytes back, or why not. Short
+  /// replies are cached at Cloudflare's edge and don't count.
+  Future<CloudSpeech> speak(String text, String voice) async {
+    try {
+      final payload = {'text': text, 'voice': voice};
+      var response = await _post(
+        '/v1/speak',
+        payload,
+        timeout: const Duration(seconds: 6),
+      );
+      if (response?.statusCode == 401) {
+        response = await _post(
+          '/v1/speak',
+          payload,
+          force: true,
+          timeout: const Duration(seconds: 6),
+        );
+      }
+      if (response == null) {
+        return const SpeechFailed('no_session');
+      }
+      if (response.statusCode == 429) {
+        final body = jsonDecode(response.body) as Map<String, dynamic>;
+        final q = AssistQuota.fromJson(_tier, body['quota']);
+        if (q != null) {
+          speechQuota = q;
+        }
+        return SpeechLimited(
+          reason: body['reason'] as String? ?? 'rate',
+          retryAfter: Duration(
+            seconds: (body['retryAfterSeconds'] as num?)?.toInt() ?? 60,
+          ),
+        );
+      }
+      if (response.statusCode != 200 || response.bodyBytes.length < 100) {
+        return SpeechFailed('http_${response.statusCode}');
+      }
+      final left = int.tryParse(
+        response.headers['x-compass-speech-remaining'] ?? '',
+      );
+      final q = speechQuota;
+      if (left != null && q != null) {
+        speechQuota = AssistQuota(
+          tier: q.tier,
+          perDay: q.perDay,
+          remaining: left,
+          resetAt: q.resetAt,
+        );
+      }
+      return SpeechGot(response.bodyBytes);
+    } on TimeoutException {
+      return const SpeechFailed('timeout');
+    } on Object {
+      return const SpeechFailed('network');
+    }
+  }
+
   /// Sends summed counts (opt-in). True when the Worker took them.
   Future<bool> report(Map<String, Object> counters) async {
     try {
@@ -319,6 +383,7 @@ class CloudAssist {
     String path,
     Map<String, Object?> body, {
     bool force = false,
+    Duration timeout = const Duration(seconds: 12),
   }) async {
     final token = await _session(force: force);
     if (token == null) {
@@ -333,6 +398,32 @@ class CloudAssist {
           },
           body: jsonEncode(body),
         )
-        .timeout(const Duration(seconds: 12));
+        .timeout(timeout);
   }
+}
+
+/// A cloud voice reply: the audio, or why the phone's voice should speak.
+sealed class CloudSpeech {
+  const CloudSpeech();
+}
+
+class SpeechGot extends CloudSpeech {
+  const SpeechGot(this.mp3);
+
+  final Uint8List mp3;
+}
+
+/// Over the daily character allowance (`daily_quota`), too fast (`rate`),
+/// or the service is busy (`ip`, `busy`).
+class SpeechLimited extends CloudSpeech {
+  const SpeechLimited({required this.reason, required this.retryAfter});
+
+  final String reason;
+  final Duration retryAfter;
+}
+
+class SpeechFailed extends CloudSpeech {
+  const SpeechFailed(this.reason);
+
+  final String reason;
 }

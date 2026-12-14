@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:compass/features/voice/application/apple_speech_analyzer.dart';
+import 'package:compass/features/voice/application/cloud_speaker.dart';
 import 'package:compass/features/voice/application/voice_prefs.dart';
 import 'package:compass/features/voice/application/voice_voices.dart';
 import 'package:compass/features/voice/domain/voice_style.dart';
@@ -72,6 +73,7 @@ class PlatformVoiceIO implements VoiceIO {
     this.style = VoiceStyle.normal,
     this.voiceId,
     this.newerEngine = false,
+    this.cloudSpeaker,
   });
 
   @override
@@ -86,6 +88,11 @@ class PlatformVoiceIO implements VoiceIO {
   /// Listen with iOS 26's SpeechTranscriber where the phone has it
   /// (Settings › Voice › Newer speech engine).
   final bool newerEngine;
+
+  /// Speaks replies in the cloud voice picked in Settings › Voice › Voice;
+  /// null uses the phone's voice. The phone's voice still speaks whenever
+  /// the cloud one can't (offline, slow, over the allowance).
+  final CloudSpeaker? cloudSpeaker;
 
   /// Set when [newerEngine] is on and the phone can run it; null means the
   /// classic recogniser.
@@ -274,6 +281,12 @@ class PlatformVoiceIO implements VoiceIO {
     }
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       await Future<void>.delayed(const Duration(milliseconds: 120));
+    }
+    final cloud = cloudSpeaker;
+    if (cloud != null && await cloud.speak(text)) {
+      return;
+    }
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
       await _tts.setIosAudioCategory(
         IosTextToSpeechAudioCategory.playAndRecord,
         [
@@ -289,6 +302,7 @@ class PlatformVoiceIO implements VoiceIO {
 
   @override
   Future<void> stopSpeaking() async {
+    await cloudSpeaker?.stop();
     await _tts.stop();
   }
 
@@ -299,6 +313,7 @@ class PlatformVoiceIO implements VoiceIO {
       await _analyzer?.cancel();
       await _speech.cancel();
       await _tts.stop();
+      await cloudSpeaker?.dispose();
     } on Object {
       // Nothing was started, or the plugin is gone already.
     }
@@ -405,6 +420,15 @@ final AutoDisposeProvider<VoiceIO> voiceIOProvider =
       final style = ref.watch(voiceStyleProvider);
       final voiceId = ref.watch(voiceVoiceIdProvider);
       final newerEngine = ref.watch(voiceNewerEngineProvider);
+      final cloudVoice = ref.watch(voiceCloudVoiceProvider);
+      // Cloud voices only when voice may leave the phone at all.
+      CloudSpeaker? cloudSpeaker() {
+        if (onDeviceOnly || cloudVoice == null) {
+          return null;
+        }
+        return ref.read(cloudSpeakerFactoryProvider)(cloudVoice);
+      }
+
       final VoiceIO io;
       if (kIsWeb) {
         io = SilentVoiceIO(
@@ -416,12 +440,14 @@ final AutoDisposeProvider<VoiceIO> voiceIOProvider =
           style: style,
           voiceId: voiceId,
           newerEngine: newerEngine,
+          cloudSpeaker: cloudSpeaker(),
         );
       } else if (!onDeviceOnly) {
         io = PlatformVoiceIO(
           onDeviceOnly: false,
           style: style,
           voiceId: voiceId,
+          cloudSpeaker: cloudSpeaker(),
         );
       } else {
         // Android's recogniser can quietly use Google's servers, so it only

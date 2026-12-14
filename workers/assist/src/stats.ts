@@ -21,6 +21,8 @@ export interface DayStats {
     byKind: Record<string, number>;
   };
   limited: Record<string, number>;
+  /** Cloud voice (Aura). Older days stored before it existed lack it. */
+  speech?: SpeechStats;
   /** Summed from the app's own reports (only from people who share stats). */
   app: {
     reports: number;
@@ -35,6 +37,33 @@ export interface DayStats {
     confirmed: number;
     declined: number;
   };
+}
+
+export interface SpeechStats {
+  calls: number;
+  cached: number;
+  errors: number;
+  /** Characters sent to the model (cache hits cost nothing). */
+  chars: number;
+  latencyMsSum: number;
+  byTier: Record<string, number>;
+}
+
+function emptySpeech(): SpeechStats {
+  return { calls: 0, cached: 0, errors: 0, chars: 0, latencyMsSum: 0, byTier: {} };
+}
+
+export function addSpeech(
+  stats: DayStats,
+  e: { chars: number; cached: boolean; error: boolean; latencyMs: number; tier: string },
+): void {
+  const s = (stats.speech ??= emptySpeech());
+  s.calls += 1;
+  if (e.cached) s.cached += 1;
+  else if (e.error) s.errors += 1;
+  else s.chars += e.chars;
+  if (!e.cached) s.latencyMsSum += e.latencyMs;
+  bump(s.byTier, e.tier);
 }
 
 export function emptyDay(day: string): DayStats {
@@ -56,6 +85,7 @@ export function emptyDay(day: string): DayStats {
       byKind: {},
     },
     limited: {},
+    speech: emptySpeech(),
     app: {
       reports: 0,
       reporters: 0,
@@ -140,8 +170,21 @@ export function addReport(stats: DayStats, raw: unknown): void {
 /** Plain-number summary for a range of days. */
 export function summarize(
   days: DayStats[],
-  prices: { inputPerM: number; outputPerM: number },
+  prices: { inputPerM: number; outputPerM: number; speechPerK?: number },
 ) {
+  const speech = emptySpeech();
+  for (const d of days) {
+    const s = d.speech;
+    if (!s) continue;
+    speech.calls += s.calls;
+    speech.cached += s.cached;
+    speech.errors += s.errors;
+    speech.chars += s.chars;
+    speech.latencyMsSum += s.latencyMsSum;
+    for (const [k, v] of Object.entries(s.byTier)) bump(speech.byTier, k, v);
+  }
+  const synthesized = speech.calls - speech.cached - speech.errors;
+  const speechCost = (speech.chars / 1000) * (prices.speechPerK ?? 0.03);
   const total = emptyDay(days.length ? `${days[0].day}..${days[days.length - 1].day}` : "");
   let peopleDays = 0;
   for (const d of days) {
@@ -188,6 +231,17 @@ export function summarize(
       byTier: c.byTier,
       byPlatform: c.byPlatform,
       byKind: c.byKind,
+    },
+    speech: {
+      calls: speech.calls,
+      cacheHitRate: speech.calls ? Math.round((speech.cached / speech.calls) * 1000) / 1000 : null,
+      errors: speech.errors,
+      chars: speech.chars,
+      avgCharsPerReply: synthesized > 0 ? Math.round(speech.chars / synthesized) : null,
+      avgLatencyMs: synthesized > 0 ? Math.round(speech.latencyMsSum / synthesized) : null,
+      costUsd: Math.round(speechCost * 10_000) / 10_000,
+      costPer1000RepliesUsd: speech.calls ? Math.round((speechCost / speech.calls) * 1000 * 10_000) / 10_000 : null,
+      byTier: speech.byTier,
     },
     activePersonDays: peopleDays,
     sessions: total.sessions,

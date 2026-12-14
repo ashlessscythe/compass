@@ -1,7 +1,11 @@
 import 'dart:async';
 
+import 'package:compass/features/assist/application/assist_backends.dart';
+import 'package:compass/features/assist/application/assist_providers.dart';
+import 'package:compass/features/voice/application/cloud_speaker.dart';
 import 'package:compass/features/voice/application/voice_prefs.dart';
 import 'package:compass/features/voice/application/voice_voices.dart';
+import 'package:compass/features/voice/domain/cloud_voices.dart';
 import 'package:compass/theme/app_spacing.dart';
 import 'package:compass/widgets/compass_scaffold.dart';
 import 'package:compass/widgets/section_header.dart';
@@ -27,7 +31,18 @@ String betterVoicesHowTo({required bool hasGoodVoice}) {
       'here and it shows up. Voices run on the phone.';
 }
 
-/// Settings › Voice › Voice: which installed voice speaks replies.
+/// What the cloud voice allowance comes to, for the picker.
+String cloudVoiceAllowance({int? remaining}) {
+  String replies(int chars) =>
+      'about ${(chars / cloudSpeechCharsPerReply).round()} replies';
+  final left = remaining == null ? '' : ' $remaining characters left today.';
+  return 'Free: ${replies(cloudSpeechFreeCharsPerDay)} a day. Pro: '
+      '${replies(cloudSpeechProCharsPerDay)}. Short replies like “Of what?” '
+      'are kept on the phone and don’t count again.$left';
+}
+
+/// Settings › Voice › Voice: which voice speaks replies, a cloud voice or
+/// one installed on the phone.
 class VoicePickerPage extends HookConsumerWidget {
   const VoicePickerPage({super.key});
 
@@ -37,11 +52,32 @@ class VoicePickerPage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final voices = ref.watch(systemVoicesProvider);
     final chosenId = ref.watch(voiceVoiceIdProvider);
+    final cloudId = ref.watch(voiceCloudVoiceProvider);
+    final onDeviceOnly = ref.watch(voiceOnDeviceOnlyProvider);
+    final cloudAllowed = !kIsWeb && !onDeviceOnly;
+    final cloudChosen = cloudAllowed ? cloudVoiceById(cloudId) : null;
     final rate = ref.watch(voiceStyleProvider).speechRate;
     final tts = useMemoized(FlutterTts.new);
+    final cloudPreviews = useMemoized(() => <String, CloudSpeaker>{});
+    final allowance = useMemoized(
+      () => cloudAllowed
+          ? ref
+                .read(cloudAssistProvider)
+                .refreshQuota()
+                .then(
+                  (_) => ref.read(cloudAssistProvider).speechQuota,
+                )
+          : Future<AssistQuota?>.value(),
+      [cloudAllowed],
+    );
+    final speechQuota = useFuture(allowance).data;
     useEffect(
-      () =>
-          () => unawaited(tts.stop()),
+      () => () {
+        unawaited(tts.stop());
+        for (final speaker in cloudPreviews.values) {
+          unawaited(speaker.dispose());
+        }
+      },
       [tts],
     );
     // A voice downloaded in iOS Settings shows up on return.
@@ -51,8 +87,47 @@ class VoicePickerPage extends HookConsumerWidget {
       }
     });
 
-    Future<void> preview(SystemVoice? voice) async {
+    Future<void> stopPreviews() async {
       await tts.stop();
+      for (final speaker in cloudPreviews.values) {
+        await speaker.stop();
+      }
+    }
+
+    Future<void> previewCloud(CloudVoice voice) async {
+      await stopPreviews();
+      final speaker = cloudPreviews.putIfAbsent(
+        voice.id,
+        () => ref.read(cloudSpeakerFactoryProvider)(voice.id),
+      );
+      if (await speaker.speak(_sample)) {
+        return;
+      }
+      if (!context.mounted) {
+        return;
+      }
+      final reason = speaker.lastFallback ?? '';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            reason == 'limited_daily_quota'
+                ? 'Today’s cloud voice allowance is used up. Your phone’s '
+                      'voice speaks until it resets.'
+                : reason.startsWith('limited')
+                ? 'The cloud voices are busy. Try again in a minute.'
+                : 'Couldn’t reach the cloud voices. Check your connection.',
+          ),
+        ),
+      );
+    }
+
+    Future<void> chooseCloud(CloudVoice voice) async {
+      await ref.read(voiceCloudVoiceProvider.notifier).setCloudVoice(voice.id);
+      await previewCloud(voice);
+    }
+
+    Future<void> preview(SystemVoice? voice) async {
+      await stopPreviews();
       await tts.setSpeechRate(rate);
       if (voice != null) {
         await tts.setVoice(voice.toTts());
@@ -69,6 +144,7 @@ class VoicePickerPage extends HookConsumerWidget {
     }
 
     Future<void> choose(SystemVoice? voice) async {
+      await ref.read(voiceCloudVoiceProvider.notifier).setCloudVoice(null);
       await ref.read(voiceVoiceIdProvider.notifier).setVoiceId(voice?.id);
       await preview(voice);
     }
@@ -86,6 +162,35 @@ class VoicePickerPage extends HookConsumerWidget {
           );
           return ListView(
             children: [
+              if (!kIsWeb)
+                GroupedSection(
+                  key: const Key('voice_cloud_section'),
+                  title: 'Cloud voices',
+                  footer: cloudAllowed
+                      ? 'Natural voices from Deepgram, run on Cloudflare. '
+                            'Compass sends the text of each reply, never your '
+                            'audio. Your phone’s voice below speaks instead '
+                            'when you’re offline, the service is slow, or '
+                            'today’s allowance is used up. '
+                            '${cloudVoiceAllowance(
+                              remaining: speechQuota?.remaining,
+                            )}'
+                      : 'Cloud voices are off while “Keep voice on this '
+                            'phone” is on in Settings › Voice, so replies '
+                            'stay on the phone. Turn it off to use them.',
+                  children: [
+                    for (final voice in cloudVoices)
+                      _VoiceTile(
+                        key: Key('voice_cloud_${voice.id}'),
+                        title: voice.name,
+                        subtitle: voice.description,
+                        selected: cloudChosen == voice,
+                        enabled: cloudAllowed,
+                        onTap: () => chooseCloud(voice),
+                        onPreview: () => previewCloud(voice),
+                      ),
+                  ],
+                ),
               if (!hasGood) ...[
                 Card(
                   key: const Key('voice_get_better'),
@@ -106,7 +211,10 @@ class VoicePickerPage extends HookConsumerWidget {
                 const SizedBox(height: AppSpacing.md),
               ],
               GroupedSection(
-                title: 'Speaks replies',
+                title: 'On this phone',
+                footer: cloudChosen == null
+                    ? null
+                    : 'Speaks when ${cloudChosen.name} can’t.',
                 children: [
                   _VoiceTile(
                     key: const Key('voice_auto'),
@@ -114,7 +222,7 @@ class VoicePickerPage extends HookConsumerWidget {
                     subtitle: best == null
                         ? 'The phone’s default voice'
                         : '${best.name} (${best.quality.label})',
-                    selected: chosen == null,
+                    selected: cloudChosen == null && chosen == null,
                     onTap: () => choose(null),
                     onPreview: () => preview(null),
                   ),
@@ -132,7 +240,7 @@ class VoicePickerPage extends HookConsumerWidget {
                           key: Key('voice_${voice.id}'),
                           title: voice.name,
                           subtitle: voice.locale,
-                          selected: chosen == voice,
+                          selected: cloudChosen == null && chosen == voice,
                           onTap: () => choose(voice),
                           onPreview: () => preview(voice),
                         ),
@@ -161,8 +269,11 @@ class _VoiceTile extends StatelessWidget {
     required this.selected,
     required this.onTap,
     required this.onPreview,
+    this.enabled = true,
     super.key,
   });
+
+  final bool enabled;
 
   final String title;
   final String subtitle;
@@ -182,8 +293,9 @@ class _VoiceTile extends StatelessWidget {
       trailing: IconButton(
         tooltip: 'Play a sample',
         icon: const Icon(Icons.play_circle_outline),
-        onPressed: onPreview,
+        onPressed: enabled ? onPreview : null,
       ),
+      enabled: enabled,
       onTap: onTap,
     );
   }
