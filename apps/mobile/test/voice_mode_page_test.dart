@@ -16,6 +16,7 @@ class _FakeVoiceIO implements VoiceIO {
   void Function()? _onEnd;
   bool listening = false;
   int listens = 0;
+  List<String> lastHints = const [];
 
   /// Words so far, not final yet.
   void hearSoFar(String words) =>
@@ -55,7 +56,9 @@ class _FakeVoiceIO implements VoiceIO {
   Future<void> listen({
     required void Function(VoiceHeard heard) onHeard,
     required void Function() onEnd,
+    List<String> hints = const [],
   }) async {
+    lastHints = hints;
     listening = true;
     listens++;
     _onHeard = onHeard;
@@ -133,6 +136,11 @@ void main() {
     io.hear('the black case');
     await _settle(tester);
     expect(io.spoken.last, 'Added. 3 rings to the black case.');
+    // The recogniser is told to expect the names you've made.
+    expect(
+      io.lastHints.map((h) => h.toLowerCase()),
+      containsAll(<String>['black case', 'bedroom']),
+    );
 
     // A pause after "and" doesn't end the turn; the rest is added on.
     io.hear('add a watch and');
