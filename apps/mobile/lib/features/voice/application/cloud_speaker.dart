@@ -19,26 +19,22 @@ abstract class SpeechPlayer {
   Future<void> dispose();
 }
 
-/// audioplayers, set up like the phone's voice: on iPhone it shares the
-/// play-and-record session with the recogniser and comes out of the
-/// loudspeaker (or Bluetooth), not the earpiece.
+/// audioplayers, set up like the phone's voice: plain playback, so replies
+/// follow the media volume and reach AirPods over A2DP (play-and-record put
+/// them on the headset's call profile, at call volume).
 class AudioSpeechPlayer implements SpeechPlayer {
-  AudioSpeechPlayer() : _player = AudioPlayer();
-
-  final AudioPlayer _player;
+  /// Made on first use, so a voice session that never plays cloud audio
+  /// doesn't start the audio plugin.
+  AudioPlayer? _instance;
+  AudioPlayer get _player => _instance ??= AudioPlayer();
+  Completer<void>? _playing;
 
   static final _context = AudioContext(
     iOS: AudioContextIOS(
-      category: AVAudioSessionCategory.playAndRecord,
-      options: const {
-        AVAudioSessionOptions.defaultToSpeaker,
-        AVAudioSessionOptions.allowBluetooth,
-        AVAudioSessionOptions.allowBluetoothA2DP,
-      },
+      options: const {AVAudioSessionOptions.duckOthers},
     ),
     android: const AudioContextAndroid(
       contentType: AndroidContentType.speech,
-      usageType: AndroidUsageType.assistant,
       audioFocus: AndroidAudioFocus.gainTransientMayDuck,
     ),
   );
@@ -47,21 +43,38 @@ class AudioSpeechPlayer implements SpeechPlayer {
   Future<void> play(String path) async {
     // Set each time: listening switches the session category in between.
     await _player.setAudioContext(_context);
-    final done = _player.onPlayerComplete.first;
-    await _player.play(DeviceFileSource(path, mimeType: 'audio/mpeg'));
-    // A stop() also ends the wait (see [stop]); the timeout is a backstop
-    // for a player that never reports completion.
-    await done.timeout(const Duration(seconds: 60), onTimeout: () {});
+    final playing = _playing = Completer<void>();
+    final done = _player.onPlayerComplete.listen((_) {
+      if (!playing.isCompleted) {
+        playing.complete();
+      }
+    });
+    try {
+      await _player.play(DeviceFileSource(path, mimeType: 'audio/mpeg'));
+      // stop() also ends the wait; the timeout is a backstop for a player
+      // that never reports completion.
+      await playing.future.timeout(
+        const Duration(seconds: 60),
+        onTimeout: () {},
+      );
+    } finally {
+      await done.cancel();
+    }
   }
 
   @override
   Future<void> stop() async {
-    await _player.stop();
+    final playing = _playing;
+    if (playing != null && !playing.isCompleted) {
+      playing.complete();
+    }
+    await _instance?.stop();
   }
 
   @override
   Future<void> dispose() async {
-    await _player.dispose();
+    await stop();
+    await _instance?.dispose();
   }
 }
 
