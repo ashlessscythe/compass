@@ -107,6 +107,15 @@ export default function PrivacyPage() {
             understanding to stop this entirely.
           </p>
           <p>
+            If you pick a cloud voice (Settings › Voice › Voice) with &quot;Keep voice on this
+            phone&quot; off, the text of each spoken reply from Compass (for example &quot;Got
+            it. The black case has seven pieces.&quot;) is sent to our voice service on
+            Cloudflare Workers AI, which uses Deepgram&apos;s Aura model, and the audio is sent
+            back. Your own voice is never sent. Short replies are cached, keyed by a one-way
+            hash of their text, so common ones play instantly. Pick a voice under &quot;On this
+            phone&quot; to stop this.
+          </p>
+          <p>
             If you turn on Share voice stats, the app sends counts and timings every few hours
             (how often the rules missed, which model answered, how long it took). These never
             include what you said or what you own.

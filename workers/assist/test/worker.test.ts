@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { extractJson, sanitizeCommand } from "../src/command.ts";
-import { checkWindows, readLimits, userWindows, type WindowState } from "../src/limits.ts";
+import { checkWindows, readLimits, speechWindows, userWindows, type WindowState } from "../src/limits.ts";
 import { readContext, userPrompt } from "../src/prompt.ts";
-import { addCall, addReport, emptyDay, summarize } from "../src/stats.ts";
+import { addCall, addReport, addSpeech, emptyDay, summarize } from "../src/stats.ts";
 import { hashId, signSession, verifySession } from "../src/token.ts";
 
 const allowed = { itemIds: new Set(["a1"]), fieldKeys: new Set(["jewelry.metal"]) };
@@ -125,4 +125,29 @@ test("stats summarize cost and rates", () => {
   assert.equal(s.app.onDeviceShare, 0.333);
   assert.equal(s.limitedRate, 0.2);
   assert.equal(s.app.reports, 1);
+});
+
+test("speech windows count characters, not calls", () => {
+  const limits = readLimits({});
+  const windows = speechWindows("free", limits);
+  const state = new Map<string, WindowState>();
+  const t = Date.UTC(2026, 11, 14, 12, 0, 0);
+  assert.equal(checkWindows(windows, state, t, 1_000).ok, true);
+  const tooMuch = checkWindows(windows, state, t, 1_000);
+  assert.equal(tooMuch.ok, false, "1,200 chars a minute for free");
+  assert.equal(tooMuch.blockedBy, "speech-minute");
+  assert.equal(state.get("speech-day")!.count, 1_000);
+  assert.ok(speechWindows("pro", limits)[1].limit > windows[1].limit);
+});
+
+test("speech stats skip cached replies in cost", () => {
+  const day = emptyDay("2026-12-14");
+  addSpeech(day, { chars: 100, cached: false, error: false, latencyMs: 300, tier: "free" });
+  addSpeech(day, { chars: 40, cached: true, error: false, latencyMs: 5, tier: "free" });
+  addSpeech(day, { chars: 50, cached: false, error: true, latencyMs: 200, tier: "pro" });
+  const s = summarize([day], { inputPerM: 0.05, outputPerM: 0.3, speechPerK: 0.03 }).speech;
+  assert.equal(s.calls, 3);
+  assert.equal(s.cacheHitRate, 0.333);
+  assert.equal(s.chars, 100);
+  assert.ok(Math.abs(s.costUsd - 0.003) < 1e-9);
 });

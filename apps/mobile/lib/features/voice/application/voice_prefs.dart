@@ -118,3 +118,37 @@ class VoiceNewerEngineController extends Notifier<bool> {
     await prefs.setBool(_newerEngineKey, value);
   }
 }
+
+const _cloudVoiceKey = 'voice.cloud_voice';
+
+/// Settings › Voice › Voice › Cloud voices: the Aura voice replies are
+/// spoken in, by id (see cloud_voices.dart). Null (the default) keeps the
+/// phone's own voice. Only used while "Keep voice on this phone" is off;
+/// the phone's voice still speaks when offline or over the allowance.
+final voiceCloudVoiceProvider =
+    NotifierProvider<VoiceCloudVoiceController, String?>(
+      VoiceCloudVoiceController.new,
+    );
+
+class VoiceCloudVoiceController extends Notifier<String?> {
+  @override
+  String? build() {
+    _load();
+    return null;
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    state = prefs.getString(_cloudVoiceKey);
+  }
+
+  Future<void> setCloudVoice(String? value) async {
+    state = value;
+    final prefs = await SharedPreferences.getInstance();
+    if (value == null) {
+      await prefs.remove(_cloudVoiceKey);
+    } else {
+      await prefs.setString(_cloudVoiceKey, value);
+    }
+  }
+}

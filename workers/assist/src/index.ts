@@ -4,7 +4,9 @@
  *
  * POST /v1/session    install id (+ RevenueCat id) -> short-lived token + tier
  * POST /v1/interpret  token + sentence + context -> command (rate limited)
- * GET  /v1/quota      token -> calls left today
+ * GET  /v1/quota      token -> calls and speech characters left today
+ * POST /v1/speak      token + text + voice -> MP3 in a cloud voice (Aura-2)
+ * GET  /v1/voices     the cloud voices on offer
  * POST /v1/report     token + counts-only app stats (opt-in in the app)
  * GET  /v1/stats      admin token -> daily numbers (fallback rate, cost, latency)
  *
@@ -14,7 +16,7 @@
 import { COMMAND_SCHEMA, extractJson, sanitizeCommand } from "./command.ts";
 import { Global, Limiter } from "./objects.ts";
 import { readContext, SYSTEM_PROMPT, userPrompt } from "./prompt.ts";
-import { readLimits, userWindows, type Tier, type Window } from "./limits.ts";
+import { readLimits, speechWindows, userWindows, type Tier, type Window } from "./limits.ts";
 import { summarize } from "./stats.ts";
 import { hashId, signSession, verifySession, type SessionPayload } from "./token.ts";
 
@@ -39,6 +41,21 @@ interface ModelResult {
   choices?: { message?: { content?: unknown } }[];
   usage?: { prompt_tokens?: number; completion_tokens?: number };
 }
+
+/** Cloud voices offered in the app (Deepgram Aura-2 speakers). */
+export const VOICES = [
+  { id: "thalia", name: "Thalia", description: "Clear, upbeat" },
+  { id: "andromeda", name: "Andromeda", description: "Warm, casual" },
+  { id: "helena", name: "Helena", description: "Calm, friendly" },
+  { id: "apollo", name: "Apollo", description: "Relaxed, confident" },
+  { id: "arcas", name: "Arcas", description: "Smooth, natural" },
+  { id: "aries", name: "Aries", description: "Warm, energetic" },
+] as const;
+
+const SPEECH_MODEL = "@cf/deepgram/aura-2-en";
+const MAX_SPEECH_CHARS = 600;
+/** Replies up to this long are cached at the edge, shared by everyone. */
+const CACHE_SPEECH_CHARS = 160;
 
 const DEFAULT_MODEL = "@cf/qwen/qwen3-30b-a3b-fp8";
 const SESSION_HOURS = 12;
@@ -68,6 +85,8 @@ async function route(request: Request, url: URL, env: Env, ctx: ExecutionContext
   if (request.method === "POST" && path === "/v1/session") return session(request, env, ctx);
   if (request.method === "POST" && path === "/v1/interpret") return interpret(request, env, ctx);
   if (request.method === "GET" && path === "/v1/quota") return quota(request, env);
+  if (request.method === "POST" && path === "/v1/speak") return speak(request, env, ctx);
+  if (request.method === "GET" && path === "/v1/voices") return json({ voices: VOICES });
   if (request.method === "POST" && path === "/v1/report") return report(request, env);
   if (request.method === "GET" && path === "/v1/stats") return stats(request, url, env);
   return json({ error: "not_found" }, 404);
@@ -107,12 +126,15 @@ async function session(request: Request, env: Env, ctx: ExecutionContext): Promi
   };
   const windows = userWindows(tier, limits);
   const left = await limiter(env, `u:${payload.sub}`).peek(windows);
+  const sWindows = speechWindows(tier, limits);
+  const sLeft = await limiter(env, `s:${payload.sub}`).peek(sWindows);
   ctx.waitUntil(global(env).session());
   return json({
     token: await signSession(payload, env.TOKEN_SECRET),
     tier,
     expiresAt: new Date(payload.exp * 1000).toISOString(),
     quota: quotaBody(windows, left),
+    speechQuota: quotaBody(sWindows, sLeft),
   });
 }
 
@@ -231,14 +253,116 @@ async function interpret(request: Request, env: Env, ctx: ExecutionContext): Pro
   });
 }
 
+// -------------------------------------------------------------------- speak
+
+/**
+ * Speaks a reply in a cloud voice: MP3 back. Short replies ("Of what?") are
+ * cached at the edge for everyone, so they're instant and cost nothing;
+ * everything else spends characters from the person's daily allowance.
+ */
+async function speak(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const who = await authed(request, env);
+  if (!who) return json({ error: "unauthorized" }, 401);
+  const body = (await readJson(request)) as Record<string, unknown> | null;
+  const text = typeof body?.text === "string" ? body.text.replace(/\s+/g, " ").trim() : "";
+  const voice = VOICES.find((v) => v.id === body?.voice)?.id;
+  if (!text || !voice) return json({ error: "bad_request" }, 400);
+  if (text.length > MAX_SPEECH_CHARS) return json({ error: "too_long" }, 413);
+
+  const g = global(env);
+  const cache = (globalThis as unknown as { caches?: { default?: EdgeCache } }).caches?.default;
+  const cacheKey = new Request(
+    `https://assist.getcompass.space/cache/speak/v1/${voice}/${await hashId(text)}`,
+  );
+  if (cache && text.length <= CACHE_SPEECH_CHARS) {
+    const hit = await cache.match(cacheKey);
+    if (hit) {
+      ctx.waitUntil(g.speech({ chars: text.length, cached: true, error: false, latencyMs: 0, tier: who.tier }));
+      return new Response(hit.body, {
+        headers: { "Content-Type": "audio/mpeg", "X-Compass-Cache": "hit", "Cache-Control": "no-store" },
+      });
+    }
+  }
+
+  const limits = readLimits(env);
+  const windows = speechWindows(who.tier, limits);
+  const mine = await limiter(env, `s:${who.sub}`).hit(windows, text.length);
+  if (!mine.ok) {
+    ctx.waitUntil(g.limited(mine.blockedBy ?? "speech"));
+    return limitedResponse(
+      mine.blockedBy === "speech-day" ? "daily_quota" : "rate",
+      mine.retryAfterSeconds ?? 60,
+      windows,
+      mine,
+    );
+  }
+  const ip = await limiter(env, `ip:${clientIp(request)}`).hit(
+    [{ name: "speech-chars-day", limit: limits.speechCharsPerIpPerDay, seconds: 86_400 }],
+    text.length,
+  );
+  if (!ip.ok) {
+    ctx.waitUntil(g.limited("speech-ip"));
+    return limitedResponse("ip", ip.retryAfterSeconds ?? 3600);
+  }
+  const admitted = await g.admitSpeech(text.length, limits.globalSpeechCharsPerDay);
+  if (!admitted.ok) return limitedResponse("busy", admitted.retryAfterSeconds);
+
+  const started = Date.now();
+  let audio: ArrayBuffer;
+  try {
+    const result = await withTimeout(
+      env.AI.run(SPEECH_MODEL, { text, speaker: voice, encoding: "mp3" }),
+      AI_TIMEOUT_MS,
+    );
+    audio = await new Response(result as BodyInit).arrayBuffer();
+    if (audio.byteLength < 100) throw new Error("empty audio");
+  } catch (error) {
+    console.error("assist speech error", error instanceof Error ? error.message : "unknown");
+    ctx.waitUntil(g.speech({ chars: text.length, cached: false, error: true, latencyMs: Date.now() - started, tier: who.tier }));
+    return json({ error: "speech_unavailable" }, 503);
+  }
+  const latencyMs = Date.now() - started;
+  ctx.waitUntil(g.speech({ chars: text.length, cached: false, error: false, latencyMs, tier: who.tier }));
+  if (cache && text.length <= CACHE_SPEECH_CHARS) {
+    ctx.waitUntil(
+      cache.put(
+        cacheKey,
+        new Response(audio.slice(0), {
+          headers: { "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=2592000" },
+        }),
+      ),
+    );
+  }
+  return new Response(audio, {
+    headers: {
+      "Content-Type": "audio/mpeg",
+      "Cache-Control": "no-store",
+      "X-Compass-Cache": "miss",
+      "X-Compass-Speech-Remaining": String(mine.remaining),
+    },
+  });
+}
+
+interface EdgeCache {
+  match(request: Request): Promise<Response | undefined>;
+  put(request: Request, response: Response): Promise<void>;
+}
+
 // ------------------------------------------------------------ quota, report
 
 async function quota(request: Request, env: Env): Promise<Response> {
   const who = await authed(request, env);
   if (!who) return json({ error: "unauthorized" }, 401);
-  const windows = userWindows(who.tier, readLimits(env));
+  const limits = readLimits(env);
+  const windows = userWindows(who.tier, limits);
   const left = await limiter(env, `u:${who.sub}`).peek(windows);
-  return json({ tier: who.tier, quota: quotaBody(windows, left) });
+  const sWindows = speechWindows(who.tier, limits);
+  const sLeft = await limiter(env, `s:${who.sub}`).peek(sWindows);
+  return json({
+    tier: who.tier,
+    quota: quotaBody(windows, left),
+    speechQuota: quotaBody(sWindows, sLeft),
+  });
 }
 
 async function report(request: Request, env: Env): Promise<Response> {
@@ -265,6 +389,7 @@ async function stats(request: Request, url: URL, env: Env): Promise<Response> {
   const prices = {
     inputPerM: Number(env.PRICE_INPUT_PER_M ?? 0.051),
     outputPerM: Number(env.PRICE_OUTPUT_PER_M ?? 0.335),
+    speechPerK: Number(env.PRICE_SPEECH_PER_K ?? 0.03),
   };
   return json({
     model: env.MODEL || DEFAULT_MODEL,
