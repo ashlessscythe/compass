@@ -5,16 +5,23 @@ import 'package:compass/core/domain/entities/location.dart';
 import 'package:compass/core/errors/failures.dart';
 import 'package:compass/core/utils/result.dart';
 import 'package:compass/features/assets/application/asset_service.dart';
+import 'package:compass/features/assist/application/assist_providers.dart';
+import 'package:compass/features/assist/application/assist_service.dart';
+import 'package:compass/features/assist/domain/assist_command.dart';
+import 'package:compass/features/assist/domain/assist_details.dart';
+import 'package:compass/features/assist/domain/assist_request.dart';
 import 'package:compass/features/catalog/application/catalog_prefs.dart';
 import 'package:compass/features/catalog/application/catalog_providers.dart';
 import 'package:compass/features/containers/application/container_service.dart';
 import 'package:compass/features/domains/application/domain_pack_registry.dart';
+import 'package:compass/features/domains/application/module_scope.dart';
 import 'package:compass/features/domains/domain/domain_pack.dart';
 import 'package:compass/features/locations/application/location_service.dart';
 import 'package:compass/features/quick_add/application/quick_add_service.dart';
 import 'package:compass/features/quick_add/domain/quick_add_parser.dart';
 import 'package:compass/features/quick_add/domain/quick_add_resolver.dart';
 import 'package:compass/features/quick_add/domain/quick_add_suggestions.dart';
+import 'package:compass/features/voice/domain/voice_world.dart';
 import 'package:compass/features/voice/presentation/voice_mode_page.dart';
 import 'package:compass/routing/routes.dart';
 import 'package:compass/theme/app_spacing.dart';
@@ -181,7 +188,12 @@ class QuickAddSheet extends HookConsumerWidget {
     final busy = useState(false);
     // Where the user tapped to put things, overriding the page.
     final picked = useState<QuickAddNode?>(null);
+    // Smart fill: details the model heard, saved after the add.
+    final smartBusy = useState(false);
+    final smartDetails = useState<AssistDetails?>(null);
     useListenable(controller);
+    final smartRoute =
+        ref.watch(assistRouteProvider).valueOrNull ?? AssistRoute.none;
 
     final locations =
         ref.watch(locationsListProvider).valueOrNull ?? const <Location>[];
@@ -270,13 +282,99 @@ class QuickAddSheet extends HookConsumerWidget {
                   .firstOrNull
                   ?.name);
 
-    void setText(String value) {
+    void setText(String value, {AssistDetails? details}) {
       controller.value = TextEditingValue(
         text: value,
         selection: TextSelection.collapsed(offset: value.length),
       );
       pins.value = const {};
+      smartDetails.value = details;
       focusNode.requestFocus();
+    }
+
+    final words = controller.text.trim().isEmpty
+        ? 0
+        : controller.text.trim().split(RegExp(r'\s+')).length;
+    // Offered for long, rambling text, or when the rules can't plan it.
+    final offerSmart =
+        smartRoute != AssistRoute.none &&
+        smartDetails.value == null &&
+        words >= 3 &&
+        (words >= 7 ||
+            plan == null ||
+            (plan.problem != null && !plan.needsWhere));
+
+    Future<void> smartFill() async {
+      if (smartBusy.value) {
+        return;
+      }
+      smartBusy.value = true;
+      final world = VoiceWorld(
+        locations: locations,
+        containers: containers,
+        assets: filterAssetsForModule(
+          allAssets,
+          activePack,
+          activeModuleId: moduleId,
+        ),
+        pack: activePack,
+      );
+      final scopeNode = effectiveScope.containerId != null
+          ? world.nodeFor(
+              QuickAddNodeKind.container,
+              effectiveScope.containerId!,
+            )
+          : effectiveScope.locationId != null
+          ? world.nodeFor(QuickAddNodeKind.place, effectiveScope.locationId!)
+          : null;
+      final result = await ref
+          .read(assistServiceProvider)
+          .interpret(
+            AssistRequest.fromWorld(
+              world,
+              controller.text,
+              mode: AssistMode.quickAdd,
+              focus: scopeNode,
+            ),
+          );
+      if (!context.mounted) {
+        return;
+      }
+      smartBusy.value = false;
+      final command = result.command;
+      final sentence = command.addSentence;
+      final limit = result.limit;
+      if (limit != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              limit.daily
+                  ? 'Today’s smart fills are used up'
+                        '${limit.perDay == null ? '' : ' (${limit.perDay} a day)'}'
+                        '.${limit.pro ? '' : ' Pro gets more.'}'
+                  : 'Too many smart fills at once. Try again in a minute.',
+            ),
+          ),
+        );
+        return;
+      }
+      if (sentence == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Couldn’t work that out. Try “add my ring to the black case”.',
+            ),
+          ),
+        );
+        return;
+      }
+      setText(
+        sentence,
+        details:
+            command.items.length == 1 && command.itemKind == AssistItemKind.item
+            ? assistDetailsOf(command)
+            : null,
+      );
     }
 
     Future<void> submit() async {
@@ -320,6 +418,15 @@ class QuickAddSheet extends HookConsumerWidget {
       if (outcome == null) {
         showFailureSnackBar(context, result.failureOrNull!.message);
         return;
+      }
+      final details = smartDetails.value;
+      if (details != null && outcome.assets.length == 1) {
+        await ref
+            .read(assetServiceProvider)
+            .editAsset(
+              id: outcome.assets.single.id,
+              change: (a) => applyAssistDetails(a, details, pack).item,
+            );
       }
       matchNewItemsInBackground(ref, outcome, pack);
       if (!context.mounted) {
@@ -409,6 +516,10 @@ class QuickAddSheet extends HookConsumerWidget {
                 if (pins.value.isNotEmpty) {
                   pins.value = const {};
                 }
+                // Typing over a smart fill drops the details it heard.
+                if (smartDetails.value != null) {
+                  smartDetails.value = null;
+                }
               },
               onSubmitted: (_) => submit(),
             ),
@@ -418,6 +529,35 @@ class QuickAddSheet extends HookConsumerWidget {
               'for you, after you confirm.',
               style: theme.textTheme.bodySmall,
             ),
+            if (offerSmart || smartBusy.value) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: const Key('quick_add_smart_fill'),
+                  onPressed: smartBusy.value ? null : smartFill,
+                  icon: smartBusy.value
+                      ? const SizedBox.square(
+                          dimension: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.auto_awesome, size: 18),
+                  label: Text(
+                    smartRoute == AssistRoute.onDevice
+                        ? 'Smart fill (on this phone)'
+                        : 'Smart fill',
+                  ),
+                ),
+              ),
+            ],
+            if (smartDetails.value case final details?) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                'Also saves ${assistDetailsPhrase(details, activePack)}.',
+                key: const Key('quick_add_smart_details'),
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
             if (chips.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.md),
               Wrap(

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:compass/core/constants/sync_build_config.dart';
+import 'package:compass/features/assist/presentation/assist_settings_section.dart';
 import 'package:compass/features/entitlements/application/entitlement_providers.dart';
 import 'package:compass/features/entitlements/domain/compass_feature.dart';
 import 'package:compass/features/entitlements/presentation/unlock_sheet.dart';
@@ -62,18 +63,23 @@ class SettingsPage extends ConsumerWidget {
           GroupedSection(
             title: 'Voice',
             footer: ref.watch(voiceOnDeviceOnlyProvider)
-                ? 'Speech is recognised on this phone only. Phones without '
-                      'an on-device model for their language, and Android, '
-                      'type instead.'
+                ? 'Speech is recognised on this phone only, and smart '
+                      'understanding uses only Apple Intelligence on this '
+                      'phone. Phones without an on-device speech model for '
+                      'their language, and Android, type instead.'
                 : 'Your phone’s speech service may send your audio to Apple '
-                      '(or Google on Android) to turn it into text. What you '
-                      'ask is still understood on the phone.',
+                      '(or Google on Android) to turn it into text. When the '
+                      'rules can’t follow a sentence and this phone has no '
+                      'Apple Intelligence, the sentence and the names of your '
+                      'places and things go to Compass’s cloud model.',
             children: [
               SwitchListTile(
                 key: const Key('voice_on_device_only'),
                 secondary: const Icon(Icons.mic_none),
                 title: const Text('Keep voice on this phone'),
-                subtitle: const Text('On-device speech recognition only'),
+                subtitle: const Text(
+                  'Speech and smart understanding stay on this phone',
+                ),
                 value: ref.watch(voiceOnDeviceOnlyProvider),
                 onChanged: (value) => ref
                     .read(voiceOnDeviceOnlyProvider.notifier)
@@ -134,6 +140,7 @@ class SettingsPage extends ConsumerWidget {
                 ),
             ],
           ),
+          const AssistSettingsSection(),
           GroupedSection(
             title: 'Sync',
             footer: isDevSyncBuild

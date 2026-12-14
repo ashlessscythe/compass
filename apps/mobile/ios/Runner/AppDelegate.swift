@@ -18,6 +18,7 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "CompassSpeechAnalyzer") {
       speechAnalyzerChannel = SpeechAnalyzerChannel(messenger: registrar.messenger())
     }
+    OnDeviceLanguageModelChannel.register(with: engineBridge.pluginRegistry)
   }
 
   /// iOS 26's newer speech engine for voice mode (Settings › Voice).

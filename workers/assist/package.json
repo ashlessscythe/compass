@@ -1,0 +1,11 @@
+{
+  "name": "compass-assist-worker",
+  "private": true,
+  "description": "Smart fallback for Compass voice and quick add (Cloudflare Worker + Workers AI). Not part of the pnpm workspace.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "build": "npx --yes esbuild@0.25.10 src/index.ts --bundle --format=esm --platform=neutral --external:cloudflare:workers --outfile=dist/index.js",
+    "deploy": "npx --yes wrangler@4 deploy"
+  }
+}

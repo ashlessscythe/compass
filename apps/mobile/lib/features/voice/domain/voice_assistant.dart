@@ -1,6 +1,10 @@
 import 'package:compass/core/domain/entities/asset.dart';
 import 'package:compass/core/errors/failures.dart';
 import 'package:compass/core/utils/result.dart';
+import 'package:compass/features/assist/domain/assist_command.dart';
+import 'package:compass/features/assist/domain/assist_details.dart';
+import 'package:compass/features/assist/domain/assist_fallback.dart';
+import 'package:compass/features/assist/domain/assist_request.dart';
 import 'package:compass/features/quick_add/application/quick_add_service.dart';
 import 'package:compass/features/quick_add/domain/quick_add_parser.dart';
 import 'package:compass/features/quick_add/domain/quick_add_resolver.dart';
@@ -47,7 +51,12 @@ class VoiceAssistant {
     this.focus,
     this.style = VoiceStyle.normal,
     this.editing,
+    this.fallback,
   });
+
+  /// Smart understanding: asked only when the rules can't read a turn.
+  /// Null turns it off.
+  final AssistFallback? fallback;
 
   /// Opened from an item's page: start on its details.
   final Asset? editing;
@@ -69,6 +78,13 @@ class VoiceAssistant {
   QuickAddNode? focus;
 
   _Pending? _pending;
+
+  /// Details and notes the smart fallback heard with an add ("medium, a
+  /// little tear on the cuff"), saved once the add goes through.
+  AssistDetails? _smartDetails;
+
+  /// "Today's smart help is used up" is said once per session.
+  bool _toldLimit = false;
   String _lastSaid = '';
   int _misses = 0;
 
@@ -142,7 +158,13 @@ class VoiceAssistant {
         break;
       }
     }
+    fallback?.noteTurn(handled: acted);
     if (!acted) {
+      final smart = await _smart(heard);
+      if (smart != null) {
+        _misses = 0;
+        return VoiceReply(_remember(smart));
+      }
       return _miss();
     }
     _misses = 0;
@@ -236,9 +258,14 @@ class VoiceAssistant {
       _pending = null;
     }
 
+    if (intent.isCommand) {
+      _smartDetails = null;
+    }
     switch (intent.kind) {
       case VoiceIntentKind.add:
         return VoiceReply(await _add(intent.text));
+      case VoiceIntentKind.move:
+        return VoiceReply(await _move(intent.subject!, intent.target!));
       case VoiceIntentKind.goTo:
         return VoiceReply(_goTo(intent.subject!));
       case VoiceIntentKind.goBack:
@@ -274,6 +301,7 @@ class VoiceAssistant {
   String _reset() {
     final wasEditing = _pending is _EditPending;
     _pending = null;
+    _smartDetails = null;
     _misses = 0;
     if (wasEditing) {
       return style.pick(
@@ -534,13 +562,19 @@ class VoiceAssistant {
     if (outcome.assets.length == 1) {
       _lastItem = outcome.assets.single;
     }
+    final details = _smartDetails;
+    _smartDetails = null;
+    var also = '';
+    if (details != null && outcome.assets.length == 1) {
+      also = await _saveSmartDetails(outcome.assets.single, details);
+    }
     final summary = outcome.assets.isEmpty
         ? spokenName(outcome.name)
         : summarizeItems(outcome.assets, w.voice);
     return style.pick(
-      'Added. ${sentence(summary)}$where.',
-      slow: 'Okay, I added $summary$where.',
-      fast: 'Added.',
+      'Added. ${sentence(summary)}$where.$also',
+      slow: 'Okay, I added $summary$where.$also',
+      fast: 'Added.$also',
     );
   }
 
@@ -739,6 +773,317 @@ class VoiceAssistant {
       _lastItem = saved;
     }
     return saved;
+  }
+
+  // -------------------------------------------------------------- moving
+
+  /// "Move the ring to the black case": find both, then confirm.
+  Future<String> _move(String subject, String target) async {
+    if (update == null) {
+      return 'I can’t move things from here yet.';
+    }
+    final w = world();
+    if (subject == 'it') {
+      final last = _freshLastItem();
+      if (last == null) {
+        return 'Move what?';
+      }
+      return _moveTo(last, target);
+    }
+    final items = w.findItems(subject, focus: w.refresh(focus));
+    if (items.isEmpty) {
+      return 'I can’t find ${withArticle(subject)}.';
+    }
+    if (items.length > 1) {
+      return _askWhichItem(
+        items,
+        name: subject,
+        onPick: (item) async => _moveTo(item, target),
+      );
+    }
+    return _moveTo(items.single, target);
+  }
+
+  /// Finds where [item] goes ("bin in the garage") and asks to confirm.
+  String _moveTo(Asset item, String target, {bool smart = false}) {
+    final w = world();
+    final nodes = w.findNodes(target, focus: w.refresh(focus));
+    if (nodes.isEmpty) {
+      return 'I can’t find ${withArticle(target)}. Make it first, then '
+          'move things in.';
+    }
+    if (nodes.length > 1) {
+      return _askWhich(
+        nodes,
+        name: target,
+        onPick: (node) async => _confirmMove(item, node, smart: smart),
+      );
+    }
+    return _confirmMove(item, nodes.single, smart: smart);
+  }
+
+  String _confirmMove(Asset item, QuickAddNode node, {bool smart = false}) {
+    final w = world();
+    final chain = w.chainOfAsset(item);
+    final name = spokenName(item.name);
+    if (chain.isNotEmpty && chain.first.key == node.key) {
+      return 'The $name is already in the ${spokenName(node.name)}.';
+    }
+    final where = spokenWhere([node, ...w.chainOf(node)]);
+    final question = smart
+        ? style.pick(
+            'I think you mean: move the $name to $where. Okay?',
+            fast: 'Move the $name to $where?',
+          )
+        : style.pick(
+            'Move the $name to $where?',
+            slow: 'Just to check: move the $name to $where?',
+          );
+    _pending = _ConfirmPending(
+      question: question,
+      onYes: () async {
+        if (smart) {
+          fallback?.noteConfirm(yes: true);
+        }
+        final now = DateTime.now().toUtc();
+        final result = await update!(
+          item.id,
+          (a) => node.kind == QuickAddNodeKind.container
+              ? a.copyWith(
+                  containerId: node.id,
+                  locationId: null,
+                  updatedAt: now,
+                )
+              : a.copyWith(
+                  locationId: node.id,
+                  containerId: null,
+                  updatedAt: now,
+                ),
+        );
+        final moved = result.valueOrNull;
+        if (moved == null) {
+          return 'Sorry, that didn’t work: ${result.failureOrNull?.message}.';
+        }
+        _lastItem = moved;
+        return style.pick(
+          'Moved. The $name is in $where.',
+          slow: 'Done. The $name is in $where now.',
+          fast: 'Moved.',
+        );
+      },
+      onNo: smart ? () => fallback?.noteConfirm(yes: false) : null,
+    );
+    return question;
+  }
+
+  // ------------------------------------------------------ smart fallback
+
+  /// When no rule read a turn: ask the language model, if there is one
+  /// and the turn sounds like it was meant for us. Null means stay quiet
+  /// (side-talk, nothing understood, or no model).
+  Future<String?> _smart(String heard) async {
+    final f = fallback;
+    // An open question keeps its own side-talk rules.
+    if (f == null || _pending != null) {
+      return null;
+    }
+    final w = world();
+    if (!assistWorthAsking(heard, w)) {
+      f.noteGated();
+      return null;
+    }
+    final result = await f.interpret(
+      AssistRequest.fromWorld(w, heard, focus: focus),
+    );
+    final limit = result.limit;
+    if (limit != null) {
+      if (!limit.daily || _toldLimit) {
+        return null;
+      }
+      _toldLimit = true;
+      final more = limit.pro ? '' : ' Pro gets more.';
+      return style.pick(
+        'I didn’t follow that, and today’s smart help is used up.$more',
+        fast: 'Didn’t follow. Smart help used up today.',
+      );
+    }
+    final c = result.command;
+    if (c.isNone || c.confidence < 0.5) {
+      return null;
+    }
+    return _runSmart(c);
+  }
+
+  Asset? _smartItem(AssistCommand c) {
+    final id = c.subjectId;
+    if (id == null) {
+      return null;
+    }
+    return world().assets.where((a) => a.id == id).firstOrNull;
+  }
+
+  /// Runs a model's command through the same paths the rules use. Reads
+  /// run straight away; anything that changes the inventory is confirmed.
+  Future<String?> _runSmart(AssistCommand c) async {
+    final item = _smartItem(c);
+    final subject = c.subject;
+    final target = c.target.join(' in ');
+    switch (c.kind) {
+      case AssistKind.add:
+        return _smartAdd(c);
+      case AssistKind.move:
+        if (target.isEmpty || update == null) {
+          return null;
+        }
+        if (item != null) {
+          return _moveTo(item, target, smart: true);
+        }
+        if (subject == null) {
+          return null;
+        }
+        final w = world();
+        final items = w.findItems(subject, focus: w.refresh(focus));
+        if (items.isEmpty) {
+          return 'I can’t find ${withArticle(subject)}.';
+        }
+        if (items.length > 1) {
+          return _askWhichItem(
+            items,
+            name: subject,
+            onPick: (picked) async => _moveTo(picked, target, smart: true),
+          );
+        }
+        return _moveTo(items.single, target, smart: true);
+      case AssistKind.setDetails:
+        final thing =
+            item ??
+            (subject == null ? null : world().findItems(subject).singleOrNull);
+        if (thing == null || update == null) {
+          return null;
+        }
+        return _smartSetDetails(thing, c);
+      case AssistKind.goTo:
+        return subject == null ? null : _goTo(subject);
+      case AssistKind.look:
+        return _look(world().refresh(focus));
+      case AssistKind.whereAmI:
+        return _whereAmI();
+      case AssistKind.whatsIn:
+        return subject == null ? null : _whatsIn(subject);
+      case AssistKind.describe:
+        if (item != null) {
+          return _say(item);
+        }
+        return subject == null ? null : _describe(subject);
+      case AssistKind.whereIs:
+        if (item != null) {
+          _lastItem = item;
+          final chain = world().chainOfAsset(item);
+          final name = spokenName(item.name);
+          return chain.isEmpty
+              ? '${sentence(name)} isn’t put anywhere.'
+              : '${sentence(name)} is in ${spokenWhere(chain)}.';
+        }
+        return subject == null ? null : _whereIs(subject);
+      case AssistKind.editDetails:
+        if (item != null && update != null) {
+          return _beginEdit(item);
+        }
+        return subject == null ? null : _startEdit(subject);
+      case AssistKind.help:
+        return _help();
+      case AssistKind.none:
+        return null;
+    }
+  }
+
+  Future<String?> _smartAdd(AssistCommand c) async {
+    final text = c.addSentence;
+    final parsed = text == null ? null : parseQuickAdd(text);
+    if (parsed == null) {
+      return null;
+    }
+    final command = spreadSpokenNoun(parsed);
+    final details = c.items.length == 1 && c.itemKind == AssistItemKind.item
+        ? assistDetailsOf(c)
+        : null;
+    final what = joinSpoken([
+      for (final i in c.items)
+        i.quantity > 1
+            ? '${i.quantity} ${pluralName(i.name)}'
+            : RegExp(r'[^s]s$').hasMatch(i.name)
+            // "gold hoop earrings", not "a gold hoop earrings".
+            ? spokenName(i.name)
+            : withArticle(spokenName(i.name)),
+    ]);
+    final where = c.target.isEmpty
+        ? ''
+        : ' to ${c.target.map((t) => 'the ${spokenName(t)}').join(' in ')}';
+    final extras = details == null ? '' : ', ${_detailsPhrase(details)}';
+    final verb = c.itemKind == AssistItemKind.item ? 'add' : 'make';
+    final question = style.pick(
+      'I think you mean: $verb $what$where$extras. Okay?',
+      fast: '${sentence(verb)} $what$where$extras?',
+    );
+    _pending = _ConfirmPending(
+      question: question,
+      onYes: () {
+        fallback?.noteConfirm(yes: true);
+        _pending = null;
+        _smartDetails = details;
+        return _advanceAdd(command, const {});
+      },
+      onNo: () => fallback?.noteConfirm(yes: false),
+    );
+    return question;
+  }
+
+  /// "with size M and a note", from what the model heard.
+  String _detailsPhrase(AssistDetails d) =>
+      'with ${assistDetailsPhrase(d, world().pack)}';
+
+  String _smartSetDetails(Asset item, AssistCommand c) {
+    final details = assistDetailsOf(c);
+    if (details == null) {
+      return _beginEditNow(item);
+    }
+    final name = spokenName(item.name);
+    final question = style.pick(
+      'I think you mean: on the $name, set '
+      '${assistDetailsPhrase(details, world().pack)}. Okay?',
+      fast: 'Set ${assistDetailsPhrase(details, world().pack)} on the $name?',
+    );
+    _pending = _ConfirmPending(
+      question: question,
+      onYes: () async {
+        fallback?.noteConfirm(yes: true);
+        _pending = null;
+        final saved = await _saveSmartDetails(item, details);
+        return saved.isEmpty ? 'Sorry, that didn’t save.' : saved.trim();
+      },
+      onNo: () => fallback?.noteConfirm(yes: false),
+    );
+    return question;
+  }
+
+  /// Saves details the model heard. Says what was saved, or ''.
+  Future<String> _saveSmartDetails(Asset item, AssistDetails d) async {
+    if (update == null) {
+      return '';
+    }
+    final pack = world().pack;
+    var said = const <String>[];
+    final result = await update!(item.id, (a) {
+      final applied = applyAssistDetails(a, d, pack);
+      said = applied.said;
+      return applied.item;
+    });
+    final saved = result.valueOrNull;
+    if (saved == null || said.isEmpty) {
+      return '';
+    }
+    _lastItem = saved;
+    return style.pick(' Saved ${joinSpoken(said)}.', fast: ' Saved.');
   }
 
   // ---------------------------------------------------------- navigating
@@ -1124,10 +1469,11 @@ class _DetailsPending extends _Pending {
 }
 
 class _ConfirmPending extends _Pending {
-  _ConfirmPending({required String question, required this.onYes})
+  _ConfirmPending({required String question, required this.onYes, this.onNo})
     : super(question);
 
   final Future<String> Function() onYes;
+  final void Function()? onNo;
 
   @override
   String get reminder => '$question Say yes or no.';
@@ -1139,6 +1485,7 @@ class _ConfirmPending extends _Pending {
       return null;
     }
     if (!yes) {
+      onNo?.call();
       return 'Okay, I won’t.';
     }
     return onYes();

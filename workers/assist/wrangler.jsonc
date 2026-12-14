@@ -1,0 +1,24 @@
+{
+  "name": "compass-assist",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "routes": [{ "pattern": "assist.getcompass.space", "custom_domain": true }],
+  "ai": { "binding": "AI" },
+  "durable_objects": {
+    "bindings": [
+      { "name": "LIMITER", "class_name": "Limiter" },
+      { "name": "GLOBAL", "class_name": "Global" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Limiter", "Global"] }],
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  "vars": {
+    "MODEL": "@cf/qwen/qwen3-30b-a3b-fp8",
+    "PRICE_INPUT_PER_M": "0.051",
+    "PRICE_OUTPUT_PER_M": "0.335",
+    "ALLOWED_ORIGINS": "https://getcompass.space"
+  }
+  // Secrets (wrangler secret put): TOKEN_SECRET, ADMIN_TOKEN, REVENUECAT_SECRET_KEY (optional; without it everyone gets the free quota).
+  // Limits can be overridden with vars like LIMIT_FREE_PER_DAY, LIMIT_PRO_PER_DAY, LIMIT_GLOBAL_PER_DAY (see src/limits.ts).
+}
