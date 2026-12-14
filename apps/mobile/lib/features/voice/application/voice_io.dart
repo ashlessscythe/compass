@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:compass/features/voice/application/apple_speech_analyzer.dart';
 import 'package:compass/features/voice/application/voice_prefs.dart';
+import 'package:compass/features/voice/application/voice_voices.dart';
 import 'package:compass/features/voice/domain/voice_style.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -37,10 +39,13 @@ abstract class VoiceIO {
 
   /// Listens for one utterance. [onHeard] gets partial and final results;
   /// [onEnd] fires when the recogniser stops without a final result
-  /// (silence, timeout or an error).
+  /// (silence, timeout or an error). [hints] are words to expect (your
+  /// place, container and item names, the pack's terms), which make the
+  /// recogniser likelier to hear them right.
   Future<void> listen({
     required void Function(VoiceHeard heard) onHeard,
     required void Function() onEnd,
+    List<String> hints = const [],
   });
 
   Future<void> stopListening();
@@ -62,13 +67,29 @@ abstract class VoiceIO {
 /// gets typing instead. Turned off in Settings, the speech service may use
 /// its servers (Apple's, or Google's on Android).
 class PlatformVoiceIO implements VoiceIO {
-  PlatformVoiceIO({this.onDeviceOnly = true, this.style = VoiceStyle.normal});
+  PlatformVoiceIO({
+    this.onDeviceOnly = true,
+    this.style = VoiceStyle.normal,
+    this.voiceId,
+    this.newerEngine = false,
+  });
 
   @override
   final bool onDeviceOnly;
 
   /// Sets the speaking rate and how long a pause ends a turn.
   final VoiceStyle style;
+
+  /// The voice picked in Settings › Voice; null picks the best installed.
+  final String? voiceId;
+
+  /// Listen with iOS 26's SpeechTranscriber where the phone has it
+  /// (Settings › Voice › Newer speech engine).
+  final bool newerEngine;
+
+  /// Set when [newerEngine] is on and the phone can run it; null means the
+  /// classic recogniser.
+  AppleSpeechAnalyzer? _analyzer;
 
   final _speech = SpeechToText();
   final _tts = FlutterTts();
@@ -124,6 +145,12 @@ class PlatformVoiceIO implements VoiceIO {
       await _tts.awaitSpeakCompletion(true);
       await _tts.setVolume(1);
       await _tts.setSpeechRate(style.speechRate);
+      await _useBestVoice();
+      if (newerEngine &&
+          await AppleSpeechAnalyzer.isAvailable() &&
+          await AppleSpeechAnalyzer.prepare()) {
+        _analyzer = AppleSpeechAnalyzer();
+      }
       if (defaultTargetPlatform == TargetPlatform.iOS) {
         // The session is handed back and forth with the recogniser, so
         // the voice re-claims it before each reply (see [speak]).
@@ -133,6 +160,21 @@ class PlatformVoiceIO implements VoiceIO {
       return true;
     } on Object {
       return false;
+    }
+  }
+
+  /// Replies use the voice picked in Settings, or else the best Enhanced or
+  /// Premium voice installed for the phone's language, instead of the
+  /// small default one.
+  Future<void> _useBestVoice() async {
+    try {
+      final voices = parseSystemVoices(await _tts.getVoices);
+      final voice = pickVoice(voices, deviceLocaleTag(), chosenId: voiceId);
+      if (voice != null) {
+        await _tts.setVoice(voice.toTts());
+      }
+    } on Object {
+      // The default voice still works.
     }
   }
 
@@ -156,7 +198,23 @@ class PlatformVoiceIO implements VoiceIO {
   Future<void> listen({
     required void Function(VoiceHeard heard) onHeard,
     required void Function() onEnd,
+    List<String> hints = const [],
   }) async {
+    final analyzer = _analyzer;
+    if (analyzer != null) {
+      try {
+        await analyzer.listen(
+          pauseFor: style.endOfSpeechPause,
+          onWords: (words, {required isFinal}) =>
+              onHeard(VoiceHeard(words, isFinal: isFinal)),
+          onEnd: onEnd,
+        );
+        return;
+      } on Object {
+        // The newer engine wouldn't start: use the classic one from now on.
+        _analyzer = null;
+      }
+    }
     _gotFinal = false;
     _onEnd = onEnd;
     final joiner = TranscriptJoiner();
@@ -185,16 +243,20 @@ class PlatformVoiceIO implements VoiceIO {
         // Short, so replies come quickly; a pause that leaves a sentence
         // hanging ("add a ring and…") keeps listening (VoiceSession).
         pauseFor: style.endOfSpeechPause,
+        // Your own names, so "the jewelry armoire" isn't "jury armour".
+        contextualPhrases: hints.isEmpty ? null : hints,
       ),
     );
   }
 
   @override
-  bool get isListening => _speech.isListening;
+  bool get isListening =>
+      (_analyzer?.isListening ?? false) || _speech.isListening;
 
   @override
   Future<void> stopListening() async {
     _onEnd = null;
+    await _analyzer?.cancel();
     if (_speech.isListening) {
       await _speech.stop();
     }
@@ -206,6 +268,7 @@ class PlatformVoiceIO implements VoiceIO {
     // restores the old audio category and deactivates the shared audio
     // session, sometimes just after the reply started. So make sure it
     // has finished, then take the session back for the loudspeaker.
+    await _analyzer?.cancel();
     if (_speech.isListening) {
       await _speech.stop();
     }
@@ -233,6 +296,7 @@ class PlatformVoiceIO implements VoiceIO {
   Future<void> dispose() async {
     _onEnd = null;
     try {
+      await _analyzer?.cancel();
       await _speech.cancel();
       await _tts.stop();
     } on Object {
@@ -315,6 +379,7 @@ class SilentVoiceIO implements VoiceIO {
   Future<void> listen({
     required void Function(VoiceHeard heard) onHeard,
     required void Function() onEnd,
+    List<String> hints = const [],
   }) async => onEnd();
 
   @override
@@ -338,15 +403,26 @@ final AutoDisposeProvider<VoiceIO> voiceIOProvider =
     Provider.autoDispose<VoiceIO>((ref) {
       final onDeviceOnly = ref.watch(voiceOnDeviceOnlyProvider);
       final style = ref.watch(voiceStyleProvider);
+      final voiceId = ref.watch(voiceVoiceIdProvider);
+      final newerEngine = ref.watch(voiceNewerEngineProvider);
       final VoiceIO io;
       if (kIsWeb) {
         io = SilentVoiceIO(
           'Voice mode can’t listen in a browser. Type instead.',
         );
       } else if (defaultTargetPlatform == TargetPlatform.iOS) {
-        io = PlatformVoiceIO(onDeviceOnly: onDeviceOnly, style: style);
+        io = PlatformVoiceIO(
+          onDeviceOnly: onDeviceOnly,
+          style: style,
+          voiceId: voiceId,
+          newerEngine: newerEngine,
+        );
       } else if (!onDeviceOnly) {
-        io = PlatformVoiceIO(onDeviceOnly: false, style: style);
+        io = PlatformVoiceIO(
+          onDeviceOnly: false,
+          style: style,
+          voiceId: voiceId,
+        );
       } else {
         // Android's recogniser can quietly use Google's servers, so it only
         // listens once the person has said that's fine.
