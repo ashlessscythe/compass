@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:compass/features/voice/application/voice_io.dart';
 import 'package:compass/features/voice/domain/voice_assistant.dart';
 import 'package:compass/features/voice/domain/voice_language.dart';
+import 'package:compass/features/voice/domain/voice_vocabulary.dart';
 import 'package:flutter/foundation.dart';
 
 enum VoicePhase { starting, listening, thinking, speaking, paused, typing }
@@ -91,12 +92,25 @@ class VoiceSession extends ChangeNotifier {
     _listenStarted = DateTime.now();
     _set(VoicePhase.listening);
     try {
-      await io.listen(onHeard: _onHeard, onEnd: _onListenEnd);
+      await io.listen(
+        onHeard: _onHeard,
+        onEnd: _onListenEnd,
+        hints: _hints(),
+      );
     } on Object {
       _set(VoicePhase.paused);
       return;
     }
     _watch();
+  }
+
+  /// Words for the recogniser to expect, from what voice mode can see now.
+  List<String> _hints() {
+    try {
+      return voiceHints(assistant.world());
+    } on Object {
+      return const [];
+    }
   }
 
   void _watch() {

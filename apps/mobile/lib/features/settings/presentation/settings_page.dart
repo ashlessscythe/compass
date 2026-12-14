@@ -6,7 +6,9 @@ import 'package:compass/features/entitlements/application/entitlement_providers.
 import 'package:compass/features/entitlements/domain/compass_feature.dart';
 import 'package:compass/features/entitlements/presentation/unlock_sheet.dart';
 import 'package:compass/features/sync/application/sync_providers.dart';
+import 'package:compass/features/voice/application/apple_speech_analyzer.dart';
 import 'package:compass/features/voice/application/voice_prefs.dart';
+import 'package:compass/features/voice/application/voice_voices.dart';
 import 'package:compass/features/voice/domain/voice_style.dart';
 import 'package:compass/routing/routes.dart';
 import 'package:compass/theme/app_spacing.dart';
@@ -112,6 +114,30 @@ class SettingsPage extends ConsumerWidget {
                       .setStyle(picked.single),
                 ),
               ),
+              ListTile(
+                key: const Key('voice_picker'),
+                leading: const Icon(Icons.graphic_eq),
+                title: const Text('Voice'),
+                subtitle: Text(_voiceSummary(ref)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(AppRoutes.voicePicker),
+              ),
+              if (ref.watch(speechAnalyzerAvailableProvider).valueOrNull ??
+                  false)
+                SwitchListTile(
+                  key: const Key('voice_newer_engine'),
+                  secondary: const Icon(Icons.auto_awesome_outlined),
+                  title: const Text('Newer speech engine'),
+                  subtitle: const Text(
+                    'iOS 26’s on-device model. Often better with long '
+                    'sentences, but it can’t be taught your place and item '
+                    'names the way the standard one is.',
+                  ),
+                  value: ref.watch(voiceNewerEngineProvider),
+                  onChanged: (value) => ref
+                      .read(voiceNewerEngineProvider.notifier)
+                      .setNewerEngine(value),
+                ),
             ],
           ),
           const AssistSettingsSection(),
@@ -132,6 +158,23 @@ class SettingsPage extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  /// "Ava (Premium)", or what "Best installed" resolves to.
+  String _voiceSummary(WidgetRef ref) {
+    final voices = ref.watch(systemVoicesProvider).valueOrNull;
+    if (voices == null) {
+      return 'Best installed';
+    }
+    final chosenId = ref.watch(voiceVoiceIdProvider);
+    final voice = pickVoice(voices, deviceLocaleTag(), chosenId: chosenId);
+    if (voice == null) {
+      return 'Phone default. Tap to get a better voice.';
+    }
+    final label = '${voice.name} (${voice.quality.label})';
+    return voices.any((v) => v.id == chosenId)
+        ? label
+        : 'Best installed: $label';
   }
 
   List<Widget> _syncTiles(

@@ -56,3 +56,65 @@ class VoiceStyleController extends Notifier<VoiceStyle> {
     await prefs.setString(_styleKey, value.name);
   }
 }
+
+const _voiceIdKey = 'voice.voice_id';
+
+/// Settings › Voice › Voice: the system voice replies are spoken in, by its
+/// identifier. Null picks the best one installed for the phone's language
+/// (Premium, then Enhanced, then the default).
+final voiceVoiceIdProvider = NotifierProvider<VoiceVoiceIdController, String?>(
+  VoiceVoiceIdController.new,
+);
+
+class VoiceVoiceIdController extends Notifier<String?> {
+  @override
+  String? build() {
+    _load();
+    return null;
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    state = prefs.getString(_voiceIdKey);
+  }
+
+  Future<void> setVoiceId(String? value) async {
+    state = value;
+    final prefs = await SharedPreferences.getInstance();
+    if (value == null) {
+      await prefs.remove(_voiceIdKey);
+    } else {
+      await prefs.setString(_voiceIdKey, value);
+    }
+  }
+}
+
+const _newerEngineKey = 'voice.newer_engine';
+
+/// Settings › Voice › "Newer speech engine" (iOS 26 and later, off by
+/// default): listen with Apple's SpeechTranscriber instead of the classic
+/// recogniser. Both stay on the phone. The classic one is the default
+/// because only it can be told your place and item names.
+final voiceNewerEngineProvider =
+    NotifierProvider<VoiceNewerEngineController, bool>(
+      VoiceNewerEngineController.new,
+    );
+
+class VoiceNewerEngineController extends Notifier<bool> {
+  @override
+  bool build() {
+    _load();
+    return false;
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    state = prefs.getBool(_newerEngineKey) ?? false;
+  }
+
+  Future<void> setNewerEngine(bool value) async {
+    state = value;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_newerEngineKey, value);
+  }
+}
