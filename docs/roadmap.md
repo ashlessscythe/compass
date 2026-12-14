@@ -133,7 +133,11 @@ Stays app-only: NFC tag scanning and writing, full offline use, and camera featu
 
 ### Voice mode — next
 
-- [ ] Moves by voice ("move the ring to the garage"), confirmed like new containers; deletes stay out of voice
+- [x] Moves by voice ("move the ring to the garage"), confirmed like new containers; deletes stay out of voice (0.9.2)
+- [x] Smart understanding (0.9.2): when the rules can't read a sentence, Apple Intelligence on the phone (iOS 26) or, with "Keep voice on this phone" off, the `compass-assist` Worker on Workers AI (Qwen3 30B) turns it into the same command the rules make; every change is confirmed. Quick add has "Smart fill" for rambling text, with pack details and a note. Free 25 calls a day, Pro 250, plus per-minute, per-IP and global daily caps (workers/assist/src/limits.ts). Counts-only stats: Settings › Smart understanding stats, opt-in "Share voice stats", and the Worker's `/v1/stats`
+- [ ] Smart understanding: report real TestFlight numbers (fallback rate, on-device vs cloud split, latency, tokens per call, cost per 1,000 calls and per active user, limit hits) and tune quotas
+- [ ] Smart understanding for messy answers to open questions ("the scuffed one" after "Which one?"); today it only runs when no question is open
+- [ ] Harden smart understanding sessions with App Attest / Play Integrity (today a session is an install id, so the per-IP and global caps are what bound abuse)
 - [ ] One-line details without the walk ("the necklace is 14k gold")
 - [ ] Spoken dates and money for detail fields (appraisal date, purchase price)
 - [ ] "Undo that" for the last voice add

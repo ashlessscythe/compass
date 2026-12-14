@@ -5,6 +5,7 @@ import 'package:compass/core/domain/entities/asset.dart';
 import 'package:compass/core/domain/entities/container.dart' as graph;
 import 'package:compass/core/domain/entities/location.dart';
 import 'package:compass/core/utils/result.dart';
+import 'package:compass/features/assist/application/assist_providers.dart';
 import 'package:compass/features/assets/application/asset_service.dart';
 import 'package:compass/features/containers/application/container_service.dart';
 import 'package:compass/features/domains/application/domain_pack_registry.dart';
@@ -125,6 +126,7 @@ class VoiceModePage extends HookConsumerWidget {
         focus: startFocus,
         editing: editing,
         style: ref.read(voiceStyleProvider),
+        fallback: ref.read(assistServiceProvider),
         update: (id, change) =>
             ref.read(assetServiceProvider).editAsset(id: id, change: change),
         add: (plan) async {

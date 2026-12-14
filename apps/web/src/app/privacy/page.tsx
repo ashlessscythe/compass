@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "Privacy policy for the Compass app and website.",
 };
 
-const LAST_UPDATED = "December 2, 2026";
+const LAST_UPDATED = "December 14, 2026";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -87,6 +87,29 @@ export default function PrivacyPage() {
             Installing or updating a domain pack downloads it from {siteConfig.url.replace(/^https?:\/\//, "")} or
             the address you enter. Our hosting provider keeps standard server logs, such as IP
             address and request time, for security and reliability.
+          </p>
+        </Section>
+
+        <Section title="Voice and smart understanding">
+          <p>
+            Voice mode recognises speech on your phone by default (Settings › Voice › Keep
+            voice on this phone). When Compass&apos;s own rules can&apos;t follow a sentence,
+            smart understanding uses Apple Intelligence on the phone where it is available, and
+            nothing leaves the device.
+          </p>
+          <p>
+            If you turn off &quot;Keep voice on this phone&quot; and your phone has no Apple
+            Intelligence, a sentence the rules can&apos;t follow is sent to our language model on
+            Cloudflare Workers AI, together with your pack&apos;s field names and the names of
+            your places, containers and the few items it may be about. It is used to answer that
+            request only and is not stored or logged by us. To enforce daily limits we keep a
+            one-way hash of an app install ID and counts of requests. Turn off Smart
+            understanding to stop this entirely.
+          </p>
+          <p>
+            If you turn on Share voice stats, the app sends counts and timings every few hours
+            (how often the rules missed, which model answered, how long it took). These never
+            include what you said or what you own.
           </p>
         </Section>
 

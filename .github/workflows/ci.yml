@@ -50,3 +50,8 @@ jobs:
 
       - name: Audit (critical)
         run: pnpm audit --audit-level=critical
+
+      # The smart-fallback Worker has no dependencies and isn't in the pnpm
+      # workspace; Workers Builds deploys it from dev (workers/assist).
+      - name: Assist Worker tests
+        run: node --test workers/assist/test/*.test.ts

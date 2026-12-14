@@ -34,6 +34,12 @@ export interface Env {
   [key: string]: unknown;
 }
 
+interface ModelResult {
+  response?: unknown;
+  choices?: { message?: { content?: unknown } }[];
+  usage?: { prompt_tokens?: number; completion_tokens?: number };
+}
+
 const DEFAULT_MODEL = "@cf/qwen/qwen3-30b-a3b-fp8";
 const SESSION_HOURS = 12;
 const AI_TIMEOUT_MS = 9000;
@@ -164,24 +170,32 @@ async function interpret(request: Request, env: Env, ctx: ExecutionContext): Pro
   let raw: unknown = null;
   let usage = { inputTokens: 0, outputTokens: 0 };
   let failed = false;
-  try {
-    const result = (await withTimeout(
+  const messages = [
+    { role: "system", content: SYSTEM_PROMPT },
+    // "/no_think": Qwen3's switch for a direct answer without reasoning.
+    { role: "user", content: `${userPrompt(context)}\n/no_think` },
+  ];
+  const run = (structured: boolean) =>
+    withTimeout(
       env.AI.run(model, {
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: userPrompt(context) },
-        ],
-        response_format: { type: "json_schema", json_schema: COMMAND_SCHEMA },
+        messages,
+        ...(structured
+          ? { response_format: { type: "json_schema", json_schema: COMMAND_SCHEMA } }
+          : {}),
         max_tokens: 400,
         temperature: 0.1,
-        chat_template_kwargs: { enable_thinking: false },
       }),
       AI_TIMEOUT_MS,
-    )) as {
-      response?: unknown;
-      choices?: { message?: { content?: unknown } }[];
-      usage?: { prompt_tokens?: number; completion_tokens?: number };
-    };
+    ) as Promise<ModelResult>;
+  try {
+    let result: ModelResult;
+    try {
+      result = await run(true);
+    } catch (error) {
+      // A model that rejects structured output still gets the JSON-only prompt.
+      console.error("assist structured call failed", error instanceof Error ? error.message : "unknown");
+      result = await run(false);
+    }
     raw = extractJson(result?.response ?? result?.choices?.[0]?.message?.content);
     usage = {
       inputTokens: result?.usage?.prompt_tokens ?? 0,

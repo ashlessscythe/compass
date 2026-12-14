@@ -14,6 +14,7 @@ import UIKit
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     registerOnDeviceSpeechCheck(engineBridge.pluginRegistry)
+    OnDeviceLanguageModelChannel.register(with: engineBridge.pluginRegistry)
   }
 
   /// Voice mode only listens when iOS can recognise speech on the phone, so

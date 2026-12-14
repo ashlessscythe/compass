@@ -19,6 +19,10 @@ enum VoiceIntentKind {
   describe,
   whereIs,
 
+  /// "Move the ring to the black case": [VoiceIntent.subject] is the thing,
+  /// [VoiceIntent.target] where it goes. Always confirmed first.
+  move,
+
   /// "Update the description (of the red Nikes)": walk through its details.
   /// [VoiceIntent.subject] is null when no thing was named, and "it" when
   /// it points back at the last thing talked about.
@@ -31,9 +35,12 @@ enum VoiceIntentKind {
 }
 
 class VoiceIntent {
-  const VoiceIntent(this.kind, {this.subject, this.text = ''});
+  const VoiceIntent(this.kind, {this.subject, this.target, this.text = ''});
 
   final VoiceIntentKind kind;
+
+  /// Where a move goes: "the bin in the garage" → "bin in the garage".
+  final String? target;
 
   /// The name the sentence is about: "the black case" → "black case".
   final String? subject;
@@ -312,6 +319,10 @@ final _rules = <(RegExp, VoiceIntentKind)>[
   ),
 ];
 
+final _move = RegExp(
+  r'^(?:move|relocate|transfer|shift)\s+(.+?)\s+'
+  r'(?:over to|over into|back to|back into|to|into|in|inside|onto|on)\s+(.+)$',
+);
 final _goTo = RegExp(
   '^(?:go|take me|head|walk|navigate|switch|jump)'
   r'(?: over| back)?(?: to| into| in| inside| at)?\s+(.+)$',
@@ -359,6 +370,23 @@ VoiceIntent parseVoiceIntent(String sentence) {
       subject: edit.isEmpty ? null : edit,
       text: text,
     );
+  }
+
+  final move = _move.firstMatch(lower);
+  if (move != null) {
+    final subject = _stripArticles(move.group(1)!);
+    final target = _stripArticles(move.group(2)!);
+    if (subject.isNotEmpty &&
+        target.isNotEmpty &&
+        !_isPointing(target) &&
+        (!_isPointing(subject) || subject == 'it')) {
+      return VoiceIntent(
+        VoiceIntentKind.move,
+        subject: subject,
+        target: target,
+        text: text,
+      );
+    }
   }
 
   // "Add …", "put …", "make …": the quick add parser takes it from here.
