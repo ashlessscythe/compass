@@ -103,6 +103,7 @@ class PlatformVoiceIO implements VoiceIO {
   void Function()? _onEnd;
   bool _gotFinal = false;
   bool _ready = false;
+  bool _disposed = false;
   String? _unavailableReason;
 
   static const _onDeviceCheck = MethodChannel('compass/on_device_speech');
@@ -271,10 +272,14 @@ class PlatformVoiceIO implements VoiceIO {
 
   @override
   Future<void> speak(String text) async {
+    if (_disposed) {
+      // A session that's being replaced must never talk over the new one.
+      return;
+    }
     // Replies were silent on iPhone: when listening stops, the recogniser
     // restores the old audio category and deactivates the shared audio
     // session, sometimes just after the reply started. So make sure it
-    // has finished, then take the session back for the loudspeaker.
+    // has finished, then take the session back.
     await _analyzer?.cancel();
     if (_speech.isListening) {
       await _speech.stop();
@@ -282,19 +287,24 @@ class PlatformVoiceIO implements VoiceIO {
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       await Future<void>.delayed(const Duration(milliseconds: 120));
     }
+    // Exactly one voice per reply: the cloud voice when it plays, the
+    // phone's voice only when the cloud one said it couldn't (it gives up
+    // before playing anything, never part-way through).
     final cloud = cloudSpeaker;
     if (cloud != null && await cloud.speak(text)) {
       return;
     }
+    if (_disposed) {
+      return;
+    }
     if (defaultTargetPlatform == TargetPlatform.iOS) {
-      await _tts.setIosAudioCategory(
-        IosTextToSpeechAudioCategory.playAndRecord,
-        [
-          IosTextToSpeechAudioCategoryOptions.defaultToSpeaker,
-          IosTextToSpeechAudioCategoryOptions.allowBluetooth,
-          IosTextToSpeechAudioCategoryOptions.allowBluetoothA2DP,
-        ],
-      );
+      // Plain playback, like music: replies follow the media volume and go
+      // to AirPods over A2DP. play-and-record routed them through the
+      // headset's call profile, at call volume, which was far too loud.
+      // The recogniser sets its own category when it listens again.
+      await _tts.setIosAudioCategory(IosTextToSpeechAudioCategory.playback, [
+        IosTextToSpeechAudioCategoryOptions.duckOthers,
+      ]);
       await _tts.setSharedInstance(true);
     }
     await _tts.speak(text);
@@ -308,6 +318,7 @@ class PlatformVoiceIO implements VoiceIO {
 
   @override
   Future<void> dispose() async {
+    _disposed = true;
     _onEnd = null;
     try {
       await _analyzer?.cancel();

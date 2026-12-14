@@ -1,6 +1,24 @@
 import 'package:compass/features/voice/domain/voice_style.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+/// Preferences read once at startup ([preloadVoicePrefs]), so the voice
+/// settings have their saved values from the first frame. Without it each
+/// setting started at its default and changed a moment later, which built a
+/// second voice session mid-greeting: two voices talking at once.
+SharedPreferences? _preloaded;
+
+Future<void> preloadVoicePrefs() async {
+  try {
+    _preloaded = await SharedPreferences.getInstance();
+  } on Object {
+    // Settings then load a moment later, as before.
+  }
+}
+
+@visibleForTesting
+void resetVoicePrefsPreload() => _preloaded = null;
 
 const _onDeviceOnlyKey = 'voice.on_device_only';
 
@@ -15,6 +33,10 @@ final voiceOnDeviceOnlyProvider =
 class VoiceOnDeviceOnlyController extends Notifier<bool> {
   @override
   bool build() {
+    final p = _preloaded;
+    if (p != null) {
+      return p.getBool(_onDeviceOnlyKey) ?? true;
+    }
     _load();
     return true;
   }
@@ -41,6 +63,10 @@ final voiceStyleProvider = NotifierProvider<VoiceStyleController, VoiceStyle>(
 class VoiceStyleController extends Notifier<VoiceStyle> {
   @override
   VoiceStyle build() {
+    final p = _preloaded;
+    if (p != null) {
+      return VoiceStyle.fromName(p.getString(_styleKey));
+    }
     _load();
     return VoiceStyle.normal;
   }
@@ -69,6 +95,10 @@ final voiceVoiceIdProvider = NotifierProvider<VoiceVoiceIdController, String?>(
 class VoiceVoiceIdController extends Notifier<String?> {
   @override
   String? build() {
+    final p = _preloaded;
+    if (p != null) {
+      return p.getString(_voiceIdKey);
+    }
     _load();
     return null;
   }
@@ -103,6 +133,10 @@ final voiceNewerEngineProvider =
 class VoiceNewerEngineController extends Notifier<bool> {
   @override
   bool build() {
+    final p = _preloaded;
+    if (p != null) {
+      return p.getBool(_newerEngineKey) ?? false;
+    }
     _load();
     return false;
   }
@@ -133,6 +167,10 @@ final voiceCloudVoiceProvider =
 class VoiceCloudVoiceController extends Notifier<String?> {
   @override
   String? build() {
+    final p = _preloaded;
+    if (p != null) {
+      return p.getString(_cloudVoiceKey);
+    }
     _load();
     return null;
   }

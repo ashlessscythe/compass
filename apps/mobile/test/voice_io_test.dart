@@ -47,6 +47,40 @@ void main() {
     });
   });
 
+  group('Saved voice settings from the first frame', () {
+    setUp(() {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      SharedPreferences.setMockInitialValues({
+        'voice.on_device_only': false,
+        'voice.cloud_voice': 'helena',
+      });
+    });
+    tearDown(() {
+      resetVoicePrefsPreload();
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    test('the first voice session already has the cloud voice', () async {
+      // Two sessions (the phone's Ava, then Helena) talked over each other
+      // when settings loaded after voice mode opened.
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      await preloadVoicePrefs();
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final built = <VoiceIO>[];
+      container.listen(
+        voiceIOProvider,
+        (_, io) => built.add(io),
+        fireImmediately: true,
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(built, hasLength(1), reason: 'no second session');
+      final io = built.single as PlatformVoiceIO;
+      expect(io.onDeviceOnly, isFalse);
+      expect(io.cloudSpeaker?.voice, 'helena');
+    });
+  });
+
   group('TranscriptJoiner', () {
     test('words still being heard are not doubled', () {
       String last(List<String> partials) {
